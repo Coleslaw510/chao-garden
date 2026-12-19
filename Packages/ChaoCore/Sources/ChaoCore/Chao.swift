@@ -416,7 +416,7 @@ public struct Chao: Codable, Identifiable, Hashable, Sendable {
         behaviorTimer = 1.6
     }
 
-    public mutating func pet() {
+    public mutating func pet(tuning: Tuning = .default) {
         happiness = min(1, happiness + tuning.petHappiness)
         energy = min(1, energy + 0.02)
         if behavior != .sleep {

@@ -254,7 +254,7 @@ public struct Garden: Codable, Sendable, Equatable {
     @discardableResult
     public mutating func pet(_ id: UUID, tuning: Tuning = .default) -> GardenEvent {
         guard let index = index(of: id) else { return .noSuchChao }
-        chao[index].pet()
+        chao[index].pet(tuning: tuning)
         let event = GardenEvent.petted(name: chao[index].name)
         appendLog([event])
         return event
