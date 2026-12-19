@@ -8,7 +8,7 @@ public enum LifeStage: String, Codable, Sendable {
     case adult
 }
 
-public enum Alignment: String, Codable, Sendable, CaseIterable {
+public enum ChaoAlignment: String, Codable, Sendable, CaseIterable {
     case hero
     case dark
     case neutral
@@ -65,11 +65,11 @@ public enum EvolutionKind: String, Codable, Sendable, CaseIterable {
 /// A resolved evolution state: what the Chao looks like right now.
 public struct Evolution: Codable, Hashable, Sendable {
     public var kind: EvolutionKind
-    public var alignment: Alignment
+    public var alignment: ChaoAlignment
     /// 0 = child, 1 = first evolution (adult), 2 = second evolution.
     public var tier: Int
 
-    public init(kind: EvolutionKind = .normal, alignment: Alignment = .neutral, tier: Int = 0) {
+    public init(kind: EvolutionKind = .normal, alignment: ChaoAlignment = .neutral, tier: Int = 0) {
         self.kind = kind
         self.alignment = alignment
         self.tier = tier
@@ -228,7 +228,7 @@ public struct Chao: Codable, Identifiable, Hashable, Sendable {
 
     public var isEgg: Bool { stage == .egg }
 
-    public var alignment: Alignment { Alignment(points: alignmentPoints) }
+    public var alignment: ChaoAlignment { ChaoAlignment(points: alignmentPoints) }
 
     public var mood: Mood {
         if isEgg { return .content }

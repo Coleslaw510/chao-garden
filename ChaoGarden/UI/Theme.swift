@@ -50,7 +50,13 @@ enum Theme {
         }
     }
 
-    static func alignmentColor(_ alignment: Alignment) -> Color {
+    static func alignmentColor(forShift shift: Int) -> Color {
+        if shift > 0 { return alignmentColor(.hero) }
+        if shift < 0 { return alignmentColor(.dark) }
+        return alignmentColor(.neutral)
+    }
+
+    static func alignmentColor(_ alignment: ChaoAlignment) -> Color {
         switch alignment {
         case .hero: return Color(red: 0.95, green: 0.72, blue: 0.20)
         case .dark: return Color(red: 0.45, green: 0.30, blue: 0.60)

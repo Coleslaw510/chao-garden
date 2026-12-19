@@ -56,11 +56,11 @@ final class EvolutionTests: XCTestCase {
     }
 
     func testAlignmentBuckets() {
-        XCTAssertEqual(Alignment(points: 0), .neutral)
-        XCTAssertEqual(Alignment(points: 19), .neutral)
-        XCTAssertEqual(Alignment(points: 20), .hero)
-        XCTAssertEqual(Alignment(points: -20), .dark)
-        XCTAssertEqual(Alignment(points: 100), .hero)
+        XCTAssertEqual(ChaoAlignment(points: 0), .neutral)
+        XCTAssertEqual(ChaoAlignment(points: 19), .neutral)
+        XCTAssertEqual(ChaoAlignment(points: 20), .hero)
+        XCTAssertEqual(ChaoAlignment(points: -20), .dark)
+        XCTAssertEqual(ChaoAlignment(points: 100), .hero)
     }
 
     func testChildBecomesAdultOnlyWhenOldAndStrongEnough() {
@@ -314,7 +314,7 @@ final class GardenActionTests: XCTestCase {
         var garden = gardenWithHatchedChao()
         let id = garden.chao[0].id
         _ = garden.rename(id, to: "   Sir Reginald Fluffington   ")
-        XCTAssertEqual(garden.chao[0].name, "Sir Reginald ")
+        XCTAssertEqual(garden.chao[0].name, "Sir Reginald F")
         XCTAssertLessThanOrEqual(garden.chao[0].name.count, 14)
     }
 

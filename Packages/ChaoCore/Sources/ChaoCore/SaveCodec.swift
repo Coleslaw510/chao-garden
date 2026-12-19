@@ -19,6 +19,12 @@ public struct SaveFile: Codable, Sendable {
     }
 }
 
+/// Reads only the version, so a save written by a newer build can be rejected
+/// with a useful error instead of looking like corruption.
+private struct SaveVersionProbe: Decodable {
+    let version: Int
+}
+
 public enum SaveCodec {
     public static let currentVersion = 1
 
@@ -41,16 +47,19 @@ public enum SaveCodec {
     }
 
     public static func decode(_ data: Data) throws -> Garden {
-        let file: SaveFile
+        let decoder = decoder()
+
+        // Version first: a future save is a clear "too new" error, not damage.
+        if let probe = try? decoder.decode(SaveVersionProbe.self, from: data),
+           probe.version > currentVersion {
+            throw SaveError.unsupportedVersion(probe.version)
+        }
+
         do {
-            file = try decoder().decode(SaveFile.self, from: data)
+            return try decoder.decode(SaveFile.self, from: data).garden
         } catch {
             throw SaveError.corrupted
         }
-        guard file.version <= currentVersion else {
-            throw SaveError.unsupportedVersion(file.version)
-        }
-        return file.garden
     }
 
     public static func write(_ garden: Garden, to url: URL, now: Date = Date()) throws {
