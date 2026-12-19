@@ -4,7 +4,7 @@ import ChaoCore
 
 /// Owns the live garden and turns player intent into `ChaoCore` calls.
 ///
-/// Deliberately not `@MainActor`: SpriteKit drives `tick(dt:)` from the render
+/// Deliberately not `@MainActor`: the garden view drives `tick(dt:)` from a timer
 /// loop, which already runs on the main thread. Everything here is called from
 /// the main thread, but keeping the type un-annotated avoids actor hops on the
 /// per-frame path.

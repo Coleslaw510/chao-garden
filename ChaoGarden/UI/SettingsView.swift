@@ -32,7 +32,7 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
-                    Text("Chao Garden is an unofficial fan project built with SwiftUI and SpriteKit. It ships no SEGA assets: every Chao and every plant here is drawn in code.")
+                    Text("Chao Garden is an unofficial fan project built with SwiftUI. It ships no SEGA assets: every Chao and every plant here is drawn in code.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSoft)
                     LabeledContent("Version", value: "0.1 (1)")

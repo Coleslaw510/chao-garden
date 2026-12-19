@@ -1,10 +1,8 @@
 import SwiftUI
-import SpriteKit
 import ChaoCore
 
 struct RootView: View {
     @State private var store: GardenStore
-    @State private var scene = GardenScene()
     @State private var showShop = false
     @State private var showRoster = false
     @State private var showSettings = false
@@ -20,9 +18,8 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            SpriteView(scene: scene, options: [.ignoresSiblingOrder])
+            GardenCanvasView(store: store)
                 .ignoresSafeArea()
-                .accessibilityIdentifier("garden-scene")
 
             VStack(spacing: 0) {
                 topBar
@@ -44,7 +41,6 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.18), value: store.toast)
-        .onAppear { scene.store = store }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { store.save() }
         }

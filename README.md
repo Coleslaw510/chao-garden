@@ -1,7 +1,7 @@
 # Chao Garden
 
 A Chao Garden for iPhone: hatch an egg, feed it Chaos Drives, watch it evolve.
-Built with SwiftUI and SpriteKit for iOS 17+, no third-party dependencies.
+Built with pure SwiftUI for iOS 17+, no third-party dependencies and no binary art assets.
 
 This is an unofficial fan project. It ships no SEGA assets — every Chao, tree and
 pond in the game is drawn procedurally in Swift. See [NOTICE.md](NOTICE.md).
@@ -59,7 +59,7 @@ The bundle identifier is `com.coleslaw.chaogarden`.
 
 ## How it is put together
 
-The simulation is a standalone Swift package with no UIKit, SpriteKit or SwiftUI
+The simulation is a standalone Swift package with no UIKit or SwiftUI
 imports, which is why it can be tested on any machine in seconds. The app is a
 renderer and a set of controls on top of it.
 
@@ -67,7 +67,7 @@ renderer and a set of controls on top of it.
 |---|---|---|
 | Simulation | `Packages/ChaoCore` | Stats, needs, behaviour, evolution, economy, save format. Pure Swift. |
 | Tuning | `ChaoCore/Tuning.swift` | Every rate, threshold and price in one struct. |
-| Scene | `ChaoGarden/Scene` | SpriteKit garden, per-Chao nodes, procedural art. |
+| Scene | `ChaoGarden/Scene` | SwiftUI `Canvas` garden plus the procedural ground and Chao art. |
 | UI | `ChaoGarden/UI` | HUD, Chao card, shop, roster, settings. |
 | Store | `ChaoGarden/App/GardenStore.swift` | Bridges the package to SwiftUI, owns autosave and toasts. |
 

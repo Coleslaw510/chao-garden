@@ -1,5 +1,4 @@
 import UIKit
-import SpriteKit
 import ChaoCore
 
 /// Draws Chao in code.
@@ -8,17 +7,7 @@ import ChaoCore
 /// sprites so the repo can be public. The texture lookup is the seam where real
 /// artwork drops in later: see `docs/ASSETS.md`.
 enum ChaoArt {
-    private static var cache: [String: SKTexture] = [:]
     private static var imageCache: [String: UIImage] = [:]
-
-    static func texture(for chao: Chao, size: CGSize) -> SKTexture {
-        let key = signature(chao, size)
-        if let cached = cache[key] { return cached }
-        let texture = SKTexture(image: image(for: chao, size: size))
-        texture.filteringMode = .linear
-        cache[key] = texture
-        return texture
-    }
 
     /// Cached bitmap for SwiftUI avatars.
     static func image(for chao: Chao, size: CGSize) -> UIImage {
@@ -30,7 +19,6 @@ enum ChaoArt {
     }
 
     static func clearCache() {
-        cache.removeAll()
         imageCache.removeAll()
     }
 

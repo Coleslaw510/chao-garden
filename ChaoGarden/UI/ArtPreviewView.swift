@@ -8,6 +8,8 @@ import ChaoCore
 /// which makes it possible to check the art without a device and without
 /// depending on a Metal layer surviving a screenshot.
 struct ArtPreviewView: View {
+    @State private var gardenStore = GardenStore(uiTesting: true)
+
     private var samples: [(label: String, chao: Chao)] {
         [
             ("Egg", sample(stage: .egg, kind: .normal, alignment: .neutral, palette: .peach)),
@@ -29,6 +31,13 @@ struct ArtPreviewView: View {
                     .scaledToFit()
                     .frame(height: 380)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                Text("Garden preview")
+                    .font(.headline)
+                GardenCanvasView(store: gardenStore)
+                    .frame(height: 420)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .accessibilityIdentifier("garden-preview")
 
                 Text("Chao forms")
                     .font(.headline)
