@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ChaoCore
 
 /// Small rounded status pill used in the HUD.

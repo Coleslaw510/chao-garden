@@ -34,7 +34,7 @@ public enum GardenEvent: Equatable, Sendable {
 
 /// The whole garden: the Chao living in it, the pantry, the tree and the clock.
 /// A value type — copy it for previews, diff it for tests, encode it to save.
-public struct Garden: Codable, Sendable {
+public struct Garden: Codable, Sendable, Equatable {
     public var chao: [Chao]
     public var fruits: Int
     public var treeFruit: Int
@@ -169,9 +169,9 @@ public struct Garden: Codable, Sendable {
             treeTimer = tuning.fruitRegrowSeconds
         }
 
-        let foodAvailable = fruits > 0 || treeFruit > 0
-
         for index in chao.indices {
+            // Recomputed per Chao: an earlier Chao may have eaten the last fruit.
+            let foodAvailable = fruits > 0 || treeFruit > 0
             let context = ChaoContext(
                 isNight: night,
                 world: .unit,
@@ -357,4 +357,3 @@ public struct Garden: Codable, Sendable {
         return "Chao \(existing.count + 1)"
     }
 }
-public struct Garden: Codable, Sendable, Equatable {

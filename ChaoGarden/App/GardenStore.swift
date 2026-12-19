@@ -17,10 +17,10 @@ final class GardenStore {
     var toast: String?
     var isFastForward = false
 
-    private var rng = SeededGenerator(seed: UInt64.random(in: 1...UInt64.max))
-    private var saveURL: URL?
-    private var lastSaveAt = Date()
-    private var toastExpiry = Date.distantPast
+    @ObservationIgnored private var rng = SeededGenerator(seed: UInt64.random(in: 1...UInt64.max))
+    @ObservationIgnored private var saveURL: URL?
+    @ObservationIgnored private var lastSaveAt = Date()
+    @ObservationIgnored private var toastExpiry = Date.distantPast
 
     /// Speed multiplier applied to simulation time when fast-forward is on.
     var speedMultiplier: Double { isFastForward ? 8 : 1 }
