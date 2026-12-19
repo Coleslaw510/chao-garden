@@ -22,7 +22,7 @@ LocalAssets/
 *.psd
 *.aseprite
 
-# Scratch
-shots/
-screenshots/
+# Scratch (local screenshot dumps); docs/screenshots is tracked
+/shots/
+/.screenshots/
 *.log
