@@ -1,0 +1,28 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+!*.xcodeproj/project.pbxproj
+xcuserdata/
+*.xcresult
+*.ipa
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Local only: drop real Sonic/SEGA assets here and they stay out of git.
+# See docs/ASSETS.md.
+LocalAssets/
+*.psd
+*.aseprite
+
+# Scratch
+shots/
+screenshots/
+*.log
