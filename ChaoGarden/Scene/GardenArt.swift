@@ -68,21 +68,40 @@ enum GardenArt {
 
             // Dirt path sweeping from the bottom centre up to the tree
             let path = UIBezierPath()
-            path.move(to: CGPoint(x: w * 0.34, y: h))
+            path.move(to: CGPoint(x: w * 0.40, y: h))
             path.addCurve(
-                to: CGPoint(x: w * 0.21, y: h * 0.30),
-                controlPoint1: CGPoint(x: w * 0.40, y: h * 0.74),
-                controlPoint2: CGPoint(x: w * 0.23, y: h * 0.52)
+                to: CGPoint(x: w * 0.15, y: h * 0.30),
+                controlPoint1: CGPoint(x: w * 0.41, y: h * 0.70),
+                controlPoint2: CGPoint(x: w * 0.12, y: h * 0.56)
             )
-            path.addLine(to: CGPoint(x: w * 0.33, y: h * 0.28))
+            path.addLine(to: CGPoint(x: w * 0.25, y: h * 0.27))
             path.addCurve(
-                to: CGPoint(x: w * 0.58, y: h),
-                controlPoint1: CGPoint(x: w * 0.46, y: h * 0.52),
-                controlPoint2: CGPoint(x: w * 0.55, y: h * 0.78)
+                to: CGPoint(x: w * 0.53, y: h),
+                controlPoint1: CGPoint(x: w * 0.30, y: h * 0.56),
+                controlPoint2: CGPoint(x: w * 0.49, y: h * 0.72)
             )
             path.close()
-            UIColor(red: 0.82, green: 0.73, blue: 0.55, alpha: 0.75).setFill()
+            UIColor(red: 0.82, green: 0.73, blue: 0.55, alpha: 0.62).setFill()
             path.fill()
+
+            // A few daisies so the lawn is not just tufts
+            var flowerRng = SeededGenerator(seed: 7_310_042)
+            for _ in 0..<14 {
+                let x = CGFloat.random(in: 0...w, using: &flowerRng)
+                let y = CGFloat.random(in: h * 0.22...h, using: &flowerRng)
+                let r = CGFloat.random(in: 2.4...4.2, using: &flowerRng)
+                let centre = CGPoint(x: x, y: y)
+                UIColor.white.withAlphaComponent(0.85).setFill()
+                for petal in 0..<5 {
+                    let angle = CGFloat(petal) * (.pi * 2 / 5)
+                    let petalCentre = CGPoint(x: centre.x + cos(angle) * r, y: centre.y + sin(angle) * r)
+                    UIBezierPath(ovalIn: CGRect(x: petalCentre.x - r * 0.75, y: petalCentre.y - r * 0.75,
+                                                width: r * 1.5, height: r * 1.5)).fill()
+                }
+                UIColor(red: 0.98, green: 0.80, blue: 0.28, alpha: 0.95).setFill()
+                UIBezierPath(ovalIn: CGRect(x: centre.x - r * 0.6, y: centre.y - r * 0.6,
+                                            width: r * 1.2, height: r * 1.2)).fill()
+            }
 
             // Pond, bottom right
             let pondRect = CGRect(x: w * 0.60, y: h * 0.80, width: w * 0.44, height: h * 0.14)
