@@ -6,6 +6,17 @@ final class GardenSnapshotTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Renders the procedural art as plain bitmaps so it can be inspected even
+    /// when a Metal-backed scene does not survive a screenshot.
+    func testArtPreview() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-artpreview"]
+        app.launch()
+        sleep(5)
+        capture(app, name: "00-art-preview")
+        XCTAssertTrue(app.scrollViews.firstMatch.exists)
+    }
+
     func testGardenFlow() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uitest"]

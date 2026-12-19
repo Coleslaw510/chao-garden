@@ -10,8 +10,12 @@ struct RootView: View {
     @State private var showSettings = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(store: GardenStore = GardenStore()) {
-        _store = State(initialValue: store)
+    init(store: GardenStore? = nil) {
+        // UI tests launch with -uitest: deterministic fixture, nothing written to disk.
+        let resolved = store ?? GardenStore(
+            uiTesting: ProcessInfo.processInfo.arguments.contains("-uitest")
+        )
+        _store = State(initialValue: resolved)
     }
 
     var body: some View {

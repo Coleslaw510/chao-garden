@@ -6,6 +6,13 @@ import ChaoCore
 /// All procedural, so the public repo carries no third-party art.
 enum GardenArt {
     static func groundTexture(size: CGSize) -> SKTexture {
+        let texture = SKTexture(image: groundImage(size: size))
+        texture.filteringMode = .linear
+        return texture
+    }
+
+    /// The garden floor as a bitmap. Also used by the art preview screen.
+    static func groundImage(size: CGSize) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = true
@@ -100,9 +107,7 @@ enum GardenArt {
             _ = rect
         }
 
-        let texture = SKTexture(image: image)
-        texture.filteringMode = .linear
-        return texture
+        return image
     }
 
     /// A little fruit tree with fruit hanging on it.

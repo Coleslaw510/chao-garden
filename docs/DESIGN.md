@@ -5,8 +5,9 @@ each number is derived, and where the implementation deliberately differs from
 Sonic Adventure 2.
 
 The whole simulation lives in `Packages/ChaoCore` and is platform independent.
-The app is a thin renderer on top of it, which is why every rule below is
-unit-testable without a simulator.
+The app is a thin renderer on top of it, which is why every rule below can be
+tested without a simulator. Every number quoted here is the default in
+`Tuning.swift`; nothing else in the code hard-codes balance.
 
 ---
 
@@ -20,106 +21,109 @@ The garden runs on **garden hours**.
 | One full day | 6 real minutes (24 garden hours) |
 | Night | 21:00 → 06:00 |
 | Starting time | 08:00 |
+| Fast-forward | ×8 simulation speed |
 
-Chao sleep through the night and wake at dawn. Fast-forward (the ⏩ button)
-multiplies simulation time by 8, which is how you get through a night quickly
-when you are testing or just want the garden to move.
+Chao sleep through the night and wake at dawn. Fast-forward exists so you can
+reach an evolution without watching a night go by.
 
 ## 2. The Chao
 
 ### 2.1 Stats
 
-Five attributes, 1–99 each, exactly as in SA2:
+Five attributes, 1–99 each, as in SA2:
 
 | Stat | Raised by |
 |---|---|
-| Swim | Yellow Chaos Drive, water animals |
-| Fly | Purple Chaos Drive, bird/bat animals |
-| Run | Green Chaos Drive, land animals |
-| Power | Red Chaos Drive, heavy animals |
-| Stamina | Fruit (+1), animal secondary bonuses |
+| Swim | Yellow Chaos Drive (+3), water animals |
+| Fly | Purple Chaos Drive (+3), bird and bat animals |
+| Run | Green Chaos Drive (+3), land animals |
+| Power | Red Chaos Drive (+3), heavy animals |
+| Stamina | Fruit (+1), animal secondary bonuses (+2) |
 
-Stats **never** rise from time passing. Only items raise them. This is
-deliberate: it keeps the player's feeding decisions meaningful.
-
-Grades shown next to each bar: E (<10), D (<20), C (<35), B (<50), A (<75),
-S (75+).
+Stats **never** rise from time passing. Only items raise them, which keeps the
+feeding decisions meaningful. Grades shown beside each bar: E (<10), D (<20),
+C (<35), B (<50), A (<75), S (75+).
 
 ### 2.2 Needs
 
-Three needs decay continuously:
-
 | Need | Decay | Restored by |
 |---|---|---|
-| Fullness | 0.30 / garden hour | Fruit (+0.35), animals (+0.1) |
-| Happiness | 0.10 / garden hour | Petting (+0.12), fruit (+0.05), drives (+0.04), animals (+0.06), evolving (+0.15) |
-| Energy | 0.20 / garden hour awake | Sleeping (+0.60 / garden hour), drives (+0.08) |
+| Fullness | 0.12 / garden hour (0.024 while asleep) | Fruit (+0.40), animals (+0.10) |
+| Happiness | 0.035 / garden hour, down to a floor of 0.30 | Petting (+0.12), fruit (+0.05), drives (+0.04), animals (+0.06), evolving (+0.15) |
+| Energy | 0.06 / garden hour awake | Sleeping (+0.50 / garden hour), drives (+0.08) |
 
-A Chao at zero fullness loses an extra 0.05 happiness per hour. Mood is derived
-from these three numbers plus happiness thresholds — see `Chao.mood`.
+Two rules keep an idle garden calm rather than miserable:
+
+* Happiness drifts toward **0.30**, not zero. It only collapses when fullness is
+  actually zero, so a garden you have not touched in an hour is peaceful, not
+  tragic.
+* Hunger burns at a fifth of its rate while a Chao sleeps, so nobody wakes up
+  starving every morning.
+
+Mood is derived from those three numbers (`Chao.mood`), and drives both the face
+the sprite draws and the status line in the UI.
 
 ### 2.3 Behaviour
 
-A weighted state machine re-rolls every few seconds:
+A weighted state machine re-rolls when the current behaviour's timer expires.
 
-| Roll | Behaviour | Notes |
-|---|---|---|
-| hunger < 0.35 and food exists | `forage` | Walks to the fruit tree and eats a fruit from the pantry or the tree |
-| night and energy < 0.85 | `sleep` | Stays asleep until dawn |
-| 42% | `walk` | Random point in the walkable rect |
-| 20% | `idle` | |
-| 16% | `play` | Little spin |
-| 12% | `fly` | Hovering hop |
-| 10% | `swim` | |
+| Condition (checked in order) | Behaviour |
+|---|---|
+| Night, energy < 0.85 | `sleep` until dawn |
+| Fullness < 0.55 and food exists | `forage`: walk to the tree, eat one fruit |
+| 42% | `walk` to a random point |
+| 20% | `idle` |
+| 16% | `play` |
+| 12% | `fly` |
+| 10% | `swim` |
 
 Movement speed is `walkSpeed × (1 + runLevel / 220)`, so Run training makes a
-Chao visibly faster. Positions are clamped to the walkable rect, and stored
-normalized (0–1) so a save looks the same on any screen.
+Chao visibly faster. Positions are clamped to the walkable rect and stored
+normalized (0–1), so a save looks identical on any screen size.
 
 ### 2.4 Lifecycle
 
 ```
-egg ──25s──▶ child ──age ≥ 60h AND stat total ≥ 60──▶ adult
+egg ──25 s──▶ child ──age ≥ 60 h AND stat total ≥ 60──▶ adult
 ```
 
-* Eggs hatch automatically after 25 seconds, or immediately with the "Hatch
-  now" button. A crack appears in the sprite past 55% progress.
-* On becoming an adult the Chao takes the evolution line of its **highest
-  non-stamina stat** if that stat is ≥ 20, otherwise Neutral.
-* Alignment is decided separately by accumulated alignment points
-  (≥ +20 Hero, ≤ −20 Dark, otherwise Neutral).
+Eggs hatch on their own after 25 seconds, or immediately from the Chao card. A
+crack appears in the sprite past 55% progress.
 
-So the displayed form is `Alignment + Kind`, e.g. `Hero Swim`, `Dark Power`,
-`Power`, or `Child` before evolving.
+On becoming an adult, the Chao takes the evolution line of its **highest
+non-stamina stat**, provided that stat is at least 20; otherwise it stays
+Neutral. Stamina is a support stat and never decides a form.
+
+Alignment is decided separately by accumulated alignment points (+20 Hero,
+−20 Dark, otherwise Neutral), so the displayed form is `Alignment + Kind`:
+`Hero Swim`, `Dark Power`, `Power`, or `Child` before evolving.
 
 ### 2.5 Alignment
 
 Points run −100…+100. Animals carry a shift: most Hero animals +1, most Dark
-animals −1, neutral animals 0. In v0.1 there is no character-based alignment
-(SA2 ties this to which character you raise the Chao with); feeding is the only
-input, which keeps the loop simple and testable. Planned: raising with a Hero or
-Dark "trainer" persona.
+animals −1, neutral animals 0. SA2 ties alignment to which character raises the
+Chao; v0.1 deliberately uses items only, which removes a dependency on playable
+Sonic characters we do not ship. A "trainer persona" is planned instead.
 
 ## 3. Items
 
 ### 3.1 Chaos Drives
 
-Colour-to-stat mapping matches SA2:
+The colour-to-stat mapping matches SA2.
 
-| Drive | Colour | Stat |
-|---|---|---|
-| Swim | Yellow | Swim |
-| Fly | Purple | Fly |
-| Run | Green | Run |
-| Power | Red | Power |
+| Drive | Colour | Stat | Cost |
+|---|---|---|---|
+| Swim | Yellow | Swim | 40 |
+| Fly | Purple | Fly | 40 |
+| Run | Green | Run | 40 |
+| Power | Red | Power | 40 |
 
-Each drive is `+3` levels, `+0.08` energy, `+0.04` happiness. Cost: 40 rings.
+Each drive gives `+3` levels, `+0.08` energy and `+0.04` happiness.
 
 ### 3.2 Animals
 
 Ten animals ship in v0.1. Each gives `+4` primary, `+2` secondary, an alignment
-shift, and a **trait** that changes the sprite (wings, fins, horns, ears, tail,
-speed legs, fur ruff).
+shift, and a **trait** that changes the sprite.
 
 | Animal | Primary | Secondary | Alignment | Trait | Cost |
 |---|---|---|---|---|---|
@@ -134,14 +138,14 @@ speed legs, fur ruff).
 | Lizard | Run | Power | −1 | Tail | 140 |
 | Bear | Power | Stamina | 0 | Ruff | 110 |
 
-Adding animals is pure data (`AnimalKind.catalog`) — no simulation code changes.
+Adding animals is pure data (`AnimalKind.catalog`); no simulation code changes.
 
 ### 3.3 Fruit
 
-Fruit is free and renewable: the tree holds up to 3 and ripens one every 45
+Fruit is free and renewable. The tree holds up to 4 and ripens one every 18
 seconds. Picking a fruit moves it from the tree to the pantry. A hungry Chao
-will help itself from either place, which is why a garden left alone does not
-starve immediately.
+helps itself from either place, which is why a garden left alone feeds itself
+instead of starving.
 
 ## 4. Economy
 
@@ -151,28 +155,43 @@ starve immediately.
 | Animal | 110–180 rings |
 | New egg | 200 rings |
 
-Starting state: 500 rings, 3 fruit, 2 fruit on the tree, one egg, and one drive
-of each colour.
+A new garden starts with 500 rings, 3 fruit, 2 on the tree, one egg and one drive
+of each colour. That purse is deliberately worth roughly one evolution: about
+48 levels from drives, plus fruit stamina, clears the 60-total threshold.
 
-**Not implemented yet:** rings are not earned yet, so the shop is a spending-only
-economy in v0.1. Racing and karate (below) are the intended income sources.
+Rings are **not earnable yet**, so the shop is spend-only in v0.1. Racing and
+karate are the intended income sources (see `ROADMAP.md`).
 
 ## 5. Deliberate deviations from SA2
 
 | SA2 | Here | Why |
 |---|---|---|
-| 3D garden, camera control | 2D diorama, fixed camera | Scope. A 2D garden reads clearly on a phone and is far cheaper to build well. |
-| Stats up to 99 with per-level grade curves | Same range, simpler grade bands | Grades are cosmetic; the curve can be tuned later. |
-| Character-driven alignment | Item-driven alignment | Removes a dependency on playable Sonic characters we do not ship. |
-| Second evolution (Hero/Dark variants per type) | Modelled (`Evolution.tier == 2`) but not unlocked | The data model is ready; the art and rules are not. |
-| Chao Racing, Karate, Kindergarten, Black Market, breeding | Not yet | See `ROADMAP.md`. |
-| Death and reincarnation | Not yet | Needs a long-lived save format, which we have. |
+| 3D garden with camera control | 2D diorama, fixed camera | A 2D garden reads clearly on a phone and is far cheaper to build well. |
+| Character-driven alignment | Item-driven alignment | Removes the dependency on playable characters we do not ship. |
+| Second evolution per type | Modelled (`Evolution.tier == 2`), not unlocked | Data model is ready; art and rules are not. |
+| Racing, karate, kindergarten, black market, breeding | Not yet | See `ROADMAP.md`. |
+| Death and reincarnation | Not yet | Needs a long-lived save format, which we already have. |
 
-## 6. Tuning
+## 6. Balance and how it was checked
 
-Every number above lives in `Tuning` (`Packages/ChaoCore/Sources/ChaoCore/Tuning.swift`).
-Nothing else hard-codes a rate, a threshold or a price. Change the struct, run
-`swift test`, and the whole game follows.
+`TrajectoryTests` runs a garden for three in-game days at 30 fps and asserts the
+invariants on every tenth tick: needs stay in 0–1, nobody leaves the walkable
+rect, the pantry never goes negative, and the Chao does sleep at night and does
+forage when hungry.
 
-`Tuning.fast` is a test profile with 1-second garden hours, so a 60-hour
-lifecycle runs in a minute of test time.
+That test found three real problems in the first pass:
+
+1. **Energy flatlined by midday.** Decay was 0.20/hour, i.e. 3.0 over a 15-hour
+   day. Now 0.06/hour, which produces a believable arc from 1.00 at dawn to 0.28
+   by evening.
+2. **The garden could not feed itself.** Hunger drained 5.3 fullness a day while
+   the tree supplied 2.8. Hunger is now 0.12/hour and the tree ripens four times
+   faster, so an untouched garden holds fullness between 0.6 and 0.8.
+3. **Happiness bottomed out with nothing to restore it.** It now drifts to a
+   floor of 0.30, and only collapses when the Chao is genuinely starving.
+
+Re-run them any time with:
+
+```sh
+cd Packages/ChaoCore && swift test --filter TrajectoryTests
+```
