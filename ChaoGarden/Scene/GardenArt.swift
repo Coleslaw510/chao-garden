@@ -6,6 +6,15 @@ import ChaoCore
 enum GardenArt {
     private static var cache: [String: UIImage] = [:]
 
+    /// Point on a quadratic Bezier at `t`.
+    private static func quadratic(_ a: CGPoint, _ control: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
+        let mt = 1 - t
+        return CGPoint(
+            x: mt * mt * a.x + 2 * mt * t * control.x + t * t * b.x,
+            y: mt * mt * a.y + 2 * mt * t * control.y + t * t * b.y
+        )
+    }
+
     /// Cached floor bitmap for a view size. Cheap to call from a SwiftUI body.
     static func cachedGround(size: CGSize) -> UIImage {
         guard size.width > 1, size.height > 1 else {
@@ -67,22 +76,25 @@ enum GardenArt {
             }
 
             // Dirt path sweeping from the bottom centre up to the tree
-            let path = UIBezierPath()
-            path.move(to: CGPoint(x: w * 0.40, y: h))
-            path.addCurve(
-                to: CGPoint(x: w * 0.15, y: h * 0.30),
-                controlPoint1: CGPoint(x: w * 0.41, y: h * 0.70),
-                controlPoint2: CGPoint(x: w * 0.12, y: h * 0.56)
-            )
-            path.addLine(to: CGPoint(x: w * 0.25, y: h * 0.27))
-            path.addCurve(
-                to: CGPoint(x: w * 0.53, y: h),
-                controlPoint1: CGPoint(x: w * 0.30, y: h * 0.56),
-                controlPoint2: CGPoint(x: w * 0.49, y: h * 0.72)
-            )
-            path.close()
-            UIColor(red: 0.82, green: 0.73, blue: 0.55, alpha: 0.62).setFill()
-            path.fill()
+            // A quadratic spine stroked in short segments so the path tapers
+            // from the bottom edge up to the tree instead of ending in a wall.
+            let spineStart = CGPoint(x: w * 0.47, y: h * 1.02)
+            let spineControl = CGPoint(x: w * 0.37, y: h * 0.60)
+            let spineEnd = CGPoint(x: w * 0.185, y: h * 0.268)
+            UIColor(red: 0.82, green: 0.73, blue: 0.55, alpha: 0.62).setStroke()
+            let steps = 64
+            for step in 0..<steps {
+                let t0 = CGFloat(step) / CGFloat(steps)
+                let t1 = CGFloat(step + 1) / CGFloat(steps)
+                let a = Self.quadratic(spineStart, spineControl, spineEnd, t0)
+                let b = Self.quadratic(spineStart, spineControl, spineEnd, t1)
+                let segment = UIBezierPath()
+                segment.move(to: a)
+                segment.addLine(to: b)
+                segment.lineWidth = (0.155 - 0.10 * t0) * w
+                segment.lineCapStyle = .round
+                segment.stroke()
+            }
 
             // A few daisies so the lawn is not just tufts
             var flowerRng = SeededGenerator(seed: 7_310_042)

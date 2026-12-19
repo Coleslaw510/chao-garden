@@ -68,7 +68,7 @@ struct GardenCanvasView: View {
     }
 
     private func drawTree(in ctx: inout GraphicsContext, size: CGSize, tuning: Tuning, fruit: Int) {
-        let scale = min(max(size.width / 390, 0.85), 2.2)
+        let scale = min(max(size.width / 390, 1.0), 2.2)
         let base = CGPoint(
             x: tuning.treePosition.x * size.width,
             y: (1 - tuning.treePosition.y) * size.height
