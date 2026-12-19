@@ -20,6 +20,9 @@ public struct Tuning: Codable, Hashable, Sendable {
     public var energyDecayPerHour: Double
     public var energyRestorePerHour: Double
     public var hungerSeekThreshold: Double
+    /// Hunger burns slower while a Chao is asleep.
+    public var sleepHungerMultiplier: Double
+    public var happinessFloor: Double
     public var sleepEnergyThreshold: Double
 
     // MARK: Movement (normalized garden units per real second)
@@ -54,11 +57,13 @@ public struct Tuning: Codable, Hashable, Sendable {
         secondsPerGardenHour: Double = 15,
         nightStartHour: Double = 21,
         dayStartHour: Double = 6,
-        hungerDecayPerHour: Double = 0.30,
-        happinessDecayPerHour: Double = 0.10,
-        energyDecayPerHour: Double = 0.20,
-        energyRestorePerHour: Double = 0.60,
-        hungerSeekThreshold: Double = 0.35,
+        hungerDecayPerHour: Double = 0.12,
+        happinessDecayPerHour: Double = 0.035,
+        energyDecayPerHour: Double = 0.06,
+        energyRestorePerHour: Double = 0.50,
+        hungerSeekThreshold: Double = 0.55,
+        sleepHungerMultiplier: Double = 0.20,
+        happinessFloor: Double = 0.30,
         sleepEnergyThreshold: Double = 0.85,
         walkSpeed: Double = 0.045,
         flySpeed: Double = 0.055,
@@ -70,11 +75,11 @@ public struct Tuning: Codable, Hashable, Sendable {
         driveGain: Int = 3,
         animalGainPrimary: Int = 4,
         animalGainSecondary: Int = 2,
-        fruitHunger: Double = 0.35,
+        fruitHunger: Double = 0.40,
         fruitHappiness: Double = 0.05,
         petHappiness: Double = 0.12,
-        fruitRegrowSeconds: Double = 45,
-        maxTreeFruit: Int = 3,
+        fruitRegrowSeconds: Double = 18,
+        maxTreeFruit: Int = 4,
         startingRings: Int = 500,
         startingFruits: Int = 3,
         eggCost: Int = 200,
@@ -89,6 +94,8 @@ public struct Tuning: Codable, Hashable, Sendable {
         self.energyDecayPerHour = energyDecayPerHour
         self.energyRestorePerHour = energyRestorePerHour
         self.hungerSeekThreshold = hungerSeekThreshold
+        self.sleepHungerMultiplier = sleepHungerMultiplier
+        self.happinessFloor = happinessFloor
         self.sleepEnergyThreshold = sleepEnergyThreshold
         self.walkSpeed = walkSpeed
         self.flySpeed = flySpeed

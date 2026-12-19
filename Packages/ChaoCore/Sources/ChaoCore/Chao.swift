@@ -292,8 +292,17 @@ public struct Chao: Codable, Identifiable, Hashable, Sendable {
     }
 
     public mutating func advanceNeeds(hours: Double, tuning: Tuning) {
-        hunger = max(0, hunger - tuning.hungerDecayPerHour * hours)
-        happiness = max(0, happiness - tuning.happinessDecayPerHour * hours)
+        let hungerRate = behavior == .sleep
+            ? tuning.hungerDecayPerHour * tuning.sleepHungerMultiplier
+            : tuning.hungerDecayPerHour
+        hunger = max(0, hunger - hungerRate * hours)
+
+        // Happiness drifts down to a comfortable floor. It only bottoms out when
+        // the Chao is actually starving, so a garden left alone is calm, not sad.
+        let floor = hunger <= 0.001 ? 0.0 : tuning.happinessFloor
+        if happiness > floor {
+            happiness = max(floor, happiness - tuning.happinessDecayPerHour * hours)
+        }
 
         if behavior == .sleep {
             energy = min(1, energy + tuning.energyRestorePerHour * hours)

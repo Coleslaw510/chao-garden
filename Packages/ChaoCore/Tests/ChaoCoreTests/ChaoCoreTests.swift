@@ -152,7 +152,7 @@ final class SimulationTests: XCTestCase {
     }
 
     func testMovementStaysInsideGardenBounds() {
-        var tuning = Tuning.default
+        let tuning = Tuning.default
         var rng = SeededGenerator(seed: 5)
         var chao = makeChao()
         chao.position = Vec2(0.5, 0.5)
