@@ -21,13 +21,18 @@ final class GardenStoreTests: XCTestCase {
         let slow = GardenStore(uiTesting: true)
         let fast = GardenStore(uiTesting: true)
         fast.isFastForward = true
+        let slowStart = slow.garden.time
+        let fastStart = fast.garden.time
 
         for _ in 0..<30 {
             slow.tick(dt: 1.0 / 30.0)
             fast.tick(dt: 1.0 / 30.0)
         }
 
-        XCTAssertGreaterThan(fast.garden.time, slow.garden.time * 2)
+        let slowDelta = slow.garden.time - slowStart
+        let fastDelta = fast.garden.time - fastStart
+        XCTAssertGreaterThan(slowDelta, 0)
+        XCTAssertGreaterThan(fastDelta, slowDelta * 4)
     }
 
     func testFeedFruitConsumesInventoryAndShowsToast() {
