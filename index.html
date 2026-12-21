@@ -182,6 +182,59 @@
 
   #loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: linear-gradient(#4fa9ea, #9fdcff); color: #fff; font-weight: 800; font-size: 22px; letter-spacing: 1px; transition: opacity 0.5s ease; text-shadow: 0 2px 6px rgba(0,40,90,0.35); }
   #loading.hide { opacity: 0; pointer-events: none; }
+  /* ---------- Level-up unlock modal ---------- */
+  #lvModal { position: fixed; inset: 0; z-index: 16; display: none; align-items: center; justify-content: center; background: rgba(14,38,68,.42); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+  #lvModal.show { display: flex; }
+  #lvCard { width: min(420px, 86vw); max-height: 80vh; overflow-y: auto; border-radius: 24px; padding: 16px 16px 14px; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(232,244,255,.95)); border: 2px solid #fff; box-shadow: 0 18px 50px rgba(10,40,80,.45); animation: lvPop .4s cubic-bezier(.2,.9,.25,1); }
+  @keyframes lvPop { from { transform: scale(.86) translateY(16px); opacity: 0; } }
+  #lvCard .ringbadge { width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 900; line-height: .92; background: radial-gradient(circle at 35% 24%, #ffd75e, #ff9d1a 58%, #d97300); box-shadow: 0 6px 16px rgba(200,120,0,.45), inset 0 2px 0 rgba(255,255,255,.6); }
+  #lvCard .ringbadge small { font-size: 10px; letter-spacing: 1.8px; font-weight: 800; opacity: .95; }
+  #lvCard .ringbadge b { font-size: 31px; }
+  #lvCard h3 { margin: 0 0 10px; font-size: 17px; color: #1f3350; letter-spacing: .3px; }
+  .unlocks { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 13px; }
+  .unlock { width: 88px; padding: 7px 5px 6px; border-radius: 14px; background: rgba(255,255,255,.92); border: 1.5px solid rgba(120,180,240,.45); box-shadow: 0 2px 6px rgba(30,70,120,.1); }
+  .unlock svg { width: 40px; height: 40px; display: block; margin: 0 auto 3px; }
+  .unlock span { display: block; font-size: 10.5px; font-weight: 800; color: #2c4363; line-height: 1.15; }
+  #lvDone { width: 100%; height: 44px; border: 0; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(180deg,#4aa8f0,#2f7fd0); box-shadow: 0 4px 12px rgba(30,110,190,.4); cursor: pointer; }
+
+  /* ---------- Icon badges ---------- */
+  .badge { display: flex; align-items: center; gap: 5px; }
+  .badge svg { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
+  .badge.icononly { padding: 3px 5px; border-radius: 13px; }
+  .badge.icononly svg { width: 26px; height: 26px; }
+
+  /* ---------- Shop / Build art cards ---------- */
+  .act .art { width: 46px; height: 46px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,241,255,.8)); border: 1px solid rgba(150,190,230,.55); box-shadow: inset 0 1px 0 #fff; }
+  .act .art svg { width: 40px; height: 40px; display: block; }
+
+  /* ---------- Race mini-game ---------- */
+  #race { position: fixed; inset: 0; z-index: 14; display: none; flex-direction: column; background: linear-gradient(#8fd8ff 0%, #c6ecff 52%, #cdea9f 52%, #9fd06a 100%); touch-action: none; }
+  #race.show { display: flex; }
+  #raceCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #raceTop { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl)); }
+  #raceTop .chip { height: 34px; padding: 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #1f3350; background: rgba(255,255,255,.86); border: 1.5px solid #fff; box-shadow: 0 3px 10px rgba(20,60,110,.2); }
+  #raceClose { margin-left: auto; width: 34px; height: 34px; border-radius: 17px; border: 0; font-size: 18px; font-weight: 800; color: #2a5a8a; background: rgba(255,255,255,.86); font-family: inherit; }
+  #racePick, #raceEnd { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; background: rgba(12,40,70,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #racePick.show, #raceEnd.show { display: flex; }
+  .rcard { width: min(430px, 88vw); border-radius: 22px; padding: 16px; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(233,245,255,.95)); border: 2px solid #fff; box-shadow: 0 16px 44px rgba(10,40,80,.4); }
+  .rcard h3 { margin: 0 0 4px; font-size: 19px; color: #1f3350; text-align: center; }
+  .rcard p { margin: 0 0 12px; font-size: 12.5px; color: #4b5d78; text-align: center; line-height: 1.3; }
+  .courses { display: flex; gap: 8px; }
+  .course { flex: 1; padding: 9px 5px; border-radius: 16px; border: 1.5px solid rgba(120,180,240,.5); background: #fff; font-family: inherit; font-weight: 800; font-size: 12.5px; color: #2c4363; cursor: pointer; }
+  .course svg { width: 40px; height: 40px; display: block; margin: 0 auto 3px; }
+  .course small { display: block; font-size: 10px; color: #6a7d98; font-weight: 700; margin-top: 2px; }
+  .course:active { transform: scale(.97); }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+  .pstep { width: 76px; text-align: center; font-weight: 800; color: #1f3350; }
+  .pstep .who { font-size: 11.5px; margin-bottom: 3px; }
+  .pstep .bar { border-radius: 10px 10px 0 0; background: linear-gradient(180deg,#ffe27a,#ffb01a); padding-top: 4px; font-size: 15px; color: #7a4a00; }
+  .pstep.you .bar { background: linear-gradient(180deg,#9be8ff,#3fa9ff); color: #063a5c; }
+  .rrew { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .rrew .rw { display: flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 12px; background: rgba(255,255,255,.92); border: 1px solid rgba(150,190,230,.6); font-size: 12px; font-weight: 800; color: #2c4363; }
+  .rrew svg { width: 20px; height: 20px; }
+  #raceBtn { width: 100%; height: 46px; border: 0; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(180deg,#4aa8f0,#2f7fd0); box-shadow: 0 4px 12px rgba(30,110,190,.35); }
+  #raceTapHint { position: absolute; left: 50%; bottom: calc(20px + var(--sb)); transform: translateX(-50%); z-index: 2; padding: 7px 14px; border-radius: 16px; background: rgba(255,255,255,.82); font-size: 12px; font-weight: 800; color: #2a5a8a; pointer-events: none; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -214,7 +267,6 @@
 <div id="questPanel"></div>
 <div id="badges"></div>
 <div id="buildBar"><button data-bb="rotate">Rotate</button><button data-bb="done" class="primary">Done</button></div>
-<div id="levelUp"><div class="big">LEVEL UP!</div><div class="sub"></div></div>
 
 <div id="drawerBack"></div>
 <aside id="drawer">
@@ -231,6 +283,21 @@
 
 <div id="bubble"></div>
 <div id="toast"></div>
+<div id="lvModal"><div id="lvCard">
+  <div class="ringbadge"><small>LEVEL</small><b id="lvNumBig">2</b></div>
+  <h3>New unlocks</h3>
+  <div class="unlocks" id="lvUnlocks"></div>
+  <button id="lvDone">Nice!</button>
+</div></div>
+
+<div id="race">
+  <canvas id="raceCanvas"></canvas>
+  <div id="raceTop"><div class="chip" id="racePos">1st</div><div class="chip" id="raceDist">0%</div><button id="raceClose" aria-label="Leave race">&times;</button></div>
+  <div id="racePick"><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
+  <div id="raceEnd"><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
+  <div id="raceTapHint">Tap to jump · tap in the green to surge</div>
+</div>
+
 <div id="loading">CHAO GARDEN</div>
 
 <script type="importmap">
@@ -1572,7 +1639,7 @@ function updateChao(ch, t, dt) {
   }
 
   // choose new targets
-  if (!ch.target && ch.eatT <= 0 && !ch.busy) {
+  if (!ch.target && ch.eatT <= 0 && !ch.busy && !ch.held) {
     ch.wait -= dt;
     if (ch.wait <= 0) {
       if (ch.zone === 'nest' && ch.state === 'sit' && Math.random() < 0.6) { ch.wait = 4 + Math.random() * 6; }
@@ -1585,7 +1652,7 @@ function updateChao(ch, t, dt) {
   }
 
   // move toward target
-  if (ch.target && ch.eatT <= 0) {
+  if (ch.target && ch.eatT <= 0 && !ch.held) {
     const dx = ch.target[0] - p.x, dz = ch.target[1] - p.z, d = Math.hypot(dx, dz);
     const reach = ch.seek ? 2.3 : 0.4;
     if (d < reach) {
@@ -1644,9 +1711,10 @@ function updateChao(ch, t, dt) {
     baseY = groundY(p.x, p.z);
     ch.shadow.visible = true;
   }
-  p.y = lerp(p.y, baseY, Math.min(1, dt * 12)) ;
-  ch.model.position.y = hopY;
-  ch.shadow.position.y = 0.06 - hopY * 0; ch.shadow.scale.setScalar(3.2 * (1 - Math.min(0.5, hopY / 6)));
+  ch.lift = lerp(ch.lift || 0, ch.held ? 4.0 : 0, Math.min(1, dt * 9));
+  p.y = lerp(p.y, baseY, Math.min(1, dt * 12));
+  ch.model.position.y = hopY + ch.lift;
+  ch.shadow.position.y = 0.06; ch.shadow.scale.setScalar(3.2 * (1 - Math.min(0.5, (hopY + ch.lift) / 6)));
   ch.shadow.material.opacity = 1;
 
   // body animation
@@ -1767,7 +1835,7 @@ canvas.addEventListener('pointerdown', (e) => {
   } else if (activePointers.size === 2) {
     tapCandidate = null;
     const f = twoFinger();
-    gesture = { mode: 'pinch', start: f, d0: goal.d, yaw0: goal.yaw, pitch0: goal.pitch, lcx: f.cx, lcy: f.cy };
+    gesture = { mode: 'pinch', start: f, span0: f.span, d0: goal.d, yaw0: goal.yaw, pitch0: goal.pitch, lcx: f.cx, lcy: f.cy, lastSpan: f.span, lastAng: f.ang, twist: 0 };
   }
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -1788,10 +1856,24 @@ canvas.addEventListener('pointermove', (e) => {
     gesture.lx = e.clientX; gesture.ly = e.clientY;
   } else if (gesture.mode === 'pinch' && activePointers.size === 2) {
     const f = twoFinger();
-    goal.d = clamp(gesture.d0 * gesture.start.span / Math.max(20, f.span), MIN_D, MAX_D);
-    let da = f.ang - gesture.start.ang;
+    // pure zoom: the camera distance tracks the finger span and nothing else
+    goal.d = clamp(gesture.d0 * gesture.span0 / Math.max(20, f.span), MIN_D, MAX_D);
+    const spanRatio = Math.abs(f.span - gesture.lastSpan) / Math.max(24, gesture.lastSpan);
+    gesture.lastSpan = f.span;
+    let da = f.ang - gesture.lastAng;
     da = Math.atan2(Math.sin(da), Math.cos(da));
-    goal.yaw = gesture.yaw0 + da * 0.9;
+    gesture.lastAng = f.ang;
+    if (spanRatio > 0.012) {
+      // a real pinch is in progress — drop any twist it dragged along with it
+      gesture.twist = 0; gesture.yaw0 = goal.yaw;
+    } else {
+      gesture.twist += da;
+      const TWIST_DEADZONE = 0.314;   // ~18 degrees of slop before the world turns
+      if (Math.abs(gesture.twist) > TWIST_DEADZONE) {
+        const past = gesture.twist - Math.sign(gesture.twist) * TWIST_DEADZONE;
+        goal.yaw = gesture.yaw0 + past * 0.9;
+      }
+    }
     panBy(f.cx - gesture.lcx, f.cy - gesture.lcy);
     gesture.lcx = f.cx; gesture.lcy = f.cy;
   }
@@ -1839,30 +1921,82 @@ function updateHUD() {
   const pct = row.xpNext === Infinity ? 100 : clamp(save.xp / row.xpNext * 100, 0, 100);
   const bar = $('xpFill'); if (bar) bar.style.width = pct + '%';
 }
+
+/* ---------- Inline SVG art (badges, shop cards, level modal, races) ---------- */
+const ICON = {
+  ring: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="10" ry="12" fill="none" stroke="#b57c00" stroke-width="8"/><ellipse cx="16" cy="16" rx="10" ry="12" fill="none" stroke="#ffc915" stroke-width="5"/><path d="M10 10 Q12.5 6.4 16 6" stroke="#fff6c0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  fruit: '<svg viewBox="0 0 32 32"><circle cx="15" cy="18.5" r="11" fill="#f0402a"/><path d="M15 8 Q16 4 18 3" stroke="#6b3d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7 Q23 2 28 6 Q22 10 17 7Z" fill="#43b02a"/><ellipse cx="11" cy="13" rx="3.4" ry="2.2" fill="#ffd9c4" opacity=".8"/></svg>',
+  goldFruit: '<svg viewBox="0 0 32 32"><circle cx="15" cy="18.5" r="11" fill="#ffc815"/><path d="M15 8 Q16 4 18 3" stroke="#8a5a00" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7 Q23 2 28 6 Q22 10 17 7Z" fill="#3f9a44"/><ellipse cx="11" cy="13" rx="3.4" ry="2.2" fill="#fff4c8" opacity=".85"/></svg>',
+  drive: '<svg viewBox="0 0 32 32"><g transform="rotate(35 16 16)"><rect x="10" y="3" width="12" height="26" rx="4" fill="#2a5fae"/><rect x="11.5" y="7" width="9" height="18" rx="2.5" fill="#7fd8ff"/><rect x="11.5" y="7" width="3.4" height="18" rx="1.6" fill="#e2f8ff"/><rect x="9" y="2" width="14" height="5" rx="2" fill="#c7d3e6"/><rect x="9" y="25" width="14" height="5" rx="2" fill="#c7d3e6"/></g></svg>',
+  trophy: '<svg viewBox="0 0 32 32"><path d="M10 4h12v6.5a6 6 0 0 1-12 0z" fill="#ffc915"/><path d="M10 5.5H6v2.8A5 5 0 0 0 11 13M22 5.5h4v2.8A5 5 0 0 1 21 13" stroke="#e0a800" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="14.6" y="16.5" width="2.8" height="5.5" fill="#e0a800"/><rect x="10" y="21.6" width="12" height="4" rx="1.6" fill="#c98a00"/></svg>',
+  heart: '<svg viewBox="0 0 32 32"><path d="M16 28S4 20.6 4 12.9A6.9 6.9 0 0 1 16 8.1a6.9 6.9 0 0 1 12 4.8C28 20.6 16 28 16 28z" fill="#ff5f8f" stroke="#fff" stroke-width="2"/></svg>',
+  clock: '<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="10.5" fill="#fff" stroke="#7f96b0" stroke-width="2.4"/><path d="M16 10.5v7l5 2.8" stroke="#4b6b8a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  egg: (c) => '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="18" rx="9.6" ry="12" fill="' + c + '" stroke="#fff" stroke-width="2"/><g fill="rgba(255,255,255,.9)"><ellipse cx="12" cy="13.5" rx="2" ry="1.5"/><ellipse cx="19.5" cy="19" rx="2.4" ry="1.8"/><ellipse cx="14" cy="24" rx="1.8" ry="1.3"/><ellipse cx="21" cy="11" rx="1.6" ry="1.2"/></g><path d="M13 5.5l2.4 3.6l-2.6 2.6l3.4 2.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  berry: (gold) => '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="25.5" rx="12" ry="4" fill="#8a5a30"/><circle cx="11" cy="19" r="6.4" fill="#4aa838"/><circle cx="21" cy="19" r="6.4" fill="#4aa838"/><circle cx="16" cy="14.5" r="6.4" fill="#57b840"/><circle cx="11" cy="17" r="2.4" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/><circle cx="19.5" cy="15.8" r="2.4" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/><circle cx="15" cy="21" r="2.2" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/></svg>',
+  toybox: '<svg viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="13" rx="2.4" fill="#c58a4a"/><g transform="rotate(-5 16 12)"><rect x="4" y="8.6" width="24" height="6.2" rx="2" fill="#a8702f"/></g><rect x="5" y="18" width="22" height="3" fill="#f0d9a8"/><circle cx="25" cy="24" r="4" fill="#ff6a6a"/><rect x="6" y="23.4" width="5" height="5" rx="1.2" fill="#5aa9e6"/></svg>',
+  swim: '<svg viewBox="0 0 32 32"><circle cx="16" cy="20" r="9.4" fill="none" stroke="#ff6a5a" stroke-width="6"/><path d="M16 10.6a9.4 9.4 0 0 1 9.4 9.4" stroke="#fff" stroke-width="6" fill="none"/><path d="M16 10.6a9.4 9.4 0 0 0-9.4 9.4" stroke="#fff" stroke-width="6" fill="none" opacity=".55"/><path d="M16 9V3.6" stroke="#8a5a30" stroke-width="2"/><path d="M16 3.6h7l-7 4.4z" fill="#3fa9ff"/></svg>',
+  fly: '<svg viewBox="0 0 32 32"><rect x="14.8" y="13" width="2.6" height="17" fill="#8a5a30"/><ellipse cx="16" cy="11" rx="9" ry="7" fill="none" stroke="#ffcf3a" stroke-width="4"/><ellipse cx="16" cy="11" rx="9" ry="7" fill="none" stroke="#fff0b0" stroke-width="1.4"/></svg>',
+  run: '<svg viewBox="0 0 32 32"><rect x="4.4" y="9" width="2.6" height="20" rx="1" fill="#f4f7fa" stroke="#c9d4e0" stroke-width="1"/><rect x="25" y="9" width="2.6" height="20" rx="1" fill="#f4f7fa" stroke="#c9d4e0" stroke-width="1"/><rect x="4.4" y="9" width="23.2" height="4" rx="1.2" fill="#e04a3a"/><rect x="4.4" y="16" width="23.2" height="3.4" rx="1.2" fill="#fff" stroke="#c9d4e0" stroke-width="1"/></svg>',
+  power: '<svg viewBox="0 0 32 32"><rect x="4" y="18" width="24" height="4.2" rx="1.6" fill="#4a5a72"/><rect x="7" y="22" width="3.2" height="7" fill="#8a97a8"/><rect x="22" y="22" width="3.2" height="7" fill="#8a97a8"/><rect x="3" y="9.6" width="26" height="2.8" rx="1.4" fill="#c0c8d2"/><circle cx="6.4" cy="11" r="4" fill="#3a3f48"/><circle cx="25.6" cy="11" r="4" fill="#3a3f48"/></svg>',
+  nest: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="12" ry="6" fill="#c9a063"/><ellipse cx="16" cy="20.6" rx="8.4" ry="4.2" fill="#e8cd9a"/><ellipse cx="16" cy="14.4" rx="5" ry="6" fill="#eaf6ff" stroke="#fff" stroke-width="1.6"/></svg>',
+  chao: '<svg viewBox="0 0 32 32"><circle cx="16" cy="17.5" r="9" fill="#ffe233"/><ellipse cx="16" cy="8.6" rx="4" ry="3.4" fill="#ffe233"/><circle cx="13" cy="16.4" r="1.7" fill="#2b2b2b"/><circle cx="19" cy="16.4" r="1.7" fill="#2b2b2b"/><circle cx="16" cy="5" r="3" fill="#ffd24a"/><ellipse cx="12.4" cy="20.6" rx="1.6" ry="1.1" fill="#ff9fb4"/><ellipse cx="19.6" cy="20.6" rx="1.6" ry="1.1" fill="#ff9fb4"/></svg>',
+  flag: '<svg viewBox="0 0 32 32"><rect x="8" y="3" width="2.6" height="26" rx="1.2" fill="#8a97a8"/><path d="M10.6 4.5h16l-4 6l4 6h-16z" fill="#ff8a2a"/></svg>',
+  star: '<svg viewBox="0 0 32 32"><path d="M16 3.5l3.9 8.4l9.1 1.1l-6.7 6.3l1.8 9l-8.1-4.5l-8.1 4.5l1.8-9l-6.7-6.3l9.1-1.1z" fill="#ffc915" stroke="#e0a800" stroke-width="1.6"/></svg>',
+};
+const EGG_ART = { sky: '#8fd8f5', yellow: '#ffe04a', pink: '#ff9aa6', mint: '#8fe8b6', lavender: '#c3aaff', twoTone: '#a9e4ff' };
+const UNLOCK_ART = {
+  'Starter Egg': () => ICON.egg(EGG_ART.sky),
+  'Yellow & Pink Eggs': () => ICON.egg(EGG_ART.yellow),
+  'Mint Egg': () => ICON.egg(EGG_ART.mint),
+  'Lavender Egg': () => ICON.egg(EGG_ART.lavender),
+  'Two-Tone Rare Egg': () => ICON.egg(EGG_ART.twoTone),
+  'Berry Patch': () => ICON.berry(false),
+  'Gold Berry Patch': () => ICON.berry(true),
+  'Toy Box': () => ICON.toybox,
+  'Swim Float': () => ICON.swim,
+  'Fly Hoop': () => ICON.fly,
+  'Run Hurdle': () => ICON.run,
+  'Power Weight Bench': () => ICON.power,
+  '+1 Nest Slot': () => ICON.nest,
+  'Stat Fruit Tree': () => ICON.fruit,
+  'Tougher Races': () => ICON.trophy,
+};
+function artFor(name) { const f = UNLOCK_ART[name]; return f ? f() : ICON.star; }
+
 let toastTimer = null;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300); }
-let levelTimer = null;
-function levelUpFx() {
-  const row = levelRow(save.lv), el = $('levelUp');
-  el.querySelector('.big').textContent = `LEVEL ${save.lv}!`;
-  el.querySelector('.sub').textContent = 'Unlocked: ' + row.unlocks.join(' · ');
-  el.classList.add('show');
-  clearTimeout(levelTimer);
-  levelTimer = setTimeout(() => el.classList.remove('show'), 3200);
+let levelQueue = [], lvModalOpen = false;
+function levelUpFx() { queueLevel(save.lv); }
+function queueLevel(lv) { levelQueue.push(lv); if (!lvModalOpen) showNextLevel(); }
+function showNextLevel() {
+  const lv = levelQueue.shift();
+  if (lv == null) { lvModalOpen = false; return; }
+  lvModalOpen = true;
+  const row = levelRow(lv);
+  $('lvNumBig').textContent = lv;
+  const cards = [{ art: ICON.chao, label: `Chao cap ${row.cap}` }, { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
+    .concat(row.unlocks.map((u) => ({ art: artFor(u), label: u })));
+  $('lvUnlocks').innerHTML = cards.map((c) => `<div class="unlock">${c.art}<span>${c.label}</span></div>`).join('');
+  $('lvModal').classList.add('show');
+  bump('pillLv');
 }
+$('lvDone').addEventListener('click', () => {
+  $('lvModal').classList.remove('show');
+  setTimeout(showNextLevel, 140);
+});
 function gainXP(n) {
   save.xp += n;
-  let leveled = false;
+  const ups = [];
   while (save.lv < LEVELS.length && save.xp >= levelRow(save.lv).xpNext) {
     save.xp -= levelRow(save.lv).xpNext;
     save.lv++;
-    leveled = true;
+    ups.push(save.lv);
     save.rings += 50;
     bump('pillLv'); bump('pillRings');
   }
   if (save.lv >= LEVELS.length) save.xp = Math.min(save.xp, 999);
   updateHUD();
-  if (leveled) { levelUpFx(); persist(); }
+  if (ups.length) { ups.forEach(queueLevel); persist(); }
 }
 function addStat(ch, k, pts) {
   if (!ch || !ch.data || !ch.data.stats[k]) return;
@@ -1935,7 +2069,7 @@ $('questPanel').addEventListener('click', (e) => {
 const badgeLayer = $('badges');
 const badgeRecs = new Map();
 const _bp = new THREE.Vector3();
-function syncBadge(key, text, cls, getWorld, onClick) {
+function syncBadge(key, text, cls, getWorld, onClick, icon) {
   let rec = badgeRecs.get(key);
   if (!rec) {
     const el = document.createElement('button');
@@ -1947,11 +2081,12 @@ function syncBadge(key, text, cls, getWorld, onClick) {
       if (r && r.onClick) r.onClick();
     });
     badgeLayer.appendChild(el);
-    rec = { el, text: null, cls: null };
+    rec = { el, html: null, cls: null };
     badgeRecs.set(key, rec);
   }
-  if (rec.text !== text) { rec.el.textContent = text; rec.text = text; }
-  const full = 'badge ' + cls;
+  const html = (icon || '') + (text ? `<span>${text}</span>` : '');
+  if (rec.html !== html) { rec.el.innerHTML = html; rec.html = html; }
+  const full = 'badge ' + cls + (text ? '' : ' icononly');
   if (rec.cls !== full) { rec.el.className = full; rec.cls = full; }
   rec.getWorld = getWorld; rec.onClick = onClick;
 }
@@ -2138,7 +2273,7 @@ function spawnChao(opts) {
     data, id: data.id, name, color: def.color, zone, home: { x: anchor[0], z: anchor[1] },
     state: zone === 'pond' ? 'swim' : zone === 'nest' ? 'sit' : 'idle',
     target: null, wait: 1 + Math.random() * 3, heading: Math.random() * 6.28, phase: Math.random() * 10,
-    hopT: -1, hopH: 2.2, hopDur: 0.75, happyT: 0, walkCycle: 0, seek: null, eatT: 0, busy: false, petCd: 0, task: null,
+    hopT: -1, hopH: 2.2, hopDur: 0.75, happyT: 0, walkCycle: 0, seek: null, eatT: 0, busy: false, petCd: 0, task: null, held: false, lift: 0,
   });
   ch.root.position.set(anchor[0], zone === 'pond' ? POND_Y : groundY(anchor[0], anchor[1]), anchor[1]);
   ch.root.rotation.y = ch.heading;
@@ -2404,15 +2539,15 @@ function spotNearBuilding(data, ch) {
   }
   return null;
 }
-function assignTask(data) {
+function assignTask(data, forced) {
   const def = BUILDING_DEFS[data.type];
-  if (!def || !def.task) { toast('This building is decoration only'); return; }
+  if (!def || !def.task) { toast('This building is decoration only'); return false; }
   if (data.task) {
     if (data.task.endAt <= Date.now()) claimTask(data);
     else toast(`${def.task.label}: ${fmtTime(data.task.endAt - Date.now())} left`);
-    return;
+    return false;
   }
-  const ch = nearestIdleChao(data.x, data.z);
+  const ch = forced || nearestIdleChao(data.x, data.z);
   if (!ch) { toast(chaos.length ? 'Every Chao is busy right now' : 'Hatch a Chao first'); return; }
   data.task = { chaoId: ch.id, startAt: Date.now(), endAt: Date.now() + def.task.dur * 1000 };
   if (data.id === 'cave') save.caveTask = data.task;
@@ -2422,6 +2557,7 @@ function assignTask(data) {
   questEvent('train');
   toast(`${ch.name} heads to the ${def.name}`);
   persist();
+  return true;
 }
 function claimTask(data) {
   const def = BUILDING_DEFS[data.type], t = def.task, task = data.task;
@@ -2469,18 +2605,15 @@ function buildingTap(data) {
    FARMING: orchard trees, berry patches, ground fruit
    ===================================================================== */
 function harvestTree(i) {
-  const tr = save.trees[i];
+  const tr = fruitTrees[i], ts = save.trees[i];
   if (!tr) return;
-  if (tr.readyAt > Date.now()) { toast(`Fruit ripens in ${fmtTime(tr.readyAt - Date.now())}`); return; }
-  save.fruit += 1;
-  tr.readyAt = Date.now() + rr(60000, 120000);
-  const tree = fruitTrees[i];
-  if (tree) {
-    tree.shake = 0.8;
-    popSparkles(tree.group.position.x, tree.group.position.y + 7, tree.group.position.z, 6, '#ffd6a0');
-  }
-  gainXP(6); questEvent('harvest'); updateHUD(); bump('pillFruit'); persist();
-  toast('+1 Fruit');
+  tr.shake = 1;
+  if (!ts || ts.readyAt > Date.now()) { toast('Nothing ripe here — this tree drops fruit on its own'); return; }
+  const f = dropTreeFruit(i, false);
+  if (!f) { toast('There is already plenty of fruit on the grass here'); return; }
+  ts.readyAt = Date.now() + rr(45000, 85000);
+  gainXP(3); persist();
+  toast('The tree shed a fruit — tap it to pick it up');
 }
 function harvestPatch(data) {
   const def = BUILDING_DEFS[data.type];
@@ -2493,8 +2626,40 @@ function harvestPatch(data) {
   gainXP(def.gold ? 12 : 8); questEvent('harvest'); updateHUD(); bump('pillFruit'); persist();
   toast(`+${amount} Fruit`);
 }
+function treeFruitCount(i) { let n = 0; for (const o of groundFruits) if (o.userData.treeIndex === i) n++; return n; }
+function dropTreeFruit(i, quiet) {
+  const tr = fruitTrees[i];
+  if (!tr || treeFruitCount(i) >= 3) return null;
+  let spot = null;
+  for (let k = 0; k < 48; k++) {
+    const a = Math.random() * 6.28, r = 3.4 + Math.random() * 4.4;
+    const x = tr.x + Math.cos(a) * r, z = tr.z + Math.sin(a) * r;
+    if (island.normDist(x, z) > 0.88) continue;
+    if (pondField(x, z) > -0.08) continue;
+    if (pathDist(x, z) < 2.2) continue;
+    spot = [x, z]; break;
+  }
+  if (!spot) return null;
+  const f = makeFruit();
+  const gy = groundY(spot[0], spot[1]) + 0.5;
+  f.position.set(spot[0], gy + 9, spot[1]);
+  f.rotation.set(rr(-0.4, 0.4), rr(0, 6), rr(-0.6, 0.6));
+  const sh = blobShadow(1.8); sh.position.y = -0.42; f.add(sh);
+  f.userData.groundFruit = true; f.userData.treeIndex = i;
+  f.userData.fall = { vy: 0, gy, done: false };
+  scene.add(f); groundFruits.push(f);
+  if (!quiet) popSparkles(spot[0], gy + 2.2, spot[1], 4, '#ffd6a0');
+  return f;
+}
 function updateTrees(dt, t) {
   const now = Date.now();
+  for (const o of groundFruits) {
+    const fa = o.userData.fall;
+    if (!fa || fa.done) continue;
+    fa.vy -= 46 * dt;
+    o.position.y += fa.vy * dt;
+    if (o.position.y <= fa.gy) { o.position.y = fa.gy; fa.done = true; }
+  }
   for (let i = 0; i < fruitTrees.length; i++) {
     const tr = fruitTrees[i], ts = save.trees[i];
     const ready = ts && ts.readyAt <= now;
@@ -2503,6 +2668,11 @@ function updateTrees(dt, t) {
       if (!ready) f.visible = false;
       if (f.visible && f.scale.x < 1) f.scale.setScalar(Math.min(1, f.scale.x + dt * 2));
     });
+    // ripe trees quietly shed fruit onto the grass instead of shouting a timer
+    if (ready && treeFruitCount(i) < 3) {
+      if (dropTreeFruit(i, true)) { ts.readyAt = now + rr(45000, 85000); persist(); }
+      else ts.readyAt = now + 6000;
+    }
     if (tr.shake > 0) { tr.shake -= dt; const k = tr.shake; tr.canopy.rotation.z = Math.sin(k * 40) * 0.05 * k; tr.canopy.rotation.x = Math.cos(k * 33) * 0.04 * k; }
     else { tr.canopy.rotation.z = Math.sin(t * 0.8 + i) * 0.012; tr.canopy.rotation.x = 0; }
   }
@@ -2601,12 +2771,97 @@ function petChao(ch) {
   happyHop(ch, false);
   popHearts(ch.root.position.x, ch.root.position.y + 5.4, ch.root.position.z, 3);
   gainXP(2); questEvent('pet'); persist();
-  selected = ch; renderBubble();
 }
-function startPet(ch) {
-  petState = { ch, last: performance.now() };
-  selected = ch; renderBubble();
-  petChao(ch);
+/* ---------- Chao touch model: tap = stats, hold = pet, hold+drag = lift ---------- */
+const dropRings = [];
+function dropRingMesh(i) {
+  while (dropRings.length <= i) {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#7cff9e', transparent: true, opacity: 0.7, depthWrite: false }));
+    m.visible = false; m.renderOrder = 5; scene.add(m); dropRings.push(m);
+  }
+  return dropRings[i];
+}
+function hideDropRings() { for (const m of dropRings) m.visible = false; }
+let chaoTouch = null;
+
+function dropValid(x, z) {
+  if (island.normDist(x, z) > 0.88) return false;
+  if (pondField(x, z) > -0.08) return false;
+  for (const b of blockers) if (b.normDist(x, z) < 1.16) return false;
+  for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + 0.6) return false;
+  return true;
+}
+function liftTargets() {
+  const list = [{ data: caveData, x: CAVE.x, z: CAVE.z, r: 13, y: groundY(CAVE.x, CAVE.z) + 0.4 }];
+  for (const d of save.buildings) {
+    const def = BUILDING_DEFS[d.type];
+    if (!def || !def.task) continue;
+    list.push({ data: d, x: d.x, z: d.z, r: (def.r || 4) + 3.6, y: groundY(d.x, d.z) + 0.3 });
+  }
+  for (const f of feedFruits) if (f.landed) list.push({ fruit: f, x: f.mesh.position.x, z: f.mesh.position.z, r: 2.8, y: f.gy - 0.5 });
+  return list;
+}
+function nearestDropTarget(x, z, targets) {
+  let best = null, bd = 1e9;
+  for (const t of targets || liftTargets()) {
+    const d = Math.hypot(x - t.x, z - t.z);
+    if (d < t.r && d < bd) { bd = d; best = t; }
+  }
+  return best;
+}
+function beginLift(ch) {
+  ch.held = true; ch.target = null; ch.seek = null; ch.state = 'idle';
+  ch.liftFrom = { x: ch.root.position.x, z: ch.root.position.z };
+  happyHop(ch, false);
+}
+function moveLift(ct, sx, sy) {
+  const ch = ct.ch;
+  setRay(sx, sy);
+  dragPlane.constant = -groundY(ch.root.position.x, ch.root.position.z);
+  let px = ch.root.position.x, pz = ch.root.position.z;
+  if (raycaster.ray.intersectPlane(dragPlane, _hit)) { px = _hit.x; pz = _hit.z; }
+  ch.root.position.x = clamp(px, -96, 96);
+  ch.root.position.z = clamp(pz, -58, 54);
+  const targets = liftTargets();
+  const t = nearestDropTarget(ch.root.position.x, ch.root.position.z, targets);
+  ct.dropTarget = t;
+  targets.forEach((tg, i) => {
+    const m = dropRingMesh(i);
+    m.visible = true;
+    m.position.set(tg.x, tg.y + 0.12, tg.z);
+    m.scale.setScalar(tg.r * (tg === t ? 1.06 : 0.94));
+    m.material.color.set(tg === t ? '#7cff9e' : '#c8f7d8');
+    m.material.opacity = tg === t ? 0.85 : 0.32;
+  });
+  for (let i = targets.length; i < dropRings.length; i++) dropRings[i].visible = false;
+}
+function endLift(ct, cancel) {
+  const ch = ct.ch, t = cancel ? null : ct.dropTarget;
+  hideDropRings();
+  ch.held = false;
+  if (t && t.fruit) {
+    ch.seek = t.fruit; ch.target = [t.fruit.mesh.position.x, t.fruit.mesh.position.z]; ch.wait = 0;
+    toast(`${ch.name} is hungry!`);
+    return;
+  }
+  if (t && t.data) {
+    if (t.data.type === 'raceCave') { openRacePicker(ch); return; }
+    assignTask(t.data, ch); return;
+  }
+  const x = ch.root.position.x, z = ch.root.position.z;
+  if (cancel || !dropValid(x, z)) {
+    ch.root.position.x = ch.liftFrom.x; ch.root.position.z = ch.liftFrom.z;
+    if (!cancel) toast('Your Chao cannot stand there');
+    return;
+  }
+  if (ch.zone !== 'free') { ch.zone = 'free'; ch.home = { x, z }; }
+  else ch.home = { x, z };
+  ch.data.zone = ch.zone;
+  ch.wait = 0.4;
+  happyHop(ch, false);
+  persist();
 }
 
 /* =====================================================================
@@ -2687,10 +2942,17 @@ function lockCamera() {
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if ($('lvModal').classList.contains('show') || raceActive) return;
   const pick = pickAt(e.clientX, e.clientY);
   if (!pick) return;
   if (pick.chao) {
-    startPet(pick.chao);
+    const ct = { ch: pick.chao, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
+    ct.timer = setTimeout(() => {
+      if (chaoTouch !== ct || ct.mode !== 'pending') return;
+      ct.mode = 'pet'; ct.lastPet = performance.now();
+      petChao(ct.ch);
+    }, 220);
+    chaoTouch = ct;
   } else if (pick.building && pick.view) {
     selectBuilding(pick.building);
     dragState = { data: pick.building, view: pick.view, sx: e.clientX, sy: e.clientY, ox: pick.building.x, oz: pick.building.z, moved: false, valid: true };
@@ -2701,6 +2963,18 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (chaoTouch) {
+    const ct = chaoTouch, now = performance.now();
+    if (ct.mode === 'pending' && Math.hypot(e.clientX - ct.sx, e.clientY - ct.sy) > 12) {
+      clearTimeout(ct.timer);
+      ct.mode = 'drag';
+      beginLift(ct.ch);
+    }
+    if (ct.mode === 'pet') {
+      if (now - ct.lastPet > 210) { ct.lastPet = now; petChao(ct.ch); }
+    } else if (ct.mode === 'drag') moveLift(ct, e.clientX, e.clientY);
+    return;
+  }
   if (dragState) {
     const d = dragState;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 7) d.moved = true;
@@ -2717,15 +2991,21 @@ canvas.addEventListener('pointermove', (e) => {
     }
     return;
   }
-  if (petState) {
-    const now = performance.now();
-    if (now - petState.last > 240) {
-      const ch = rayChao(e.clientX, e.clientY);
-      if (ch) { petState.last = now; petChao(ch); }
-    }
-  }
 });
 function endPointerInteraction(e) {
+  if (chaoTouch) {
+    const ct = chaoTouch;
+    clearTimeout(ct.timer);
+    chaoTouch = null;
+    if (ct.mode === 'pending') {
+      selected = ct.ch; renderBubble(); happyHop(ct.ch, true); gainXP(1);
+      popSparkles(ct.ch.root.position.x, ct.ch.root.position.y + 5.2, ct.ch.root.position.z, 4, '#fff3a8');
+    } else if (ct.mode === 'drag') {
+      endLift(ct, e && e.type === 'pointercancel');
+    }
+    cameraLocked = false;
+    return;
+  }
   if (dragState) {
     const d = dragState;
     if (!d.moved) {
@@ -2741,7 +3021,6 @@ function endPointerInteraction(e) {
     cameraLocked = false;
     return;
   }
-  if (petState) { petState = null; cameraLocked = false; }
 }
 canvas.addEventListener('pointerup', endPointerInteraction);
 canvas.addEventListener('pointercancel', endPointerInteraction);
@@ -2755,42 +3034,48 @@ let currentTab = 'garden', resetArmed = false;
 function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled) {
   const locked = lockLv && save.lv < lockLv;
   const badge = lockLv ? `<span class="lvbadge">LV ${lockLv}</span>` : '';
+  const lead = glyph && glyph.slice(0, 4) === '<svg'
+    ? `<span class="art">${glyph}</span>`
+    : `<span class="ic" style="background:${bg}">${glyph}</span>`;
   return `<button class="act ${locked || disabled ? 'locked' : ''}" data-act="${id}" ${locked || disabled ? 'disabled' : ''}>
-    <span class="ic" style="background:${bg}">${glyph}</span>
+    ${lead}
     <span><b>${title}</b><span class="sub">${sub}</span></span>${badge}${cost ? `<span class="cost">${cost}</span>` : ''}</button>`;
 }
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag };
+function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 const TABS = {
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
-    ${actBtn('drop', '#ff5a3a', 'F', 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
-    ${actBtn('pet', '#ff7fb0', '&hearts;', 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
+    ${actBtn('drop', '#ff5a3a', ICON.fruit, 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
+    ${actBtn('pet', '#ff7fb0', ICON.heart, 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
     ${actBtn('cam', '#3f9be0', '&#8635;', 'Reset camera', 'Frame the whole island')}
     <div class="sec">Save</div>
     ${actBtn('reset', '#c04a4a', '!', resetArmed ? 'Tap again to wipe save' : 'Reset save', resetArmed ? 'This deletes all progress' : 'Start over at LV 1 with a starter egg')}`,
   build: () => {
     const items = Object.entries(BUILDING_DEFS).filter(([k]) => k !== 'raceCave').map(([k, d]) =>
-      actBtn('build:' + k, d.color, d.name[0], d.name, d.blurb, d.cost + ' rings', d.lv));
+      actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv));
     return `<p class="hint">Buildings drop onto open lawn and can be dragged. Tap one to send a Chao training.</p>${items.join('')}`;
   },
   train: () => `<p class="hint">Chaos Drives go straight to ${selected ? selected.name : 'your nearest Chao'}. Training buildings give bigger boosts.</p>
     <div class="sec">Chaos Drives · ${save.drives} left</div>
-    ${actBtn('drive-swim', '#f2c21b', 'S', 'Swim Drive', '+Swim')}
-    ${actBtn('drive-fly', '#9b6cf0', 'F', 'Fly Drive', '+Fly')}
-    ${actBtn('drive-run', '#3fbf5a', 'R', 'Run Drive', '+Run')}
-    ${actBtn('drive-power', '#f04a4a', 'P', 'Power Drive', '+Power')}`,
-  race: () => `<p class="hint">Send a Chao into the race cave beside the waterfall for a real-time race session.</p>
-    ${actBtn('race', '#1f1f1f', '&#9873;', 'Start a race session', '60s · rings, drives and Run XP')}
-    ${actBtn('viewcave', '#7a6a58', '&#9673;', 'View the race cave', 'Fly the camera over')}`,
+    ${actBtn('drive-swim', '#3fa9ff', ICON.drive, 'Swim Drive', '+Swim')}
+    ${actBtn('drive-fly', '#a77bff', ICON.drive, 'Fly Drive', '+Fly')}
+    ${actBtn('drive-run', '#ff8a2a', ICON.drive, 'Run Drive', '+Run')}
+    ${actBtn('drive-power', '#ff4d5e', ICON.drive, 'Power Drive', '+Power')}`,
+  race: () => `<p class="hint">Drop a Chao on the cave — or start a race here. Tap in the green zone to surge ahead.</p>
+    ${actBtn('race-play', '#ff8a2a', ICON.flag, 'Start a race', 'Run, Swim or Fly · you vs 2 rivals')}
+    ${actBtn('race', '#1f1f1f', ICON.trophy, 'Cave training session', '60s · rings, drives and Run XP')}
+    ${actBtn('viewcave', '#7a6a58', ICON.star, 'View the race cave', 'Fly the camera over')}`,
   shop: () => {
     const eggs = Object.entries(EGG_DEFS).filter(([k]) => k !== 'sky').map(([k, d]) =>
-      actBtn('egg:' + k, '#7fd3ea', 'E', d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv));
+      actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv));
     const starterDone = save.hatches > 0 || save.eggs.length > 0;
     return `<p class="hint">Rings: ${save.rings} · Nest slots used ${save.eggs.length}/${nestSlots()}.</p>
       <div class="sec">Chao Eggs</div>
-      ${actBtn('egg-sky', '#62c2ff', 'E', 'Starter Egg', starterDone ? 'Already in your garden' : 'One free sky-blue Neutral Chao', '', 1, starterDone)}
+      ${actBtn('egg-sky', '#62c2ff', ICON.egg(EGG_ART.sky), 'Starter Egg', starterDone ? 'Already in your garden' : 'One free sky-blue Neutral Chao', '', 1, starterDone)}
       ${eggs.join('')}
       <div class="sec">Supplies</div>
-      ${actBtn('buy-fruit', '#ff5a3a', 'F', 'Round Fruit ×3', 'Feeds any Chao', '60 rings')}
-      ${actBtn('buy-drive', '#3f7fd8', 'D', 'Chaos Drive ×2', 'Random colour', '100 rings')}`;
+      ${actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings')}
+      ${actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings')}`;
   },
 };
 function openDrawer(tab = currentTab) {
@@ -2861,6 +3146,7 @@ panel.addEventListener('click', (e) => {
     case 'drive-swim': case 'drive-fly': case 'drive-run': case 'drive-power':
       giveDrive(a.split('-')[1]); renderTab(); break;
     case 'race': closeDrawer(); flyTo(CAVE.x, CAVE.z + 12, 78); assignTask(caveData); break;
+    case 'race-play': openRacePicker(null); break;
     case 'viewcave': closeDrawer(); flyTo(CAVE.x, CAVE.z + 14, 75); break;
     case 'buy-fruit': buy(60, () => { save.fruit += 3; bump('pillFruit'); toast('Bought 3 Round Fruit'); }); renderTab(); break;
     case 'buy-drive': buy(100, () => { save.drives += 2; bump('pillDrives'); toast('Bought 2 Chaos Drives'); }); renderTab(); break;
@@ -2875,43 +3161,324 @@ const _world = new THREE.Vector3();
 function syncAllBadges() {
   const active = new Set();
   const now = Date.now();
-  // eggs
+  // eggs: a speckled egg icon that turns into a cracking egg when it is ready
   for (const egg of save.eggs) {
     const v = eggViews.get(egg.id);
     if (!v) continue;
     const key = 'egg:' + egg.id;
     active.add(key);
     const left = egg.readyAt - now;
-    if (left <= 0) syncBadge(key, 'Hatch!', 'ready', () => v.mesh.position.clone().setY(v.mesh.position.y + 2.4), () => hatchEgg(egg));
-    else syncBadge(key, fmtTime(left), 'timer', () => v.mesh.position.clone().setY(v.mesh.position.y + 2.2), () => eggTap(egg));
+    if (left <= 0) syncBadge(key, '', 'ready', () => v.mesh.position.clone().setY(v.mesh.position.y + 2.4), () => hatchEgg(egg), ICON.egg(EGG_ART[egg.type] || '#9fd8f0'));
+    else syncBadge(key, fmtTime(left), 'timer', () => v.mesh.position.clone().setY(v.mesh.position.y + 2.2), () => eggTap(egg), ICON.egg(EGG_ART[egg.type] || '#9fd8f0'));
   }
-  // orchard trees
-  fruitTrees.forEach((tr, i) => {
-    const ts = save.trees[i];
-    if (!ts || ts.readyAt > now) return;
-    const key = 'tree:' + i;
-    active.add(key);
-    syncBadge(key, 'Fruit', 'ready', () => tr.group.position.clone().setY(tr.group.position.y + 13), () => harvestTree(i));
-  });
-  // buildings + cave tasks
+  // buildings + cave tasks (icon only, no words)
   for (const d of save.buildings.concat([caveData])) {
     const def = BUILDING_DEFS[d.type];
     if (def.farm && d.fruitReadyAt && d.fruitReadyAt <= now) {
       const key = 'farm:' + d.id;
       active.add(key);
-      syncBadge(key, def.gold ? 'Gold berries' : 'Berries', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 4.6, d.z).clone(), () => harvestPatch(d));
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 4.6, d.z).clone(), () => harvestPatch(d), ICON.berry(!!def.gold));
     }
     if (d.task) {
       const key = 'task:' + d.id;
       active.add(key);
       const left = d.task.endAt - now;
       const top = d.id === 'cave' ? 12 : 5.6;
-      if (left <= 0) syncBadge(key, 'Claim', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d));
-      else syncBadge(key, `${def.task.label} ${fmtTime(left)}`, 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`));
+      if (left <= 0) syncBadge(key, '', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
+      else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
   }
   pruneBadges(active);
 }
+
+
+/* =====================================================================
+   RACE CAVE MINI-GAME — sunny retro side-scroller, one thumb
+   ===================================================================== */
+let raceActive = false, race = null, raceRAF = 0, raceCtx = null, raceDPR = 1, racePickChao = null, raceLast = 0;
+const raceEl = $('race'), raceCanvas = $('raceCanvas');
+const COURSES = {
+  run:  { name: 'Run',  stat: 'run',  label: 'Green Hills', sky: ['#8ed8ff', '#dff4ff'], ground: ['#a8dd6a', '#79bd45'], accent: '#ff8a2a' },
+  swim: { name: 'Swim', stat: 'swim', label: 'Blue Lagoon', sky: ['#7fd0ff', '#d8f2ff'], ground: ['#57b8e8', '#2a86bd'], accent: '#3fa9ff' },
+  fly:  { name: 'Fly',  stat: 'fly',  label: 'Sky Hoops',   sky: ['#6cc6ff', '#eaf8ff'], ground: ['#c9ecff', '#95d4f4'], accent: '#a77bff' },
+};
+function shade(hex, amt) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+  const r = clamp(((n >> 16) & 255) + amt, 0, 255), g2 = clamp(((n >> 8) & 255) + amt, 0, 255), b = clamp((n & 255) + amt, 0, 255);
+  return 'rgb(' + r + ',' + g2 + ',' + b + ')';
+}
+function raceResize() {
+  raceDPR = Math.min(window.devicePixelRatio || 1, 2);
+  raceCanvas.width = Math.floor(window.innerWidth * raceDPR);
+  raceCanvas.height = Math.floor(window.innerHeight * raceDPR);
+  raceCtx = raceCanvas.getContext('2d');
+}
+function openRacePicker(ch) {
+  const pick = ch && chaos.includes(ch) ? ch : (selected && chaos.includes(selected) ? selected : chaos.find((c) => !c.busy));
+  if (!pick) { toast('Hatch a Chao before racing'); return; }
+  if (pick.busy) { toast(`${pick.name} is busy training`); return; }
+  racePickChao = pick;
+  closeDrawer();
+  $('racePickSub').textContent = `${pick.name} is warmed up. Your Chao's stats set the pace — tap in the green to surge.`;
+  $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
+    const lv = pick.data.stats[c.stat].lv;
+    return `<button class="course" data-course="${k}">${ICON[c.stat]}${c.name}<small>${c.label} · Lv ${lv}</small></button>`;
+  }).join('');
+  $('raceEnd').classList.remove('show');
+  $('racePick').classList.add('show');
+  raceEl.classList.add('show');
+  raceActive = true;
+  cameraLocked = true;
+  race = null;
+  raceResize();
+  raceLast = 0;
+  if (!raceRAF) raceRAF = requestAnimationFrame(raceTick);
+}
+function startRace(key) {
+  const c = COURSES[key], chao = racePickChao;
+  if (!c || !chao) return;
+  const pace = 7.4 + chao.data.stats[c.stat].lv * 0.085;
+  race = {
+    key, c, chao, len: 100, t: 0, over: false, msg: '', msgT: 0,
+    sweet: 0.2 + Math.random() * 0.6, sweetT: 2.4, marker: 0, markerDir: 1, perfect: 0,
+    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: 100, boost: 0, jump: 0, air: 0 },
+    rivals: [
+      { name: 'Nibbles', color: CHAO_COLORS.pink, dist: 0, base: pace * (0.9 + Math.random() * 0.14) },
+      { name: 'Pebble', color: CHAO_COLORS.mint, dist: 0, base: pace * (0.88 + Math.random() * 0.16) },
+    ],
+  };
+  $('racePick').classList.remove('show');
+  $('raceEnd').classList.remove('show');
+  $('raceTapHint').style.display = 'block';
+}
+function closeRace() {
+  if (raceRAF) { cancelAnimationFrame(raceRAF); raceRAF = 0; }
+  raceEl.classList.remove('show');
+  $('racePick').classList.remove('show');
+  $('raceEnd').classList.remove('show');
+  raceActive = false; cameraLocked = false; race = null;
+  if (drawer.classList.contains('open')) renderTab();
+}
+function raceStandings() {
+  const all = [{ o: race.you, you: true }].concat(race.rivals.map((r) => ({ o: r, you: false })));
+  all.sort((a, b) => b.o.dist - a.o.dist);
+  return all;
+}
+function raceTap() {
+  if (!race || race.over) return;
+  const y = race.you;
+  if (Math.abs(race.marker - race.sweet) < 0.1) {
+    y.boost = 0.95; y.jump = 0.8;
+    y.stamina = Math.min(100, y.stamina + 24);
+    race.perfect++;
+    race.msg = 'PERFECT CHEER!'; race.msgT = 1.1;
+    race.sweetT = 0.01;
+  } else if (y.stamina >= 22) {
+    y.boost = 0.5; y.jump = 0.55; y.stamina -= 22;
+    race.msg = 'GO!'; race.msgT = 0.45;
+  } else {
+    race.msg = 'Out of stamina…'; race.msgT = 0.6;
+  }
+}
+function raceUpdate(dt) {
+  const r = race, y = r.you;
+  r.t += dt;
+  r.marker += r.markerDir * dt * 0.92;
+  if (r.marker >= 1) { r.marker = 1; r.markerDir = -1; }
+  if (r.marker <= 0) { r.marker = 0; r.markerDir = 1; }
+  r.sweetT -= dt;
+  if (r.sweetT <= 0) { r.sweet = 0.12 + Math.random() * 0.72; r.sweetT = 2.4; }
+  const regen = 10 + r.chao.data.stats.stamina.lv * 0.24;
+  y.stamina = Math.min(100, y.stamina + regen * dt);
+  y.boost = Math.max(0, y.boost - dt);
+  y.jump = Math.max(0, y.jump - dt);
+  const boosted = y.boost > 0;
+  y.dist += y.base * (boosted ? 1.7 : 0.96) * dt;
+  for (const rv of r.rivals) rv.dist += rv.base * dt * (0.97 + Math.sin(r.t * 1.9 + rv.base * 3) * 0.035);
+  r.msgT = Math.max(0, r.msgT - dt);
+  if (y.dist >= r.len || r.t > 45) finishRace();
+}
+function finishRace() {
+  const r = race;
+  if (!r || r.over) return;
+  r.over = true;
+  const place = raceStandings().findIndex((e) => e.you) + 1;
+  const c = r.c;
+  const table = { 1: { rings: 120, drive: 1, xp: 40, pts: 26 }, 2: { rings: 80, drive: 0, xp: 26, pts: 18 }, 3: { rings: 50, drive: 0, xp: 16, pts: 10 } };
+  const rw = table[place] || table[3];
+  save.rings += rw.rings;
+  if (rw.drive) save.drives += rw.drive;
+  addStat(r.chao, c.stat, rw.pts);
+  r.chao.data.happy = clamp(r.chao.data.happy + 12, 0, 100);
+  r.chao.happyT = 2.6; happyHop(r.chao, true);
+  popHearts(r.chao.root.position.x, r.chao.root.position.y + 5, r.chao.root.position.z, 5);
+  gainXP(rw.xp); questEvent('race'); updateHUD(); bump('pillRings'); persist();
+  $('raceTapHint').style.display = 'none';
+  $('raceEndTitle').textContent = place === 1 ? '1st place!' : place === 2 ? '2nd place!' : '3rd place!';
+  const order = raceStandings();
+  const heights = { 1: 62, 2: 44, 3: 30 };
+  $('racePodium').innerHTML = [2, 1, 3].map((p) => {
+    const e = order[p - 1];
+    if (!e) return '';
+    return `<div class="pstep ${e.you ? 'you' : ''}"><div class="who">${e.o.name}</div><div class="bar" style="height:${heights[p]}px">${p}</div></div>`;
+  }).join('');
+  $('raceRewards').innerHTML = [
+    `<span class="rw">${ICON.ring}+${rw.rings}</span>`,
+    rw.drive ? `<span class="rw">${ICON.drive}+1</span>` : '',
+    `<span class="rw">${ICON.star}+${rw.xp} XP</span>`,
+    `<span class="rw">${ICON[c.stat]}+${rw.pts} ${c.name}</span>`,
+  ].join('');
+  $('raceEnd').classList.add('show');
+}
+function drawRacer(g, x, groundYPos, s, color, opts) {
+  const bob = opts.bob || 0, air = opts.air || 0, face = opts.face || 1;
+  g.save();
+  g.translate(x, groundYPos);
+  g.fillStyle = 'rgba(20,60,40,.16)';
+  g.beginPath(); g.ellipse(0, 2, 24 * s, 6 * s, 0, 0, 7); g.fill();
+  g.translate(0, -air + bob);
+  g.scale(s * face, s);
+  g.fillStyle = shade(color, -26);
+  g.beginPath(); g.ellipse(-9, -4, 6.5, 4, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(9, -4, 6.5, 4, 0, 0, 7); g.fill();
+  g.fillStyle = color;
+  g.beginPath(); g.ellipse(0, -19, 15, 14.5, 0, 0, 7); g.fill();
+  g.beginPath(); g.arc(0, -40, 15.5, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(-6, -51); g.quadraticCurveTo(-1, -64, 7, -50); g.closePath(); g.fill();
+  g.fillStyle = shade(color, 34);
+  g.beginPath(); g.ellipse(-6, -46, 6, 4.5, -0.4, 0, 7); g.fill();
+  g.fillStyle = '#243244';
+  g.beginPath(); g.arc(-5.5, -41, 2.5, 0, 7); g.fill();
+  g.beginPath(); g.arc(5.5, -41, 2.5, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,140,170,.55)';
+  g.beginPath(); g.ellipse(-10, -34, 3.4, 2.3, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(10, -34, 3.4, 2.3, 0, 0, 7); g.fill();
+  if (opts.wings) {
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath(); g.ellipse(-16, -26, 9, 5, -0.6, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(16, -26, 9, 5, 0.6, 0, 7); g.fill();
+  }
+  g.restore();
+}
+function drawRace(dt) {
+  const g = raceCtx;
+  if (!g) return;
+  const W = raceCanvas.width / raceDPR, H = raceCanvas.height / raceDPR;
+  g.setTransform(raceDPR, 0, 0, raceDPR, 0, 0);
+  const c = race ? race.c : COURSES.run;
+  const prog = race ? race.you.dist : 0;
+  const gy = H * 0.7;
+  const sky = g.createLinearGradient(0, 0, 0, gy);
+  sky.addColorStop(0, c.sky[0]); sky.addColorStop(1, c.sky[1]);
+  g.fillStyle = sky; g.fillRect(0, 0, W, gy);
+  g.fillStyle = 'rgba(255,244,170,.92)';
+  g.beginPath(); g.arc(W * 0.84, H * 0.12, H * 0.052, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < 5; i++) {
+    const cw = W * (0.09 + (i % 3) * 0.028);
+    const cx = ((i * W * 0.26 - prog * 7) % (W + cw * 3)) - cw * 1.4;
+    const cy = H * (0.07 + (i % 3) * 0.075);
+    g.beginPath(); g.ellipse(cx, cy, cw, cw * 0.4, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(cx + cw * 0.55, cy + cw * 0.1, cw * 0.55, cw * 0.28, 0, 0, 7); g.fill();
+  }
+  // rolling hills behind the track
+  g.fillStyle = 'rgba(120,200,150,.5)';
+  for (let i = 0; i < 6; i++) {
+    const r = H * (0.1 + (i % 3) * 0.03);
+    const cx = ((i * W * 0.32 - prog * 4) % (W + r * 3)) - r;
+    g.beginPath(); g.arc(cx, gy, r, Math.PI, 0); g.fill();
+  }
+  // track
+  const gd = g.createLinearGradient(0, gy, 0, H);
+  gd.addColorStop(0, c.ground[0]); gd.addColorStop(1, c.ground[1]);
+  g.fillStyle = gd; g.fillRect(0, gy, W, H - gy);
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  const stripe = 90;
+  for (let i = -1; i < W / stripe + 2; i++) {
+    const x = i * stripe - (prog * 26) % stripe;
+    g.fillRect(x, gy, stripe * 0.42, H - gy);
+  }
+  if (race && race.key === 'swim') {
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3;
+    for (let k = 0; k < 3; k++) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const y = gy + 8 + k * 22 + Math.sin((x + prog * 30) / 46 + k) * 4;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  // checkpoint flags
+  for (let m = 25; m < 100; m += 25) {
+    const fx = W * 0.34 + (m - prog) * (W * 0.021);
+    if (fx < -40 || fx > W + 40) continue;
+    g.strokeStyle = '#8a5a30'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(fx, gy); g.lineTo(fx, gy - 54); g.stroke();
+    g.fillStyle = c.accent;
+    g.beginPath(); g.moveTo(fx, gy - 54); g.lineTo(fx + 30, gy - 46); g.lineTo(fx, gy - 36); g.closePath(); g.fill();
+  }
+  if (race) {
+    const order = raceStandings();
+    const pxPerMeter = W * 0.021;
+    const px = W * 0.34;
+    const scale = clamp(H / 700, 0.7, 1.25);
+    const draw = (o, isYou, place) => {
+      const x = isYou ? px : clamp(px + (o.dist - race.you.dist) * pxPerMeter, -60, W + 60);
+      const air = (o.jump || 0) > 0 ? Math.sin((1 - (o.jump || 0) / 0.8) * Math.PI) * 46 : 0;
+      const bob = Math.sin((race.t * 8) + place) * 2.5;
+      drawRacer(g, x, gy, scale * (isYou ? 1.12 : 0.94), o.color, { bob, air, wings: race.key === 'fly' });
+      if (isYou) {
+        // stamina ring around the racing Chao
+        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5;
+        g.beginPath(); g.arc(x, gy - 44 * scale, 42 * scale, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
+        g.strokeStyle = o.stamina > 35 ? '#ffd23a' : '#ff7a5a'; g.lineWidth = 5;
+        g.beginPath(); g.arc(x, gy - 44 * scale, 42 * scale, Math.PI * 0.15, Math.PI * 0.15 + Math.PI * 0.7 * (o.stamina / 100), true); g.stroke();
+      }
+    };
+    const behind = order.filter((e) => !e.you);
+    behind.forEach((e, i) => draw(e.o, false, i));
+    draw(race.you, true, 0);
+    // sweet spot meter
+    const bw = Math.min(W * 0.62, 420), bh = 22, bx = (W - bw) / 2, by = H - 84;
+    g.fillStyle = 'rgba(255,255,255,.82)';
+    g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 11) : g.rect(bx, by, bw, bh); g.fill();
+    g.fillStyle = 'rgba(60,200,120,.85)';
+    const zw = bw * 0.2;
+    g.beginPath(); (g.roundRect ? g.roundRect(bx + bw * race.sweet - zw / 2, by, zw, bh, 9) : g.rect(bx + bw * race.sweet - zw / 2, by, zw, bh)); g.fill();
+    const mx = bx + bw * race.marker;
+    g.fillStyle = '#1f3350';
+    g.beginPath(); g.moveTo(mx, by - 6); g.lineTo(mx - 7, by - 18); g.lineTo(mx + 7, by - 18); g.closePath(); g.fill();
+    g.fillRect(mx - 1.6, by, 3.2, bh);
+    if (race.msgT > 0) {
+      g.globalAlpha = clamp(race.msgT * 2, 0, 1);
+      g.fillStyle = '#1f3350'; g.font = '800 ' + Math.round(26 * scale) + 'px -apple-system, system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(race.msg, W / 2, gy - 130 * scale);
+      g.globalAlpha = 1;
+    }
+    const place = order.findIndex((e) => e.you) + 1;
+    $('racePos').textContent = ['1st', '2nd', '3rd'][place - 1] + ' place';
+    $('raceDist').textContent = Math.min(100, Math.round(race.you.dist / race.len * 100)) + '%';
+  }
+}
+function raceTick(ts) {
+  const dt = raceLast ? Math.min((ts - raceLast) / 1000, 0.05) : 0.016;
+  raceLast = ts;
+  if (race && !race.over) raceUpdate(dt);
+  drawRace(dt);
+  if (raceEl.classList.contains('show')) raceRAF = requestAnimationFrame(raceTick);
+  else raceRAF = 0;
+}
+$('raceCourses').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-course]');
+  if (b) startRace(b.dataset.course);
+});
+$('raceClose').addEventListener('click', closeRace);
+$('raceBtn').addEventListener('click', closeRace);
+raceCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); raceTap(); });
+window.addEventListener('resize', () => { if (raceEl.classList.contains('show')) raceResize(); });
 
 /* =====================================================================
    RESIZE + MAIN LOOP
