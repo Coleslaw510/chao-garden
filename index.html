@@ -276,6 +276,94 @@
   #raceBtn { width: 100%; height: 46px; border: 0; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(180deg,#4aa8f0,#2f7fd0); box-shadow: 0 4px 12px rgba(30,110,190,.35); }
   #raceTapHint { position: absolute; left: 50%; bottom: calc(20px + var(--sb)); transform: translateX(-50%); z-index: 2; padding: 7px 14px; border-radius: 16px; background: rgba(255,255,255,.82); font-size: 12px; font-weight: 800; color: #2a5a8a; pointer-events: none; white-space: nowrap; }
 
+
+  /* ---------- Building action bar (Clash style) ---------- */
+  #actBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; width: min(352px, 93vw); display: none; }
+  #actBar.show { display: block; animation: barUp .18s ease both; }
+  @keyframes barUp { from { opacity: 0; transform: translate(-50%, 12px); } }
+  .abTop { display: flex; align-items: baseline; gap: 7px; padding: 7px 12px 5px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(238,247,255,.93)); border: 1.5px solid #fff; border-bottom: 0; box-shadow: 0 -4px 16px rgba(20,60,110,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .abTop b { font-size: 13.5px; color: #1f2a3c; letter-spacing: .1px; }
+  .abTop span { font-size: 10.5px; font-weight: 800; color: #5b7292; text-transform: uppercase; letter-spacing: .6px; }
+  .abRow { display: flex; gap: 5px; padding: 6px; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, rgba(240,248,255,.96), rgba(226,241,255,.94)); border: 1.5px solid #fff; border-top: 0; box-shadow: 0 8px 22px rgba(20,60,110,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .ab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 13px; background: rgba(255,255,255,.92); font-family: inherit; font-weight: 800; font-size: 10px; color: #33507a; box-shadow: inset 0 0 0 1px rgba(150,190,230,.5); cursor: pointer; }
+  .ab svg { width: 20px; height: 20px; }
+  .ab:active { transform: scale(.95); }
+  .ab.primary { background: linear-gradient(180deg, #57b6ff, #2f7fd0); color: #fff; box-shadow: 0 3px 10px rgba(30,110,190,.42); }
+  .ab.primary svg { stroke: #fff; }
+  .ab em { font-style: normal; }
+  .ab[disabled] { opacity: .55; }
+
+  /* ---------- Move mode bar ---------- */
+  #moveBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; width: min(352px, 93vw); display: none; }
+  #moveBar.show { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(232,244,255,.94)); border: 1.5px solid #fff; box-shadow: 0 10px 26px rgba(20,60,110,.3); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: barUp .18s ease both; }
+  #moveBar .mbInfo { flex: 1; min-width: 0; }
+  #moveBar .mbInfo b { display: block; font-size: 13px; color: #1f2a3c; }
+  #moveBar .mbInfo span { display: block; font-size: 10.5px; font-weight: 700; color: #5b7292; }
+  .mb { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .mb svg { width: 24px; height: 24px; }
+  .mb.ok { background: linear-gradient(180deg, #63e08a, #22a854); box-shadow: 0 4px 12px rgba(30,160,80,.45); }
+  .mb.no { background: linear-gradient(180deg, #ff8a8a, #dc3f4f); box-shadow: 0 4px 12px rgba(190,50,60,.4); }
+  .mb:active { transform: scale(.93); }
+
+  /* ---------- Chao picker sheet ---------- */
+  #pick { position: fixed; inset: 0; z-index: 13; display: none; align-items: flex-end; justify-content: center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(8,30,60,.42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  #pick.show { display: flex; }
+  .pkCard { width: min(440px, 100%); max-height: 68vh; display: flex; flex-direction: column; border-radius: 22px; background: linear-gradient(180deg, #ffffff, #eaf5ff); border: 2px solid #fff; box-shadow: 0 18px 48px rgba(10,40,80,.46); overflow: hidden; animation: barUp .2s ease both; }
+  .pkCard header { display: flex; align-items: center; gap: 8px; padding: 13px 14px 6px; }
+  .pkCard header b { flex: 1; font-size: 15px; color: #1f2a3c; }
+  #pkClose { width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(120,150,185,.16); color: #3d5675; font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; }
+  #pkSub { padding: 0 14px 8px; font-size: 11.5px; font-weight: 700; color: #5b7292; }
+  #pkLog { display: flex; gap: 5px; flex-wrap: wrap; padding: 0 14px 9px; }
+  #pkLog .fl { display: flex; align-items: center; gap: 3px; padding: 3px 7px 3px 4px; border-radius: 10px; background: rgba(255,255,255,.9); border: 1px solid rgba(150,190,230,.55); font-size: 10px; font-weight: 800; color: #3d5675; }
+  #pkLog .fl svg { width: 18px; height: 18px; }
+  #pkLog .fl.off { opacity: .38; }
+  #pkList { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 10px 12px; display: grid; gap: 7px; }
+  .pkRow { display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 15px; background: #fff; border: 1.5px solid rgba(150,190,230,.55); font-family: inherit; text-align: left; cursor: pointer; }
+  .pkRow:active { transform: scale(.985); }
+  .pkRow .pkArt { width: 56px; height: 56px; flex: none; border-radius: 14px; background: radial-gradient(circle at 50% 35%, #f2fbff, #cfe9ff); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .pkRow .pkArt img { width: 100%; height: 100%; object-fit: contain; }
+  .pkRow .pkArt svg { width: 42px; height: 42px; }
+  .pkRow .pkMeta { flex: 1; min-width: 0; }
+  .pkRow .pkMeta b { display: block; font-size: 13px; color: #1f2a3c; }
+  .pkRow .pkMeta span { display: block; font-size: 10.5px; font-weight: 700; color: #5b7292; }
+  .pkRow .pkStat { flex: none; text-align: center; padding: 3px 8px; border-radius: 10px; background: rgba(90,150,220,.12); }
+  .pkRow .pkStat b { display: block; font-size: 12px; color: #2c4363; }
+  .pkRow .pkStat span { display: block; font-size: 9px; font-weight: 800; letter-spacing: .5px; color: #6a7d98; text-transform: uppercase; }
+  .pkRow.busy { opacity: .5; }
+  .pkEmpty { padding: 16px 6px 20px; text-align: center; font-size: 12.5px; font-weight: 700; color: #5b7292; }
+
+  /* ---------- Catch card ---------- */
+  #catch { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(8,30,60,.42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #catch.show { display: flex; }
+  .ccCard { width: min(320px, 86vw); padding: 18px 18px 15px; text-align: center; border-radius: 24px; background: linear-gradient(180deg, #ffffff, #e8f5ff); border: 2.5px solid #fff; box-shadow: 0 18px 48px rgba(10,40,80,.5); animation: catchIn .26s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes catchIn { from { opacity: 0; transform: scale(.82) translateY(10px); } }
+  .ccCard .ccRarity { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1.1px; text-transform: uppercase; color: #fff; }
+  .ccRarity.common { background: linear-gradient(180deg, #8fb6d8, #5b86ad); }
+  .ccRarity.uncommon { background: linear-gradient(180deg, #63e08a, #22a854); }
+  .ccRarity.rare { background: linear-gradient(180deg, #ffcf3a, #ef9a00); color: #4a3200; }
+  .ccCard .ccArt { margin: 8px auto 2px; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; }
+  .ccCard .ccArt svg { width: 100%; height: 100%; }
+  .ccCard h3 { margin: 2px 0 4px; font-size: 19px; color: #1f3350; }
+  .ccCard p { margin: 0; font-size: 12.5px; font-weight: 800; color: #3d5675; line-height: 1.5; }
+  #ccOk { margin-top: 12px; width: 100%; height: 42px; border: 0; border-radius: 14px; font-family: inherit; font-weight: 900; font-size: 14px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); box-shadow: 0 5px 14px rgba(30,110,190,.4); cursor: pointer; }
+
+  /* ---------- Tutorial ---------- */
+  #tut { position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); z-index: 9; width: min(340px, 92vw); display: none; gap: 8px; padding: 9px 10px 9px 12px; border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,246,255,.95)); border: 1.5px solid #fff; box-shadow: 0 10px 26px rgba(20,60,110,.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  #tut.show { display: flex; align-items: center; animation: barUp .2s ease both; }
+  #tut .tutTxt { flex: 1; min-width: 0; }
+  #tut b { display: block; font-size: 12.5px; color: #1f2a3c; }
+  #tut span { display: block; font-size: 11px; font-weight: 700; color: #5b7292; line-height: 1.35; }
+  #tutNext { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 900; font-size: 11.5px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); cursor: pointer; }
+  #tutSkip { flex: none; height: 30px; padding: 0 8px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 11px; color: #5b7292; background: rgba(120,150,185,.14); cursor: pointer; }
+
+  /* ---------- Dock fishing card ---------- */
+  #fishWho { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #5b7292; margin-bottom: 6px; }
+  #fishTap { margin-top: 11px; width: 100%; height: 46px; border: 0; border-radius: 15px; font-family: inherit; font-weight: 900; font-size: 15px; letter-spacing: .4px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); box-shadow: 0 6px 16px rgba(30,110,190,.42); cursor: pointer; }
+  #fishTap:active { transform: scale(.97); }
+  #fishTap.bite { background: linear-gradient(180deg, #ffd24a, #f09000); color: #4a3200; box-shadow: 0 6px 18px rgba(240,150,0,.5); animation: bitePulse .42s ease-in-out infinite alternate; }
+  @keyframes bitePulse { from { transform: scale(1); } to { transform: scale(1.035); } }
+  #fishOut { margin-top: 7px; width: 100%; height: 32px; border: 0; border-radius: 11px; font-family: inherit; font-weight: 800; font-size: 11.5px; color: #5b7292; background: rgba(120,150,185,.14); cursor: pointer; }
+  .ftrack.armed { box-shadow: inset 0 2px 5px rgba(20,60,110,.25), 0 0 0 3px rgba(60,220,130,.55); }
 </style>
 </head>
 <body>
@@ -309,7 +397,41 @@
 <div id="badges"></div>
 <div id="popBack"></div>
 <div id="pop"></div>
-<div id="buildBar"><button data-bb="rotate">Rotate</button><button data-bb="done" class="primary">Done</button></div>
+<div id="actBar">
+  <div class="abTop"><b id="abName">Toy Box</b><span id="abEff">+Stamina</span></div>
+  <div class="abRow">
+    <button class="ab" data-ab="move"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><em>Move</em></button>
+    <button class="ab primary" data-ab="act" id="abAct"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg><em id="abActLabel">Train</em></button>
+    <button class="ab" data-ab="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><em>Turn</em></button>
+  </div>
+</div>
+
+<div id="moveBar">
+  <div class="mbInfo"><b id="mbName">Toy Box</b><span>Drag to a green tile, then confirm</span></div>
+  <button class="mb ok" id="mbOk" aria-label="Confirm move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></button>
+  <button class="mb no" id="mbNo" aria-label="Cancel move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<div id="pick"><div class="pkCard">
+  <header><b id="pkTitle">Choose a Chao</b><button id="pkClose" aria-label="Close">&times;</button></header>
+  <div id="pkSub">Idle Chao only</div>
+  <div id="pkLog"></div>
+  <div id="pkList"></div>
+</div></div>
+
+<div id="catch"><div class="ccCard">
+  <div class="ccRarity common" id="ccRarity">Common</div>
+  <div class="ccArt" id="ccArt"></div>
+  <h3 id="ccName">Sunny Minnow</h3>
+  <p id="ccReward">+24 rings</p>
+  <button id="ccOk">Nice!</button>
+</div></div>
+
+<div id="tut">
+  <div class="tutTxt"><b id="tutTitle">Welcome to the garden</b><span id="tutBody">Tap a Chao to say hello</span></div>
+  <button id="tutNext">Next</button>
+  <button id="tutSkip">Skip</button>
+</div>
 
 <div id="drawerBack"></div>
 <aside id="drawer">
@@ -327,9 +449,12 @@
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="fish"><div class="fcard">
-  <h3 id="fishTitle">Something is nibbling…</h3>
-  <div class="ftrack"><div class="fzone" id="fishZone"></div><div class="fmark" id="fishMark"></div></div>
-  <p id="fishMsg">Tap when the marker crosses the green</p>
+  <div id="fishWho">Dock fishing</div>
+  <h3 id="fishTitle">Cast the line</h3>
+  <div class="ftrack" id="fishTrack"><div class="fzone" id="fishZone"></div><div class="fmark" id="fishMark"></div></div>
+  <p id="fishMsg">Tap Cast, then reel in when the bobber dips</p>
+  <button id="fishTap">Cast!</button>
+  <button id="fishOut">Leave the dock</button>
 </div></div>
 
 <div id="lvModal"><div id="lvCard">
@@ -1628,6 +1753,7 @@ function defaultSave() {
   return {
     v: 2, lv: 1, xp: 0, rings: 100, drives: 0, fruit: 3,
     chao: [], buildings: [], hatches: 0, caveTask: null, last: now, lastRace: 0,
+    earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, tutorialDone: false,
     eggs: [{ id: 'e' + now.toString(36), type: 'sky', dur: 25000, readyAt: now + 25000 }],
     trees: [0, 1, 2, 3].map((i) => ({ readyAt: i === 0 ? now : now + 60000 + i * 15000 })),
     quests: { active: ['hatch1', 'harvest3', 'buildBerry'], prog: { hatch1: 0, harvest3: 0, buildBerry: 0 }, claimed: [] },
@@ -2640,39 +2766,30 @@ function buyBuilding(type) {
   spawnBuilding(data);
   bump('pillRings'); updateHUD(); gainXP(15); questEvent('build'); questEvent('build:' + type);
   selectBuilding(data);
-  toast(`${def.name} placed — drag it anywhere on the lawn`);
+  toast(`${def.name} placed — tap it and use Move to reposition`);
   persist(); renderTab();
 }
 
 /* ---------- Selection, rotate, drag ---------- */
-let selectedBuilding = null, dragState = null, petState = null;
+let selectedBuilding = null, petState = null;
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const _hit = new THREE.Vector3();
-function showBuildBar(on) { $('buildBar').classList.toggle('show', !!on); }
 function selectBuilding(data) {
   if (selectedBuilding && buildingViews.has(selectedBuilding.id)) buildingViews.get(selectedBuilding.id).ring.visible = false;
   selectedBuilding = data;
   const v = buildingViews.get(data.id);
-  if (v) { v.ring.visible = true; v.ring.material.color.set('#54ff9a'); }
-  showBuildBar(!!v);
+  if (v) { v.ring.visible = true; v.ring.material.color.set('#54ff9a'); v.ring.material.opacity = 0.6; }
+  actBuilding = data;
+  refreshActBar(data);
+  $('actBar').classList.add('show');
+  $('moveBar').classList.remove('show');
 }
 function deselectBuilding() {
   if (selectedBuilding && buildingViews.has(selectedBuilding.id)) buildingViews.get(selectedBuilding.id).ring.visible = false;
   selectedBuilding = null;
-  showBuildBar(false);
+  actBuilding = null;
+  $('actBar').classList.remove('show');
 }
-$('buildBar').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-bb]');
-  if (!b || !selectedBuilding) return;
-  if (b.dataset.bb === 'rotate') {
-    const v = buildingViews.get(selectedBuilding.id);
-    selectedBuilding.rot = (selectedBuilding.rot || 0) + Math.PI / 4;
-    if (v) v.group.rotation.y = selectedBuilding.rot;
-    persist();
-  } else {
-    deselectBuilding();
-  }
-});
 
 /* =====================================================================
    BUILDING / CHAO / EGG PICKING
@@ -2736,6 +2853,7 @@ function assignTask(data, forced) {
   const spot = spotNearBuilding(data, ch);
   if (spot) { ch.seek = null; ch.target = spot; }
   questEvent('train');
+  tutEvent('train');
   toast(`${ch.name} heads to the ${def.name}`);
   persist();
   return true;
@@ -2774,7 +2892,7 @@ function updateTasks() {
 }
 
 /* ---------- Live training animations (the Chao really works out) ---------- */
-function taskDataFor(id) { return id === 'cave' ? caveData : save.buildings.find((b) => b.id === id) || null; }
+function taskDataFor(id) { return id === 'cave' ? caveData : id === 'dock' ? dockData : save.buildings.find((b) => b.id === id) || null; }
 function popBubbles(x, y, z, n) {
   for (let i = 0; i < (n || 1); i++) {
     const m = new THREE.Mesh(sphereMd, new THREE.MeshBasicMaterial({ color: '#e2f6ff', transparent: true, opacity: 0.72, depthWrite: false }));
@@ -2802,6 +2920,15 @@ function startTaskFx(ch, data) {
     cube.position.set(1.8, 0.5, 1.1); ch.root.add(cube); props.push(cube);
     const cube2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), lam('#5aa9e6'));
     cube2.position.set(-1.7, 0.4, 1.2); ch.root.add(cube2); props.push(cube2);
+  } else if (data.type === 'dock') {
+    const rod = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 3.6, 6), lam('#c8a06a'));
+    pole.position.y = 1.5; rod.add(pole);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), lam('#5a3a22'));
+    grip.position.y = 0.2; rod.add(grip);
+    rod.position.set(0.9, 1.95, 0.85);
+    rod.rotation.set(0.62, 0, -0.3);
+    ch.root.add(rod); props.push(rod);
   } else if (data.type === 'powerBench') {
     for (const s of [-1, 1]) {
       const bar = new THREE.Group();
@@ -2826,6 +2953,27 @@ function taskAnim(ch, t, dt) {
   const bx = data.x, bz = data.z, ph = ch.fxPhase, type = ch.fx.type;
   let tx = bx + 3, tz = bz + 1.4, hover = 0;
   const p = ch.root.position;
+  if (type === 'dock') {
+    const ddx = DOCK_END.x - p.x, ddz = DOCK_END.z - p.z, dd = Math.hypot(ddx, ddz);
+    if (dd > 0.45) {
+      const step = Math.min(dd, 6.5 * dt);
+      p.x += ddx / dd * step; p.z += ddz / dd * step;
+      ch.heading = Math.atan2(ddx, ddz);
+      ch.state = 'walk';
+    } else {
+      p.x = DOCK_END.x; p.z = DOCK_END.z;
+      ch.heading = DOCK_END.ang;
+      ch.state = 'sit';
+      if (!ch.dockStarted && !fishGame) { ch.dockStarted = true; startDockFish(ch); }
+    }
+    p.y = DOCK_Y;
+    if (ch.ripple) ch.ripple.visible = false;
+    ch.root.rotation.y = ch.heading;
+    if (ch.fxProps && ch.fxProps[0]) ch.fxProps[0].rotation.z = -0.32 + Math.sin(t * 1.7) * 0.06;
+    if (Math.random() < dt * 0.5) popBubbles(p.x + 1.4, p.y + 1.2, p.z, 1);
+    ch.fxT = Math.max(0, ch.fxT - dt);
+    return;
+  }
   if (type === 'toybox') {
     const a = t * 1.15 + ph;
     tx = bx + Math.cos(a) * 4.6; tz = bz + Math.sin(a) * 4.6;
@@ -2893,11 +3041,173 @@ function cheerTask(data) {
   toast(`Cheered! ${Math.round(cut / 1000)}s off the session`);
   return true;
 }
-function buildingTap(data) {
+let actBuilding = null, pkTarget = null;
+function actPrimaryLabel(data) {
+  const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.farm) return (data.fruitReadyAt || 0) <= now ? 'Harvest' : fmtTime((data.fruitReadyAt || now) - now);
+  if (data.task) return data.task.endAt <= now ? 'Collect' : 'Cheer';
+  return 'Train';
+}
+function refreshActBar(data) {
+  if (!data) return;
   const def = BUILDING_DEFS[data.type];
-  if (def.farm) { harvestPatch(data); return; }
-  if (data.task) { cheerTask(data); return; }
-  assignTask(data);
+  if (!def) return;
+  $('abName').textContent = def.name;
+  $('abEff').textContent = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s` : (def.gold ? 'Gold berries' : 'Berries');
+  $('abActLabel').textContent = actPrimaryLabel(data);
+}
+function actPrimary(data) {
+  if (!data) return;
+  const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.farm) {
+    if ((data.fruitReadyAt || 0) > now) { harvestPatch(data); return; }
+    harvestPatch(data); refreshActBar(data); return;
+  }
+  if (data.task) {
+    if (data.task.endAt <= now) claimTask(data); else cheerTask(data);
+    refreshActBar(data); return;
+  }
+  openPicker(data);
+}
+$('actBar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ab]');
+  if (!b || !actBuilding) return;
+  const k = b.dataset.ab;
+  if (k === 'move') { startMove(actBuilding); return; }
+  if (k === 'rot') {
+    const v = buildingViews.get(actBuilding.id);
+    actBuilding.rot = (actBuilding.rot || 0) + Math.PI / 4;
+    if (v) v.group.rotation.y = actBuilding.rot;
+    persist(); return;
+  }
+  actPrimary(actBuilding);
+});
+
+/* ---------- Chao picker (rendered portraits) ---------- */
+function pickerStat(data) {
+  const def = BUILDING_DEFS[data.type];
+  if (def && def.task) return def.task.stat;
+  return data.type === 'dock' ? 'swim' : 'run';
+}
+function openPicker(data) {
+  pkTarget = data;
+  const def = BUILDING_DEFS[data.type] || { name: 'Dock' };
+  const sk = pickerStat(data);
+  $('pkTitle').textContent = data.type === 'dock' ? 'Send a Chao to the dock' : `Send a Chao to the ${def.name}`;
+  $('pkSub').textContent = data.type === 'dock' ? 'The Chao casts a line and waits for a bite' : `${def.blurb || ''} · +${statLabel(sk)}`;
+  $('pkLog').innerHTML = data.type === 'dock' ? fishLogHTML() : '';
+  const rows = chaos.map((ch) => {
+    const d = ch.data, busy = ch.busy || ch.held;
+    const st = d.stats[sk] || { pts: 0, lv: 1 };
+    const art = chaoPortrait(ch);
+    return `<button class="pkRow${busy ? ' busy' : ''}" data-pk="${ch.id}"${busy ? ' disabled' : ''}>
+      <span class="pkArt">${art ? `<img src="${art}" alt="">` : ICON.chao}</span>
+      <span class="pkMeta"><b>${ch.name}</b><span>${busy ? 'Busy' : moodText(ch)} · ${statLabel(sk)} Lv ${st.lv}</span></span>
+      <span class="pkStat"><b>${st.pts}</b><span>${sk}</span></span>
+    </button>`;
+  }).join('');
+  $('pkList').innerHTML = rows || `<div class="pkEmpty">No Chao yet — hatch an egg by the nest first.</div>`;
+  $('pick').classList.add('show');
+}
+function closePicker() { $('pick').classList.remove('show'); pkTarget = null; }
+$('pick').addEventListener('click', (e) => {
+  if (e.target === $('pick')) { closePicker(); return; }
+  const row = e.target.closest('[data-pk]');
+  if (!row || row.disabled) return;
+  const ch = chaos.find((c) => c.id === row.dataset.pk);
+  const target = pkTarget;
+  closePicker();
+  if (!ch || !target) return;
+  if (target.type === 'dock') { assignDock(ch); return; }
+  assignTask(target, ch);
+  refreshActBar(target);
+});
+$('pkClose').addEventListener('click', closePicker);
+
+/* ---------- Explicit Move mode with tile snapping ---------- */
+const GRID = 1.2, GRID_HALF = 5;
+let moveMode = null, gridGroup = null;
+const gridTiles = [];
+function snapGrid(v) { return Math.round(v / GRID) * GRID; }
+function ensureGrid() {
+  if (gridGroup) return;
+  gridGroup = new THREE.Group();
+  gridGroup.visible = false;
+  gridGroup.renderOrder = 2;
+  const geo = new THREE.PlaneGeometry(GRID * 0.88, GRID * 0.88).rotateX(-Math.PI / 2);
+  for (let gx = -GRID_HALF; gx <= GRID_HALF; gx++) {
+    for (let gz = -GRID_HALF; gz <= GRID_HALF; gz++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#5cff96', transparent: true, opacity: 0.2, depthWrite: false }));
+      m.renderOrder = 2;
+      m.userData.gx = gx; m.userData.gz = gz;
+      gridGroup.add(m);
+      gridTiles.push(m);
+    }
+  }
+  scene.add(gridGroup);
+}
+function paintGrid(cx, cz) {
+  ensureGrid();
+  const d = moveMode.data;
+  for (const m of gridTiles) {
+    const x = cx + m.userData.gx * GRID, z = cz + m.userData.gz * GRID;
+    m.position.set(x, groundY(x, z) + 0.12, z);
+    const ok = buildingValid(x, z, d.id, d.type);
+    m.material.color.set(ok ? '#5cff96' : '#ff5a5a');
+    m.material.opacity = (m.userData.gx === 0 && m.userData.gz === 0) ? 0.4 : 0.18;
+  }
+  gridGroup.visible = true;
+}
+function startMove(data) {
+  const v = data && buildingViews.get(data.id);
+  if (!v) { toast('That cannot be moved'); return; }
+  closePicker();
+  moveMode = { data, view: v, ox: data.x, oz: data.z, dragging: false, moved: false };
+  data.x = snapGrid(data.x); data.z = snapGrid(data.z);
+  v.group.position.set(data.x, groundY(data.x, data.z), data.z);
+  v.ring.visible = true;
+  v.ring.material.color.set('#7cffb0');
+  paintGrid(data.x, data.z);
+  $('actBar').classList.remove('show');
+  $('moveBar').classList.add('show');
+  $('mbName').textContent = BUILDING_DEFS[data.type].name;
+  lockCamera();
+}
+function moveDragTo(sx, sy) {
+  if (!moveMode) return;
+  setRay(sx, sy);
+  dragPlane.constant = -groundY(moveMode.data.x, moveMode.data.z);
+  if (!raycaster.ray.intersectPlane(dragPlane, _hit)) return;
+  const nx = snapGrid(clamp(_hit.x, -92, 92)), nz = snapGrid(clamp(_hit.z, -54, 50));
+  if (nx === moveMode.data.x && nz === moveMode.data.z) return;
+  moveMode.data.x = nx; moveMode.data.z = nz; moveMode.moved = true;
+  moveMode.view.group.position.set(nx, groundY(nx, nz), nz);
+  paintGrid(nx, nz);
+}
+function endMove(ok) {
+  if (!moveMode) return;
+  const m = moveMode, d = m.data;
+  if (gridGroup) gridGroup.visible = false;
+  $('moveBar').classList.remove('show');
+  if (ok) {
+    d.gx = Math.round(d.x / GRID); d.gz = Math.round(d.z / GRID);
+    d.x = d.gx * GRID; d.z = d.gz * GRID;
+    m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
+    persist();
+  } else {
+    d.x = m.ox; d.z = m.oz;
+    m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
+  }
+  moveMode = null;
+  cameraLocked = false;
+  if (ok) { selectBuilding(d); toast(`${BUILDING_DEFS[d.type].name} moved`); }
+  else { deselectBuilding(); toast('Move cancelled'); }
+}
+$('mbOk').addEventListener('click', () => endMove(true));
+$('mbNo').addEventListener('click', () => endMove(false));
+
+function buildingTap(data) {
+  selectBuilding(data);
 }
 
 /* =====================================================================
@@ -3062,6 +3372,7 @@ function updateFeedFruits(dt, t) {
    PETTING
    ===================================================================== */
 function petChao(ch) {
+  tutEvent('pet');
   if (!ch || ch.petCd > 0) return;
   ch.petCd = 1.3;
   ch.data.happy = clamp(ch.data.happy + 6, 0, 100);
@@ -3093,14 +3404,14 @@ function dropValid(x, z) {
   return true;
 }
 function liftTargets() {
-  const list = [{ data: caveData, x: CAVE.x, z: CAVE.z, r: 13, y: groundY(CAVE.x, CAVE.z) + 0.4 }];
+  const list = [{ data: caveData, x: CAVE.x, z: CAVE.z, r: 13, y: groundY(CAVE.x, CAVE.z) + 0.4 },
+    { dock: true, x: DOCK_END.x, z: DOCK_END.z, r: 5.6, y: DOCK_Y + 0.15 }];
   for (const d of save.buildings) {
     const def = BUILDING_DEFS[d.type];
     if (!def || !def.task) continue;
     list.push({ data: d, x: d.x, z: d.z, r: (def.r || 4) + 3.6, y: groundY(d.x, d.z) + 0.3 });
   }
   for (const f of feedFruits) if (f.landed) list.push({ fruit: f, x: f.mesh.position.x, z: f.mesh.position.z, r: 2.8, y: f.gy - 0.5 });
-  for (const c of critters) list.push({ critter: c, x: c.group.position.x, z: c.group.position.z, r: 3, y: c.group.position.y - 0.2 });
   return list;
 }
 function nearestDropTarget(x, z, targets) {
@@ -3146,7 +3457,7 @@ function endLift(ct, cancel) {
     toast(`${ch.name} is hungry!`);
     return;
   }
-  if (t && t.critter) { collectCritter(t.critter, ch); happyHop(ch, false); return; }
+  if (t && t.dock) { assignDock(ch); return; }
   if (t && t.data) {
     if (t.data.type === 'raceCave') { openRacePicker(ch); return; }
     assignTask(t.data, ch); return;
@@ -3195,11 +3506,9 @@ function positionBubble(dt) {
   if (bubbleRefresh <= 0) { bubbleRefresh = 0.5; renderBubble(); }
 }
 function handleTap(sx, sy) {
-  if (rayFish(sx, sy)) { startFishing(); return; }
-  const cr = rayCritter(sx, sy);
-  if (cr) { collectCritter(cr); return; }
   const ch = rayChao(sx, sy);
   if (ch) { selected = ch; happyHop(ch, true); gainXP(1); renderBubble(); return; }
+  if (rayDock(sx, sy)) { dockTap(); return; }
   const egg = rayEgg(sx, sy);
   if (egg) { eggTap(egg); return; }
   const b = rayBuilding(sx, sy);
@@ -3246,7 +3555,14 @@ function lockCamera() {
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if ($('lvModal').classList.contains('show') || raceActive || $('fish').classList.contains('show')) return;
+  if ($('lvModal').classList.contains('show') || raceActive || $('fish').classList.contains('show') || $('pick').classList.contains('show') || $('catch').classList.contains('show')) return;
+  if (moveMode) {
+    moveMode.dragging = true;
+    lockCamera();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    moveDragTo(e.clientX, e.clientY);
+    return;
+  }
   if (rayBall(e.clientX, e.clientY)) {
     ballState.drag = true;
     ballDrag = { sx: e.clientX, sy: e.clientY, moved: false };
@@ -3255,25 +3571,19 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   const pick = pickAt(e.clientX, e.clientY);
-  if (!pick) return;
-  if (pick.chao) {
-    const ct = { ch: pick.chao, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
-    ct.timer = setTimeout(() => {
-      if (chaoTouch !== ct || ct.mode !== 'pending') return;
-      ct.mode = 'pet'; ct.lastPet = performance.now();
-      petChao(ct.ch);
-    }, 220);
-    chaoTouch = ct;
-  } else if (pick.building && pick.view) {
-    selectBuilding(pick.building);
-    dragState = { data: pick.building, view: pick.view, sx: e.clientX, sy: e.clientY, ox: pick.building.x, oz: pick.building.z, moved: false, valid: true };
-  } else {
-    return;
-  }
+  if (!pick || !pick.chao) return;   // buildings and props never drag; taps are resolved in handleTap
+  const ct = { ch: pick.chao, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
+  ct.timer = setTimeout(() => {
+    if (chaoTouch !== ct || ct.mode !== 'pending') return;
+    ct.mode = 'pet'; ct.lastPet = performance.now();
+    petChao(ct.ch);
+  }, 220);
+  chaoTouch = ct;
   lockCamera();
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (moveMode && moveMode.dragging) { moveDragTo(e.clientX, e.clientY); return; }
   if (ballDrag) {
     if (!ballDrag.moved && Math.hypot(e.clientX - ballDrag.sx, e.clientY - ballDrag.sy) > 10) ballDrag.moved = true;
     if (ballDrag.moved) moveBallDrag(e.clientX, e.clientY);
@@ -3291,24 +3601,9 @@ canvas.addEventListener('pointermove', (e) => {
     } else if (ct.mode === 'drag') moveLift(ct, e.clientX, e.clientY);
     return;
   }
-  if (dragState) {
-    const d = dragState;
-    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 7) d.moved = true;
-    if (d.moved) {
-      setRay(e.clientX, e.clientY);
-      dragPlane.constant = -d.view.group.position.y;
-      if (raycaster.ray.intersectPlane(dragPlane, _hit)) {
-        d.data.x = clamp(_hit.x, -96, 96);
-        d.data.z = clamp(_hit.z, -58, 54);
-        d.view.group.position.set(d.data.x, groundY(d.data.x, d.data.z), d.data.z);
-        d.valid = buildingValid(d.data.x, d.data.z, d.data.id, d.data.type);
-        d.view.ring.material.color.set(d.valid ? '#54ff9a' : '#ff5a5a');
-      }
-    }
-    return;
-  }
 });
 function endPointerInteraction(e) {
+  if (moveMode) { moveMode.dragging = false; cameraLocked = false; return; }
   if (ballDrag) {
     if (!ballDrag.moved) kickBall(ballDrag.sx, ballDrag.sy);
     ballState.drag = false;
@@ -3325,21 +3620,6 @@ function endPointerInteraction(e) {
     } else if (ct.mode === 'drag') {
       endLift(ct, e && e.type === 'pointercancel');
     }
-    cameraLocked = false;
-    return;
-  }
-  if (dragState) {
-    const d = dragState;
-    if (!d.moved) {
-      buildingTap(d.data);
-    } else if (!d.valid) {
-      d.data.x = d.ox; d.data.z = d.oz;
-      d.view.group.position.set(d.ox, groundY(d.ox, d.oz), d.oz);
-      toast('That spot is not walkable lawn');
-    } else {
-      persist();
-    }
-    dragState = null;
     cameraLocked = false;
     return;
   }
@@ -3513,14 +3793,9 @@ function syncAllBadges() {
       else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
   }
-  if (fishSpot.active) {
-    active.add('fish');
-    syncBadge('fish', '', 'ready icononly', () => _world.set(fishSpot.x, POND_Y + 3.6, fishSpot.z).clone(), startFishing, ICON.fish);
-  }
-  for (const c of critters) {
-    const key = 'crit:' + c.id;
-    active.add(key);
-    syncBadge(key, '', 'ready icononly', () => _world.set(c.group.position.x, c.group.position.y + (c.kind === 'butterfly' ? 2.2 : 2.8), c.group.position.z).clone(), () => collectCritter(c), c.kind === 'butterfly' ? ICON.butterfly : ICON.star);
+  if (!dockData.task) {
+    active.add('dock');
+    syncBadge('dock', '', 'ready icononly', () => _world.set(DOCK_END.x, DOCK_Y + 4.6, DOCK_END.z).clone(), dockTap, ICON.fish);
   }
   pruneBadges(active);
 }
@@ -3818,104 +4093,260 @@ window.addEventListener('resize', () => { if (raceEl.classList.contains('show'))
 
 
 /* =====================================================================
-   GARDEN LIFE: dock fishing, beach ball, butterflies & dust spots
+   DOCK FISHING — a real Chao activity with six fish species
    ===================================================================== */
-const fishSpot = { x: -41, z: 1, active: false, respawnAt: 0, hideAt: 0, ring: null, bob: null, hit: null };
-(function setupFishSpot() {
+const DOCK_Y = POND_Y + 0.75;
+const DOCK_END = (() => {
   const ang = Math.atan2(-4 - DOCK.z, -34 - DOCK.x);
-  fishSpot.x = DOCK.x + Math.cos(ang) * 13.5;
-  fishSpot.z = DOCK.z + Math.sin(ang) * 13.5;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.4, 36).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: '#ffd86a', transparent: true, opacity: 0.8, depthWrite: false }));
-  ring.position.set(fishSpot.x, POND_Y + 0.07, fishSpot.z); ring.visible = false; ring.renderOrder = 2; scene.add(ring);
-  const bob = new THREE.Group();
-  bob.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshPhongMaterial({ color: '#ff5a4a', shininess: 70, specular: '#ffffff' })));
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#ffffff', shininess: 70 }));
-  cap.position.y = 0.02; bob.add(cap);
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 5), new THREE.MeshLambertMaterial({ color: '#f2f2f2' }));
-  stick.position.y = 0.55; bob.add(stick);
-  bob.position.set(fishSpot.x, POND_Y + 0.25, fishSpot.z); bob.visible = false; scene.add(bob);
-  const hit = new THREE.Mesh(new THREE.SphereGeometry(3.4, 8, 6), hitMat);
-  hit.position.set(fishSpot.x, POND_Y + 0.7, fishSpot.z); scene.add(hit);
-  fishSpot.ring = ring; fishSpot.bob = bob; fishSpot.hit = hit;
-  fishSpot.respawnAt = Date.now() + 9000;
+  return { x: DOCK.x + Math.cos(ang) * 8.6, z: DOCK.z + Math.sin(ang) * 8.6, ang,
+           castX: DOCK.x + Math.cos(ang) * 13.4, castZ: DOCK.z + Math.sin(ang) * 13.4 };
 })();
-function rayFish(sx, sy) {
-  if (!fishSpot.active) return false;
-  setRay(sx, sy);
-  return raycaster.intersectObject(fishSpot.hit, false).length > 0;
+const FISH = {
+  minnow: { name: 'Sunny Minnow', rarity: 'Common', p: 0.30, rings: [16, 26], swim: 6, mood: 1, col: '#ffd23a', belly: '#fff2b8' },
+  perch: { name: 'Blue Perch', rarity: 'Common', p: 0.26, rings: [20, 32], swim: 8, mood: 2, col: '#4a9fe0', belly: '#c9ecff' },
+  bass: { name: 'Striped Bass', rarity: 'Uncommon', p: 0.18, rings: [42, 66], swim: 13, mood: 5, col: '#6f9a5a', belly: '#e8f2d0' },
+  puffer: { name: 'Tiny Puffer', rarity: 'Uncommon', p: 0.14, rings: [48, 74], swim: 15, mood: 7, col: '#ffb84a', belly: '#ffe9b8' },
+  koi: { name: 'Golden Koi', rarity: 'Rare', p: 0.08, rings: [105, 150], swim: 24, mood: 9, col: '#ff9a1a', belly: '#ffe08a', drive: 0.5 },
+  carp: { name: 'Crystal Carp', rarity: 'Rare', p: 0.04, rings: [140, 200], swim: 30, mood: 11, col: '#8fe6ff', belly: '#ffffff', drive: 0.8 },
+};
+const FISH_ORDER = ['minnow', 'perch', 'bass', 'puffer', 'koi', 'carp'];
+const FISH_MARK = {
+  minnow: '<path d="M28 24h36M28 34h36" stroke="#ffe9a0" stroke-width="3" opacity=".8"/>',
+  perch: '<path d="M28 20h34M28 27h34M28 34h34M28 41h34" stroke="#2c6f9e" stroke-width="3" opacity=".55"/>',
+  bass: '<path d="M28 19h36M28 27h36M28 35h36M28 43h36" stroke="#3f5a2e" stroke-width="3.4" opacity=".6"/>',
+  puffer: '<g stroke="#d98a14" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M24 16l-6-5M36 11V4M50 13l5-5M62 19l7-3M66 32h8M62 45l7 4M50 52l4 6M36 53v7M24 46l-6 5M16 32h-7"/></g>',
+  koi: '<path d="M32 21c9-7 20-7 29 0" stroke="#ffd24a" stroke-width="5" fill="none" opacity=".75"/>',
+  carp: '<g stroke="#ffffff" stroke-width="2.2" opacity=".85"><path d="M26 16l12 11-12 11M44 12l13 13-13 13M62 17l10 8-10 8"/></g>',
+};
+function fishSVG(id) {
+  const f = FISH[id] || FISH.minnow;
+  return `<svg viewBox="0 0 100 64" aria-hidden="true">
+    <path d="M22 32L4 17v30z" fill="${f.col}"/>
+    <ellipse cx="46" cy="32" rx="26" ry="17" fill="${f.col}"/>
+    <ellipse cx="48" cy="39" rx="19" ry="9" fill="${f.belly}" opacity=".9"/>
+    ${FISH_MARK[id] || ''}
+    <circle cx="61" cy="27" r="3.6" fill="#20304a"/><circle cx="62.2" cy="25.8" r="1.2" fill="#fff"/>
+    <path d="M44 15c6-6 13-5 15 2" stroke="${f.col}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>`;
 }
-let fishGame = null, fishRAF = 0, fishLast = 0;
-function startFishing() {
-  if (fishGame || !fishSpot.active) return;
-  closePop();
-  fishGame = { t: 0, marker: 0, dir: 1, sweet: 0.24 + Math.random() * 0.5, over: false };
-  $('fishZone').style.left = (fishGame.sweet * 100 - 11) + '%';
-  $('fishTitle').textContent = 'Something is nibbling…';
-  $('fishMsg').textContent = 'Tap when the marker crosses the green';
+function rollFish() {
+  let r = Math.random(), acc = 0;
+  for (const id of FISH_ORDER) { acc += FISH[id].p; if (r <= acc) return id; }
+  return 'minnow';
+}
+function fishLogCount() {
+  const log = save.fishLog || {};
+  return FISH_ORDER.filter((k) => log[k]).length;
+}
+function fishLogHTML() {
+  const log = save.fishLog || {};
+  const chips = FISH_ORDER.map((k) => `<span class="fl${log[k] ? '' : ' off'}">${fishSVG(k)}${log[k] || 0}</span>`).join('');
+  return `<span class="fl" style="font-weight:900">Fish Log ${fishLogCount()}/${FISH_ORDER.length}</span>${chips}`;
+}
+const dockData = { id: 'dock', type: 'dock', x: DOCK_END.x, z: DOCK_END.z, task: null };
+const dockBob = (() => {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), new THREE.MeshPhongMaterial({ color: '#ff5a4a', shininess: 70, specular: '#ffffff' })));
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#ffffff', shininess: 70 }));
+  cap.position.y = 0.02; g.add(cap);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 5), new THREE.MeshLambertMaterial({ color: '#f4f4f4' }));
+  stick.position.y = 0.45; g.add(stick);
+  g.visible = false;
+  scene.add(g);
+  return g;
+})();
+const dockRipple = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.7, 30).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.6, depthWrite: false }));
+dockRipple.position.set(DOCK_END.castX, POND_Y + 0.06, DOCK_END.castZ);
+dockRipple.visible = false; dockRipple.renderOrder = 2; scene.add(dockRipple);
+const dockHit = new THREE.Mesh(new THREE.SphereGeometry(5.4, 8, 6), hitMat);
+dockHit.position.set((DOCK.x + DOCK_END.x) / 2, DOCK_Y + 0.8, (DOCK.z + DOCK_END.z) / 2);
+dockHit.userData.dock = true;
+scene.add(dockHit);
+function rayDock(sx, sy) {
+  setRay(sx, sy);
+  return raycaster.intersectObject(dockHit, false).length > 0;
+}
+function dockTap() {
+  if (fishGame) return;
+  if (dockData.task) {
+    const ch = chaos.find((c) => c.id === dockData.task.chaoId);
+    if (!ch) dockData.task = null;
+    else if (ch.dockStarted) startDockFish(ch);
+    else toast(`${ch.name} is on the way to the dock`);
+    return;
+  }
+  openPicker(dockData);
+}
+function assignDock(ch) {
+  if (!ch) return;
+  if (ch.busy) { toast(`${ch.name} is busy right now`); return; }
+  if (dockData.task) { toast('A Chao is already fishing'); return; }
+  if (ch.zone === 'pond') { ch.zone = 'free'; ch.data.zone = 'free'; }
+  dockData.task = { chaoId: ch.id, startAt: Date.now(), endAt: Date.now() + 120000 };
+  ch.busy = true; ch.task = 'dock';
+  ch.held = false; ch.seek = null; ch.target = null; ch.wait = 0;
+  ch.dockStarted = false;
+  startTaskFx(ch, dockData);
+  questEvent('train');
+  tutEvent('fish');
+  toast(`${ch.name} is off to the dock`);
+  persist();
+}
+let fishGame = null, fishRAF = 0, fishLast = 0, catchTimer = null;
+function startDockFish(ch) {
+  if (fishGame || !ch) return;
+  fishGame = { ch, phase: 'ready', t: 0, wait: 0, window: 1.7, over: false, bobT: 0 };
+  $('fishWho').textContent = `${ch.name} · Wooden dock`;
+  $('fishTitle').textContent = 'Cast the line';
+  $('fishMsg').textContent = 'Tap Cast, then reel in the moment the bobber dips';
+  $('fishTap').textContent = 'Cast!';
+  $('fishTap').classList.remove('bite');
+  $('fishTrack').classList.remove('armed');
+  $('fishZone').style.opacity = '0';
   $('fish').classList.add('show');
+  closePop();
   fishLast = 0;
   if (!fishRAF) fishRAF = requestAnimationFrame(fishTick);
+}
+function fishTapAction() {
+  if (!fishGame || fishGame.over) return;
+  if (fishGame.phase === 'ready') {
+    fishGame.phase = 'cast'; fishGame.t = 0;
+    $('fishTap').textContent = '…';
+    $('fishMsg').textContent = 'The line arcs out over the pond';
+    return;
+  }
+  if (fishGame.phase === 'wait') { finishDock(false, 'Too early — the splash spooked it'); return; }
+  if (fishGame.phase === 'bite') { finishDock(true); return; }
 }
 function fishTick(ts) {
   const dt = fishLast ? Math.min((ts - fishLast) / 1000, 0.05) : 0.016;
   fishLast = ts;
-  if (fishGame && !fishGame.over) {
-    fishGame.t += dt;
-    fishGame.marker += fishGame.dir * dt * 1.1;
-    if (fishGame.marker >= 1) { fishGame.marker = 1; fishGame.dir = -1; }
-    if (fishGame.marker <= 0) { fishGame.marker = 0; fishGame.dir = 1; }
-    $('fishMark').style.left = (fishGame.marker * 100) + '%';
-    const left = Math.max(0, 5 - fishGame.t);
-    $('fishMsg').textContent = `Tap when the marker crosses the green · ${left.toFixed(1)}s`;
-    if (fishGame.t >= 5) fishResult(false);
+  const g = fishGame;
+  if (g && !g.over) {
+    g.t += dt;
+    if (g.phase === 'cast' && g.t > 0.6) {
+      g.phase = 'wait'; g.t = 0; g.wait = 1.4 + Math.random() * 2.1;
+      $('fishTitle').textContent = 'Watch the bobber…';
+      $('fishMsg').textContent = 'Any second now — do not tap yet';
+      $('fishTap').textContent = 'Wait…';
+    } else if (g.phase === 'wait' && g.t > g.wait) {
+      g.phase = 'bite'; g.t = 0;
+      $('fishTitle').textContent = 'Bite!';
+      $('fishMsg').textContent = 'Tap now while the green window is open';
+      $('fishTap').textContent = 'Reel in!';
+      $('fishTap').classList.add('bite');
+      $('fishTrack').classList.add('armed');
+      $('fishZone').style.opacity = '1';
+      popSparkles(DOCK_END.castX, POND_Y + 0.6, DOCK_END.castZ, 8, '#bfeaff');
+      if (g.ch) g.ch.happyT = 1.2;
+    } else if (g.phase === 'bite') {
+      const k = clamp(g.t / g.window, 0, 1);
+      $('fishZone').style.width = (30 - k * 24) + '%';
+      $('fishZone').style.left = (35 + k * 12) + '%';
+      if (g.t > g.window) finishDock(false, 'It slipped away — try again');
+    }
   }
   if ($('fish').classList.contains('show')) fishRAF = requestAnimationFrame(fishTick);
   else fishRAF = 0;
 }
-function fishResult(hit) {
-  if (!fishGame || fishGame.over) return;
-  fishGame.over = true;
-  fishSpot.active = false;
-  fishSpot.respawnAt = Date.now() + 65000 + Math.random() * 65000;
-  fishSpot.ring.visible = false; fishSpot.bob.visible = false;
-  if (hit) {
-    const r = Math.random();
-    let msg;
-    if (r < 0.28) { save.drives += 1; bump('pillDrives'); updateHUD(); msg = 'Caught a Chaos Drive!'; }
-    else if (r < 0.58) { addFruit(1, 'round'); msg = 'Caught a plump fruit!'; }
-    else { const n = 45 + Math.round(Math.random() * 40); addRings(n); msg = `Caught ${n} rings!`; }
-    gainXP(9);
-    popSparkles(fishSpot.x, POND_Y + 1.6, fishSpot.z, 12, '#ffe9a8');
-    persist();
-    $('fishTitle').textContent = 'Nice catch!';
-    $('fishMsg').textContent = msg;
-  } else {
-    $('fishTitle').textContent = 'It got away';
-    $('fishMsg').textContent = 'Come back when the water ripples again';
-    toast('The fish slipped away');
-  }
-  setTimeout(() => { $('fish').classList.remove('show'); fishGame = null; }, 1250);
+function finishDock(hit, msg) {
+  const g = fishGame;
+  if (!g && !dockData.task) return;
+  let ch = g ? g.ch : null;
+  if (!ch && dockData.task) ch = chaos.find((c) => c.id === dockData.task.chaoId);
+  if (g) g.over = true;
+  dockBob.visible = false;
+  dockRipple.visible = false;
+  $('fishTrack').classList.remove('armed');
+  $('fishZone').style.opacity = '0';
+  $('fishTap').classList.remove('bite');
+  setTimeout(() => { $('fish').classList.remove('show'); fishGame = null; }, 650);
+  dockData.task = null;
+  if (ch) {
+    ch.busy = false; ch.task = null; ch.dockStarted = false;
+    stopTaskFx(ch);
+    ch.wait = 0.6; ch.target = null;
+    let bx = DOCK.x, bz = DOCK.z;
+    for (let i = 0; i < 24; i++) {
+      const a = DOCK_END.ang + Math.PI + rr(-1.2, 1.2), r = 2.4 + i * 0.35;
+      const x = DOCK.x + Math.cos(a) * r, z = DOCK.z + Math.sin(a) * r;
+      if (dropValid(x, z)) { bx = x; bz = z; break; }
+    }
+    ch.root.position.set(bx, groundY(bx, bz), bz);
+    ch.home = { x: bx, z: bz };
+    if (hit) { catchFish(ch); }
+    else if (msg) toast(msg);
+  } else if (msg) toast(msg);
+  persist();
 }
-$('fish').addEventListener('pointerdown', () => {
-  if (!fishGame || fishGame.over) return;
-  fishResult(Math.abs(fishGame.marker - fishGame.sweet) < 0.11);
-});
-function updateFishing(dt, t) {
-  const now = Date.now();
-  if (!fishSpot.active && now >= fishSpot.respawnAt) {
-    fishSpot.active = true; fishSpot.hideAt = now + 55000;
-    fishSpot.ring.visible = true; fishSpot.bob.visible = true;
+function catchFish(ch) {
+  const id = rollFish(), f = FISH[id];
+  const rings = Math.round(rr(f.rings[0], f.rings[1]));
+  addRings(rings);
+  save.fishLog = save.fishLog || {};
+  save.fishLog[id] = (save.fishLog[id] || 0) + 1;
+  let drive = false;
+  if (f.drive && Math.random() < f.drive) { save.drives += 1; drive = true; bump('pillDrives'); }
+  if (ch) {
+    addStat(ch, 'swim', f.swim);
+    ch.data.happy = clamp(ch.data.happy + f.mood, 0, 100);
+    ch.happyT = 2.6; happyHop(ch, true);
+    popHearts(ch.root.position.x, ch.root.position.y + 5, ch.root.position.z, 3);
   }
-  if (!fishSpot.active) return;
-  const k = (t * 0.55) % 1;
-  fishSpot.ring.scale.setScalar(1 + k * 0.55);
-  fishSpot.ring.material.opacity = 0.8 * (1 - k * 0.65);
-  fishSpot.bob.position.y = POND_Y + 0.24 + Math.sin(t * 1.9) * 0.13;
-  if (now > fishSpot.hideAt) {
-    fishSpot.active = false;
-    fishSpot.respawnAt = now + 60000 + Math.random() * 60000;
-    fishSpot.ring.visible = false; fishSpot.bob.visible = false;
+  popSparkles(DOCK_END.castX, POND_Y + 0.8, DOCK_END.castZ, 14, f.rarity === 'Rare' ? '#ffe45a' : '#bfeaff');
+  gainXP(10 + Math.round(f.swim * 0.4));
+  questEvent('fish');
+  tutEvent('catch');
+  showCatchCard(id, rings, drive);
+  updateHUD(); persist();
+}
+function showCatchCard(id, rings, drive) {
+  const f = FISH[id];
+  $('ccRarity').textContent = f.rarity;
+  $('ccRarity').className = 'ccRarity ' + f.rarity.toLowerCase();
+  $('ccArt').innerHTML = fishSVG(id);
+  $('ccName').textContent = f.name;
+  $('ccReward').innerHTML = `+${rings} rings · +${f.swim} Swim${drive ? ' · +1 Chaos Drive' : ''}`;
+  $('catch').classList.add('show');
+  clearTimeout(catchTimer);
+  catchTimer = setTimeout(() => $('catch').classList.remove('show'), 3600);
+}
+function hideCatch() { clearTimeout(catchTimer); $('catch').classList.remove('show'); }
+$('ccOk').addEventListener('click', hideCatch);
+$('fishTap').addEventListener('click', fishTapAction);
+$('fishOut').addEventListener('click', () => {
+  const ch = fishGame ? fishGame.ch : null;
+  finishDock(false, 'You packed up the rod');
+  if (ch) ch.wait = 0.5;
+});
+$('fish').addEventListener('click', (e) => { if (e.target === $('fish')) finishDock(false, 'You packed up the rod'); });
+function updateFishing(dt, t) {
+  const g = fishGame;
+  if (!g || g.over) { dockBob.visible = false; dockRipple.visible = false; return; }
+  dockBob.visible = g.phase !== 'ready';
+  dockRipple.visible = g.phase === 'bite';
+  if (g.phase === 'cast') {
+    const k = clamp(g.t / 0.6, 0, 1);
+    dockBob.position.set(
+      lerp(DOCK_END.x, DOCK_END.castX, k),
+      POND_Y + 1.6 + Math.sin(k * Math.PI) * 3.4,
+      lerp(DOCK_END.z, DOCK_END.castZ, k));
+  } else if (g.phase === 'wait') {
+    dockBob.position.set(DOCK_END.castX, POND_Y + 0.16 + Math.sin(t * 2.4) * 0.07, DOCK_END.castZ);
+  } else if (g.phase === 'bite') {
+    const dip = Math.abs(Math.sin(t * 9));
+    dockBob.position.set(DOCK_END.castX, POND_Y + 0.16 - dip * 0.26, DOCK_END.castZ);
+    if (Math.random() < dt * 6) popSparkles(DOCK_END.castX, POND_Y + 0.4, DOCK_END.castZ, 1, '#dff4ff');
+  }
+  const k2 = (t * 0.8) % 1;
+  dockRipple.scale.setScalar(1 + k2 * 0.8);
+  dockRipple.material.opacity = 0.55 * (1 - k2);
+  if (dockData.task) {
+    const ch = chaos.find((c) => c.id === dockData.task.chaoId);
+    if (!ch) dockData.task = null;
+    else if (Date.now() > dockData.task.endAt && !fishGame) finishDock(false, 'The fish stopped biting');
   }
 }
 
@@ -4009,89 +4440,7 @@ function updateBall(dt, t) {
   }
 }
 
-/* ---------- Butterflies & golden dust spots ---------- */
-const critters = [];
-let critterSeq = 0, critterT = 8;
-function spawnCritter() {
-  const kind = Math.random() < 0.5 ? 'butterfly' : 'dust';
-  let x = 0, z = 0, ok = false;
-  for (let i = 0; i < 40; i++) {
-    const a = Math.random() * 6.28, r = 14 + Math.random() * 52;
-    x = Math.cos(a) * r; z = -4 + Math.sin(a) * r * 0.58;
-    if (dropValid(x, z)) { ok = true; break; }
-  }
-  if (!ok) return;
-  const g = new THREE.Group();
-  const y = groundY(x, z);
-  if (kind === 'butterfly') {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.8, 5), new THREE.MeshLambertMaterial({ color: '#4a3a2a' }));
-    body.rotation.x = Math.PI / 2; g.add(body);
-    const wingGeo = new THREE.CircleGeometry(0.66, 8);
-    const wl = new THREE.Mesh(wingGeo, new THREE.MeshLambertMaterial({ color: '#ff9ad0', side: THREE.DoubleSide, transparent: true, opacity: 0.96 }));
-    wl.position.x = -0.42; wl.rotation.y = -0.55; g.add(wl);
-    const wr = new THREE.Mesh(wingGeo, new THREE.MeshLambertMaterial({ color: '#9ad4ff', side: THREE.DoubleSide, transparent: true, opacity: 0.96 }));
-    wr.position.x = 0.42; wr.rotation.y = 0.55; g.add(wr);
-    g.userData.wings = [wl, wr];
-    g.position.set(x, y + 5.2, z);
-  } else {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.55, 28).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.85, depthWrite: false }));
-    g.add(ring);
-    g.position.set(x, y + 0.14, z);
-  }
-  const hit = new THREE.Mesh(new THREE.SphereGeometry(kind === 'butterfly' ? 2.4 : 2.6, 8, 6), hitMat);
-  hit.position.y = kind === 'butterfly' ? 0 : 0.6;
-  g.add(hit);
-  scene.add(g);
-  const c = { id: ++critterSeq, kind, group: g, hit, x, z, y: y + (kind === 'butterfly' ? 5.2 : 0.14), phase: Math.random() * 6.28, life: 44 };
-  hit.userData.critterRef = c;
-  g.userData.critterRef = c;
-  critters.push(c);
-}
-function rayCritter(sx, sy) {
-  if (!critters.length) return null;
-  setRay(sx, sy);
-  const hits = raycaster.intersectObjects(critters.map((c) => c.hit), false);
-  return hits.length ? hits[0].object.userData.critterRef : null;
-}
-function removeCritter(c) {
-  const i = critters.indexOf(c);
-  if (i >= 0) critters.splice(i, 1);
-  scene.remove(c.group);
-  c.group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } });
-}
-function collectCritter(c, ch) {
-  if (!c || critters.indexOf(c) < 0) return;
-  popSparkles(c.group.position.x, c.group.position.y + 0.8, c.group.position.z, 8, c.kind === 'butterfly' ? '#ffd6f0' : '#ffe9a8');
-  const rings = 12 + Math.round(Math.random() * 18);
-  addRings(rings);
-  gainXP(4);
-  if (ch) { ch.data.happy = clamp(ch.data.happy + 6, 0, 100); ch.happyT = 2; happyHop(ch, true); }
-  toast(`+${rings} rings`);
-  removeCritter(c);
-  persist();
-}
-function updateCritters(dt, t) {
-  critterT -= dt;
-  if (critterT <= 0 && critters.length < 3) { spawnCritter(); critterT = 16 + Math.random() * 16; }
-  for (let i = critters.length - 1; i >= 0; i--) {
-    const c = critters[i];
-    c.life -= dt;
-    if (c.kind === 'butterfly') {
-      const a = t * 0.5 + c.phase;
-      c.group.position.set(c.x + Math.cos(a) * 4.4, c.y + Math.sin(t * 1.7 + c.phase) * 0.9, c.z + Math.sin(a) * 4.4);
-      c.group.rotation.y = -a + Math.PI / 2;
-      const flap = Math.sin(t * 15) * 0.85;
-      if (c.group.userData.wings) { c.group.userData.wings[0].rotation.z = flap; c.group.userData.wings[1].rotation.z = -flap; }
-    } else {
-      const k = (t * 0.7 + c.phase) % 1;
-      c.group.scale.setScalar(1 + k * 0.35);
-      const ring = c.group.children[0];
-      if (ring && ring.material) ring.material.opacity = 0.85 * (1 - k * 0.7);
-    }
-    if (c.life <= 0) removeCritter(c);
-  }
-}
+/* (random free-ring critter spawns removed — rewards come from real activities) */
 
 /* =====================================================================
    REAL 3D THUMBNAILS — one offscreen render per egg & building
@@ -4104,34 +4453,42 @@ const THUMB_KEY = {
   'Toy Box': 'build:toybox', 'Hammock': 'build:hammock', 'Swim Float': 'build:swimFloat',
   'Fly Hoop': 'build:flyHoop', 'Run Hurdle': 'build:runHurdle', 'Power Weight Bench': 'build:powerBench',
 };
+let thumbRig = null;
+function getThumbRig() {
+  if (thumbRig) return thumbRig;
+  const cvs = document.createElement('canvas');
+  const r = new THREE.WebGLRenderer({ canvas: cvs, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1);
+  r.setSize(128, 128, false);
+  r.setClearAlpha(0);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight('#d7f0ff', '#7fb04a', 2.1));
+  const dl = new THREE.DirectionalLight('#fff2d8', 2.8); dl.position.set(8, 14, 9); sc.add(dl);
+  const dl2 = new THREE.DirectionalLight('#cfe6ff', 0.85); dl2.position.set(-9, 7, -7); sc.add(dl2);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 600);
+  thumbRig = { r, sc, cam, cvs };
+  return thumbRig;
+}
+function shoot(obj, pad) {
+  const rig = getThumbRig();
+  rig.sc.add(obj);
+  const box = new THREE.Box3().setFromObject(obj);
+  const c = box.getCenter(new THREE.Vector3());
+  const sz = box.getSize(new THREE.Vector3());
+  const rad = Math.max(sz.x, sz.y, sz.z) * 0.5 || 1;
+  const dist = rad / Math.tan(THREE.MathUtils.degToRad(rig.cam.fov) / 2) * (pad || 1.55);
+  rig.cam.position.set(c.x + dist * 0.55, c.y + dist * 0.62, c.z + dist * 0.58);
+  rig.cam.lookAt(c);
+  rig.r.render(rig.sc, rig.cam);
+  const url = rig.cvs.toDataURL('image/png');
+  rig.sc.remove(obj);
+  return url;
+}
+let thumbsBuilt = false;
 function buildThumbs() {
-  if (Object.keys(THUMBS).length) return;
-  let r = null;
+  if (thumbsBuilt) return;
+  thumbsBuilt = true;
   try {
-    const cvs = document.createElement('canvas');
-    r = new THREE.WebGLRenderer({ canvas: cvs, alpha: true, antialias: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(1);
-    r.setSize(128, 128, false);
-    r.setClearAlpha(0);
-    const sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight('#d7f0ff', '#7fb04a', 2.1));
-    const dl = new THREE.DirectionalLight('#fff2d8', 2.8); dl.position.set(8, 14, 9); sc.add(dl);
-    const dl2 = new THREE.DirectionalLight('#cfe6ff', 0.85); dl2.position.set(-9, 7, -7); sc.add(dl2);
-    const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 600);
-    const shoot = (obj) => {
-      sc.add(obj);
-      const box = new THREE.Box3().setFromObject(obj);
-      const c = box.getCenter(new THREE.Vector3());
-      const s = box.getSize(new THREE.Vector3());
-      const rad = Math.max(s.x, s.y, s.z) * 0.5;
-      const dist = rad / Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * 1.55;
-      cam.position.set(c.x + dist * 0.55, c.y + dist * 0.62, c.z + dist * 0.58);
-      cam.lookAt(c);
-      r.render(sc, cam);
-      const url = cvs.toDataURL('image/png');
-      sc.remove(obj);
-      return url;
-    };
     for (const type of Object.keys(BUILDING_DEFS)) {
       if (type === 'raceCave') continue;
       try { THUMBS['build:' + type] = shoot(makeBuildingModel(type)); } catch (e) {}
@@ -4145,15 +4502,73 @@ function buildThumbs() {
     }
   } catch (e) {
     console.warn('Chao Garden: 3D thumbnails unavailable', e);
-  } finally {
-    if (r) { try { r.dispose(); r.forceContextLoss(); } catch (e) {} }
   }
+}
+function chaoPortrait(ch) {
+  const d = (ch && ch.data) || ch;
+  if (!d || !d.color) return null;
+  const key = 'chao:' + d.color + '|' + (d.tip || '');
+  if (THUMBS[key]) return THUMBS[key];
+  try {
+    const b = buildChao({ color: d.color, tip: d.tip });
+    scene.remove(b.root);
+    // drop the invisible pick helpers and floating effects so they do not skew the framing
+    b.root.remove(b.hit); b.root.remove(b.ring); b.root.remove(b.ripple); b.root.remove(b.shadow);
+    b.model.remove(b.ball); b.model.remove(b.heart);
+    b.root.position.set(0, 0, 0); b.root.rotation.y = 0.42;
+    b.model.position.set(0, 0, 0); b.pivot.position.y = 0;
+    THUMBS[key] = shoot(b.root, 1.25);
+  } catch (e) { return null; }
+  return THUMBS[key];
 }
 function unlockArt(label) {
   const key = THUMB_KEY[label];
   if (key && THUMBS[key]) return `<img src="${THUMBS[key]}" alt="">`;
   return artFor(label);
 }
+
+/* =====================================================================
+   SHORT INTERACTIVE TUTORIAL (fresh LV 1 saves only)
+   ===================================================================== */
+const TUT_STEPS = [
+  { id: 'pet', title: 'Welcome to the garden', body: 'Tap a Chao to say hello. Petting raises its Mood.' },
+  { id: 'train', title: 'Send a Chao to train', body: 'Tap a building, then Train, and choose a Chao from its portrait.' },
+  { id: 'fish', title: 'Fish off the dock', body: 'Tap the wooden dock and send a Chao out to cast a line.' },
+  { id: 'done', title: 'That is the garden', body: 'Come back when the timers finish to collect rings, fruit and stat gains.' },
+];
+let tutIdx = -1;
+function tutStart() {
+  if (save.tutorialDone || save.lv !== 1) return;
+  tutIdx = 0;
+  renderTut();
+}
+function renderTut() {
+  const st = TUT_STEPS[tutIdx];
+  if (!st) { tutFinish(); return; }
+  $('tutTitle').textContent = st.title;
+  $('tutBody').textContent = st.body;
+  $('tutNext').textContent = tutIdx >= TUT_STEPS.length - 1 ? 'Done' : 'Next';
+  $('tut').classList.add('show');
+}
+function tutAdvance() {
+  if (tutIdx < 0) return;
+  tutIdx++;
+  if (tutIdx >= TUT_STEPS.length) tutFinish(); else renderTut();
+}
+function tutFinish() {
+  tutIdx = -1;
+  save.tutorialDone = true;
+  $('tut').classList.remove('show');
+  persist();
+}
+function tutEvent(kind) {
+  if (tutIdx < 0 || save.tutorialDone) return;
+  const cur = TUT_STEPS[tutIdx];
+  if (!cur) return;
+  if (cur.id === kind) tutAdvance();
+}
+$('tutNext').addEventListener('click', tutAdvance);
+$('tutSkip').addEventListener('click', tutFinish);
 
 /* =====================================================================
    RESIZE + MAIN LOOP
@@ -4182,6 +4597,7 @@ rig.d = goal.d = fitDistance();
 rig.d *= 1.25;
 updateHUD();
 renderQuestPanel();
+tutStart();
 
 let firstFrame = true;
 renderer.setAnimationLoop(() => {
@@ -4201,7 +4617,6 @@ renderer.setAnimationLoop(() => {
   updateTasks();
   updateFishing(dt, t);
   updateBall(dt, t);
-  updateCritters(dt, t);
   updateParticles(dt);
   syncAllBadges();
   positionBadges();
