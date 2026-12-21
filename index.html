@@ -50,6 +50,45 @@
   .pill.bump { animation: bump 0.35s ease; }
   @keyframes bump { 40% { transform: scale(1.12); } }
 
+  /* ---------- Dock fishing timing bar ---------- */
+  #fish { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(10,40,70,.34); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: none; }
+  #fish.show { display: flex; }
+  .fcard { width: min(400px, 88vw); border-radius: 22px; padding: 16px 16px 14px; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(230,245,255,.95)); border: 2px solid #fff; box-shadow: 0 16px 44px rgba(10,40,80,.4); }
+  .fcard h3 { margin: 0 0 10px; font-size: 17px; color: #1f3350; }
+  .ftrack { position: relative; height: 26px; border-radius: 13px; background: linear-gradient(180deg, #bfe9ff, #8fd4f5); overflow: hidden; box-shadow: inset 0 2px 5px rgba(20,60,110,.25); }
+  .fzone { position: absolute; top: 0; bottom: 0; width: 22%; border-radius: 13px; background: linear-gradient(180deg, #7ef0a8, #2fc46a); box-shadow: 0 0 10px rgba(60,220,130,.8); }
+  .fmark { position: absolute; top: -3px; bottom: -3px; width: 5px; margin-left: -2.5px; border-radius: 3px; background: #1f3350; box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  #fishMsg { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #4b5d78; }
+
+  /* ---------- HUD pill popovers ---------- */
+  .pill { pointer-events: auto; cursor: pointer; transition: transform .12s ease; }
+  .pill:active { transform: scale(.95); }
+  #popBack { position: fixed; inset: 0; z-index: 7; display: none; }
+  #popBack.open { display: block; }
+  #pop { position: fixed; z-index: 8; width: 268px; max-height: 68vh; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; padding: 11px 12px 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(232,244,255,.9)); border: 1.5px solid #fff; box-shadow: 0 10px 30px rgba(20,60,110,.34); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+  #pop.open { display: block; animation: popIn .16s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-7px); } }
+  #pop .ph { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; color: #1f2a3c; }
+  #pop .ph svg { width: 26px; height: 26px; }
+  #pop .ph b { font-size: 19px; }
+  #pop .psub { font-size: 11.5px; color: #4b5d78; font-weight: 600; margin-top: 4px; line-height: 1.35; }
+  #pop .pbar { height: 7px; border-radius: 4px; background: rgba(40,80,130,.16); overflow: hidden; margin: 8px 0 4px; }
+  #pop .pbar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg,#ffc61a,#ff8a2a); }
+  #pop .psec { font-size: 10px; font-weight: 800; letter-spacing: 1.1px; color: #6a7d98; text-transform: uppercase; margin: 10px 0 5px; }
+  #pop .pgrid { display: flex; gap: 6px; }
+  #pop .pcell { flex: 1; text-align: center; padding: 6px 3px; border-radius: 12px; background: rgba(255,255,255,.85); border: 1px solid rgba(150,190,230,.55); }
+  #pop .pcell svg { width: 24px; height: 24px; }
+  #pop .pcell b { display: block; font-size: 14px; color: #1f2a3c; }
+  #pop .pcell span { display: block; font-size: 10px; color: #5b6b84; font-weight: 700; }
+  #pop .plist { display: flex; flex-wrap: wrap; gap: 5px; }
+  #pop .ptag { display: flex; align-items: center; gap: 5px; padding: 5px 8px 5px 5px; border-radius: 11px; background: rgba(255,255,255,.85); border: 1px solid rgba(150,190,230,.5); font-size: 11px; font-weight: 800; color: #2c4363; }
+  #pop .ptag svg { width: 20px; height: 20px; flex: none; }
+  #pop .pbtn { width: 100%; margin-top: 9px; height: 38px; border: 0; border-radius: 12px; font-family: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(180deg,#4aa8f0,#2f7fd0); cursor: pointer; }
+  #pop .pbtn.alt { background: linear-gradient(180deg,#ffd05a,#f0a400); color: #4a3200; margin-top: 6px; }
+  #pop .pdrive { display: flex; gap: 6px; margin-top: 8px; }
+  #pop .pdrive button { flex: 1; padding: 7px 2px 6px; border-radius: 11px; border: 1px solid rgba(150,190,230,.5); background: #fff; font-family: inherit; font-weight: 800; font-size: 10px; color: #2c4363; cursor: pointer; }
+  #pop .pdrive button svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+
   /* ---------- Menu button ---------- */
   #menuBtn {
     position: fixed; right: calc(16px + var(--sr)); bottom: calc(14px + var(--sb));
@@ -206,6 +245,8 @@
   /* ---------- Shop / Build art cards ---------- */
   .act .art { width: 46px; height: 46px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,241,255,.8)); border: 1px solid rgba(150,190,230,.55); box-shadow: inset 0 1px 0 #fff; }
   .act .art svg { width: 40px; height: 40px; display: block; }
+  .act .thumb { width: 48px; height: 48px; flex: none; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(30,70,120,.18)); }
+  .unlock img { width: 40px; height: 40px; object-fit: contain; display: block; margin: 0 auto 3px; }
 
   /* ---------- Race mini-game ---------- */
   #race { position: fixed; inset: 0; z-index: 14; display: none; flex-direction: column; background: linear-gradient(#8fd8ff 0%, #c6ecff 52%, #cdea9f 52%, #9fd06a 100%); touch-action: none; }
@@ -241,16 +282,16 @@
 <canvas id="game"></canvas>
 
 <div id="hud">
-  <div class="pill lv" id="pillLv"><small>LV</small><span id="lvNum">1</span><span class="xp"><i id="xpFill"></i></span></div>
-  <div class="pill" id="pillRings">
+  <div class="pill lv" id="pillLv" data-pop="lv" role="button" tabindex="0"><small>LV</small><span id="lvNum">1</span><span class="xp"><i id="xpFill"></i></span></div>
+  <div class="pill" id="pillRings" data-pop="rings" role="button" tabindex="0">
     <svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.45" stop-color="#ffc915"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="#8a5a00" stroke-width="7.5"/><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="url(#rg)" stroke-width="5.5"/><path d="M9 9 Q12 5.5 16 5" stroke="#fffbe0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
     <span class="num" id="ringNum">100</span>
   </div>
-  <div class="pill" id="pillDrives">
+  <div class="pill" id="pillDrives" data-pop="drives" role="button" tabindex="0">
     <svg viewBox="0 0 32 32"><g transform="rotate(35 16 16)"><rect x="10" y="3" width="12" height="26" rx="4" fill="#2a5fae"/><rect x="11.5" y="7" width="9" height="18" rx="2.5" fill="#7fd8ff"/><rect x="11.5" y="7" width="3.5" height="18" rx="1.5" fill="#d8f6ff"/><rect x="9" y="2" width="14" height="5" rx="2" fill="#bfcbe0"/><rect x="9" y="25" width="14" height="5" rx="2" fill="#bfcbe0"/></g></svg>
     <span class="num" id="driveNum">0</span>
   </div>
-  <div class="pill" id="pillFruit">
+  <div class="pill" id="pillFruit" data-pop="fruit" role="button" tabindex="0">
     <svg viewBox="0 0 32 32"><defs><radialGradient id="fg" cx="0.35" cy="0.35" r="0.75"><stop offset="0" stop-color="#ffb27a"/><stop offset="0.5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#c8260e"/></radialGradient></defs><circle cx="15" cy="18" r="11" fill="url(#fg)"/><path d="M15 8 Q16 4 18 3" stroke="#6b3d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7 Q23 2 28 6 Q22 10 17 7Z" fill="#43b02a"/><ellipse cx="11" cy="13" rx="3" ry="2" fill="#ffe0c8" opacity="0.7"/></svg>
     <span class="num" id="fruitNum">3</span>
   </div>
@@ -266,6 +307,8 @@
 <button id="questBtn">Quests <span class="cnt" id="questCount" style="display:none">0</span></button>
 <div id="questPanel"></div>
 <div id="badges"></div>
+<div id="popBack"></div>
+<div id="pop"></div>
 <div id="buildBar"><button data-bb="rotate">Rotate</button><button data-bb="done" class="primary">Done</button></div>
 
 <div id="drawerBack"></div>
@@ -283,6 +326,12 @@
 
 <div id="bubble"></div>
 <div id="toast"></div>
+<div id="fish"><div class="fcard">
+  <h3 id="fishTitle">Something is nibbling…</h3>
+  <div class="ftrack"><div class="fzone" id="fishZone"></div><div class="fmark" id="fishMark"></div></div>
+  <p id="fishMsg">Tap when the marker crosses the green</p>
+</div></div>
+
 <div id="lvModal"><div id="lvCard">
   <div class="ringbadge"><small>LEVEL</small><b id="lvNumBig">2</b></div>
   <h3>New unlocks</h3>
@@ -1551,7 +1600,7 @@ function pickTarget(ch) {
 const SAVE_KEY = 'chaoGarden.v2';
 const LEVELS = [
   { lv: 1, xpNext: 100, cap: 2, nest: 1, unlocks: ['Starter Egg', 'Berry Patch', 'Toy Box'] },
-  { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Yellow & Pink Eggs'] },
+  { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Hammock', 'Yellow & Pink Eggs'] },
   { lv: 3, xpNext: 480, cap: 4, nest: 2, unlocks: ['Fly Hoop', 'Run Hurdle', 'Mint Egg', '+1 Nest Slot'] },
   { lv: 4, xpNext: 760, cap: 5, nest: 2, unlocks: ['Power Weight Bench', 'Lavender Egg', 'Stat Fruit Tree'] },
   { lv: 5, xpNext: Infinity, cap: 6, nest: 2, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Tougher Races'] },
@@ -1588,6 +1637,8 @@ let save;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { save = null; }
 if (!save || save.v !== 2) save = defaultSave();
 if (!save.quests || !Array.isArray(save.quests.active)) save.quests = defaultSave().quests;
+if (typeof save.earned !== 'number') save.earned = Math.max(0, save.rings || 0);
+if (!save.fruitMix || typeof save.fruitMix !== 'object') save.fruitMix = { round: save.fruit || 0, gold: 0, berry: 0 };
 { // while away: chao get a little hungry, never negative
   const mins = clamp((Date.now() - (save.last || Date.now())) / 60000, 0, 60 * 24 * 7);
   for (const c of save.chao) { c.hunger = clamp(c.hunger + mins / 4, 0, 100); if (c.hunger > 70) c.happy = clamp(c.happy - mins / 12, 5, 100); }
@@ -1933,6 +1984,7 @@ const ICON = {
   clock: '<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="10.5" fill="#fff" stroke="#7f96b0" stroke-width="2.4"/><path d="M16 10.5v7l5 2.8" stroke="#4b6b8a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
   egg: (c) => '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="18" rx="9.6" ry="12" fill="' + c + '" stroke="#fff" stroke-width="2"/><g fill="rgba(255,255,255,.9)"><ellipse cx="12" cy="13.5" rx="2" ry="1.5"/><ellipse cx="19.5" cy="19" rx="2.4" ry="1.8"/><ellipse cx="14" cy="24" rx="1.8" ry="1.3"/><ellipse cx="21" cy="11" rx="1.6" ry="1.2"/></g><path d="M13 5.5l2.4 3.6l-2.6 2.6l3.4 2.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   berry: (gold) => '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="25.5" rx="12" ry="4" fill="#8a5a30"/><circle cx="11" cy="19" r="6.4" fill="#4aa838"/><circle cx="21" cy="19" r="6.4" fill="#4aa838"/><circle cx="16" cy="14.5" r="6.4" fill="#57b840"/><circle cx="11" cy="17" r="2.4" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/><circle cx="19.5" cy="15.8" r="2.4" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/><circle cx="15" cy="21" r="2.2" fill="' + (gold ? '#ffd21a' : '#e0332a') + '"/></svg>',
+  hammock: '<svg viewBox="0 0 32 32"><rect x="3.6" y="6" width="2.8" height="22" rx="1.3" fill="#8a5a30"/><rect x="25.6" y="6" width="2.8" height="22" rx="1.3" fill="#8a5a30"/><path d="M6.4 11 Q16 26 25.6 11" stroke="#5fd0a0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M9 13.5 Q16 22 23 13.5" stroke="#a7ecc8" stroke-width="2" fill="none"/></svg>',
   toybox: '<svg viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="13" rx="2.4" fill="#c58a4a"/><g transform="rotate(-5 16 12)"><rect x="4" y="8.6" width="24" height="6.2" rx="2" fill="#a8702f"/></g><rect x="5" y="18" width="22" height="3" fill="#f0d9a8"/><circle cx="25" cy="24" r="4" fill="#ff6a6a"/><rect x="6" y="23.4" width="5" height="5" rx="1.2" fill="#5aa9e6"/></svg>',
   swim: '<svg viewBox="0 0 32 32"><circle cx="16" cy="20" r="9.4" fill="none" stroke="#ff6a5a" stroke-width="6"/><path d="M16 10.6a9.4 9.4 0 0 1 9.4 9.4" stroke="#fff" stroke-width="6" fill="none"/><path d="M16 10.6a9.4 9.4 0 0 0-9.4 9.4" stroke="#fff" stroke-width="6" fill="none" opacity=".55"/><path d="M16 9V3.6" stroke="#8a5a30" stroke-width="2"/><path d="M16 3.6h7l-7 4.4z" fill="#3fa9ff"/></svg>',
   fly: '<svg viewBox="0 0 32 32"><rect x="14.8" y="13" width="2.6" height="17" fill="#8a5a30"/><ellipse cx="16" cy="11" rx="9" ry="7" fill="none" stroke="#ffcf3a" stroke-width="4"/><ellipse cx="16" cy="11" rx="9" ry="7" fill="none" stroke="#fff0b0" stroke-width="1.4"/></svg>',
@@ -1940,6 +1992,8 @@ const ICON = {
   power: '<svg viewBox="0 0 32 32"><rect x="4" y="18" width="24" height="4.2" rx="1.6" fill="#4a5a72"/><rect x="7" y="22" width="3.2" height="7" fill="#8a97a8"/><rect x="22" y="22" width="3.2" height="7" fill="#8a97a8"/><rect x="3" y="9.6" width="26" height="2.8" rx="1.4" fill="#c0c8d2"/><circle cx="6.4" cy="11" r="4" fill="#3a3f48"/><circle cx="25.6" cy="11" r="4" fill="#3a3f48"/></svg>',
   nest: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="12" ry="6" fill="#c9a063"/><ellipse cx="16" cy="20.6" rx="8.4" ry="4.2" fill="#e8cd9a"/><ellipse cx="16" cy="14.4" rx="5" ry="6" fill="#eaf6ff" stroke="#fff" stroke-width="1.6"/></svg>',
   chao: '<svg viewBox="0 0 32 32"><circle cx="16" cy="17.5" r="9" fill="#ffe233"/><ellipse cx="16" cy="8.6" rx="4" ry="3.4" fill="#ffe233"/><circle cx="13" cy="16.4" r="1.7" fill="#2b2b2b"/><circle cx="19" cy="16.4" r="1.7" fill="#2b2b2b"/><circle cx="16" cy="5" r="3" fill="#ffd24a"/><ellipse cx="12.4" cy="20.6" rx="1.6" ry="1.1" fill="#ff9fb4"/><ellipse cx="19.6" cy="20.6" rx="1.6" ry="1.1" fill="#ff9fb4"/></svg>',
+  fish: '<svg viewBox="0 0 32 32"><path d="M16 4a9 9 0 0 1 9 9c0 6-9 16-9 16S7 19 7 13a9 9 0 0 1 9-9z" fill="#ff5a4a"/><path d="M16 4a9 9 0 0 1 9 9c0 2.3-1.2 5-3 7.7H10C8.2 18 7 15.3 7 13a9 9 0 0 1 9-9z" fill="#fff"/><circle cx="16" cy="9.5" r="2.2" fill="#2a3a4a"/></svg>',
+  butterfly: '<svg viewBox="0 0 32 32"><path d="M16 16C10 6 2 8 3 15c.7 5 7 6 13 3z" fill="#ff9ad0"/><path d="M16 16c6-10 14-8 13-1-.7 5-7 6-13 3z" fill="#9ad4ff"/><path d="M16 16C11 24 4 23 5 18c.6-3.6 6-4 11-2z" fill="#ffc2e2"/><path d="M16 16c5 8 12 7 11 2-.6-3.6-6-4-11-2z" fill="#c2e6ff"/><rect x="15.3" y="10" width="1.4" height="13" rx="0.7" fill="#5a4a3a"/></svg>',
   flag: '<svg viewBox="0 0 32 32"><rect x="8" y="3" width="2.6" height="26" rx="1.2" fill="#8a97a8"/><path d="M10.6 4.5h16l-4 6l4 6h-16z" fill="#ff8a2a"/></svg>',
   star: '<svg viewBox="0 0 32 32"><path d="M16 3.5l3.9 8.4l9.1 1.1l-6.7 6.3l1.8 9l-8.1-4.5l-8.1 4.5l1.8-9l-6.7-6.3l9.1-1.1z" fill="#ffc915" stroke="#e0a800" stroke-width="1.6"/></svg>',
 };
@@ -1953,6 +2007,7 @@ const UNLOCK_ART = {
   'Berry Patch': () => ICON.berry(false),
   'Gold Berry Patch': () => ICON.berry(true),
   'Toy Box': () => ICON.toybox,
+  'Hammock': () => ICON.hammock,
   'Swim Float': () => ICON.swim,
   'Fly Hoop': () => ICON.fly,
   'Run Hurdle': () => ICON.run,
@@ -1963,6 +2018,121 @@ const UNLOCK_ART = {
 };
 function artFor(name) { const f = UNLOCK_ART[name]; return f ? f() : ICON.star; }
 
+/* ---------- Rings & fruit bookkeeping ---------- */
+function fruitMix() {
+  if (!save.fruitMix || typeof save.fruitMix !== 'object') save.fruitMix = { round: save.fruit || 0, gold: 0, berry: 0 };
+  for (const k of ['round', 'gold', 'berry']) if (typeof save.fruitMix[k] !== 'number') save.fruitMix[k] = 0;
+  return save.fruitMix;
+}
+function addRings(n) {
+  if (!n) return;
+  save.rings += n;
+  save.earned = (save.earned || 0) + Math.max(0, n);
+  updateHUD(); bump('pillRings');
+}
+function addFruit(n, kind) {
+  if (!n) return;
+  const k = kind || 'round', m = fruitMix();
+  save.fruit += n; m[k] = (m[k] || 0) + n;
+  updateHUD(); bump('pillFruit');
+}
+function spendFruit() {
+  if (save.fruit <= 0) return false;
+  save.fruit--;
+  const m = fruitMix();
+  for (const k of ['round', 'berry', 'gold']) if (m[k] > 0) { m[k]--; break; }
+  updateHUD(); bump('pillFruit');
+  return true;
+}
+
+/* ---------- HUD pill popovers ---------- */
+const popEl = $('pop'), popBack = $('popBack');
+let popKind = null;
+function closePop() {
+  if (!popKind) return;
+  popKind = null;
+  popEl.classList.remove('open');
+}
+function popHTML(kind) {
+  const m = fruitMix();
+  if (kind === 'lv') {
+    const row = levelRow(save.lv);
+    const need = row.xpNext, maxed = need === Infinity;
+    const pct = maxed ? 100 : clamp(save.xp / need * 100, 0, 100);
+    const next = maxed ? null : levelRow(Math.min(LEVELS.length, save.lv + 1));
+    const tags = (next ? next.unlocks : ['Everything is unlocked']).map((u) => `<span class="ptag">${artFor(u)}${u}</span>`).join('');
+    return `<div class="ph"><small style="font-size:13px;color:#3c4a62">LEVEL</small><b>${save.lv}</b></div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="psub">${maxed ? 'Max level — the garden is yours' : `${Math.floor(save.xp)} / ${need} XP to level ${save.lv + 1}`}</div>
+      <div class="pgrid" style="margin-top:9px">
+        <div class="pcell">${ICON.chao}<b>${chaos.length}/${chaoCap()}</b><span>Chao</span></div>
+        <div class="pcell">${ICON.nest}<b>${save.eggs.length}/${nestSlots()}</b><span>Nest</span></div>
+      </div>
+      <div class="psec">${maxed ? 'Unlocked' : 'Next level unlocks'}</div>
+      <div class="plist">${tags}</div>`;
+  }
+  if (kind === 'rings') {
+    return `<div class="ph">${ICON.ring}<b>${save.rings}</b><span style="font-weight:800">rings</span></div>
+      <div class="psub">Earned all time: <b>${save.earned || 0}</b></div>
+      <div class="psec">Ways to earn</div>
+      <div class="plist">
+        <span class="ptag">${ICON.flag}Races &amp; the cave</span>
+        <span class="ptag">${ICON.star}Dock fishing</span>
+        <span class="ptag">${ICON.heart}Petting &amp; quests</span>
+        <span class="ptag">${ICON.star}Sparkle spots</span>
+      </div>
+      <button class="pbtn alt" data-sell="1" ${save.fruit > 0 ? '' : 'disabled'}>Sell 1 fruit · +15 rings</button>`;
+  }
+  if (kind === 'drives') {
+    return `<div class="ph">${ICON.drive}<b>${save.drives}</b><span style="font-weight:800">drives</span></div>
+      <div class="psub">A Chaos Drive instantly adds stat points to a Chao. Pick a stat to use one on ${selected && chaos.includes(selected) ? selected.name : 'your nearest Chao'}.</div>
+      <div class="pdrive">
+        <button data-drive="swim">${ICON.swim}Swim</button>
+        <button data-drive="fly">${ICON.fly}Fly</button>
+        <button data-drive="run">${ICON.run}Run</button>
+        <button data-drive="power">${ICON.power}Power</button>
+      </div>`;
+  }
+  return `<div class="ph">${ICON.fruit}<b>${save.fruit}</b><span style="font-weight:800">fruit</span></div>
+    <div class="psec">In the basket</div>
+    <div class="pgrid">
+      <div class="pcell">${ICON.fruit}<b>${m.round || 0}</b><span>Round</span></div>
+      <div class="pcell">${ICON.berry(false)}<b>${m.berry || 0}</b><span>Berry</span></div>
+      <div class="pcell">${ICON.berry(true)}<b>${m.gold || 0}</b><span>Gold</span></div>
+    </div>
+    <button class="pbtn" data-drop="1" ${save.fruit > 0 ? '' : 'disabled'}>Drop a fruit</button>`;
+}
+function openPop(kind, pill) {
+  if (popKind === kind) { closePop(); return; }
+  popKind = kind;
+  popEl.innerHTML = popHTML(kind);
+  popEl.classList.add('open');
+  const r = pill.getBoundingClientRect();
+  popEl.style.left = clamp(r.left, 10, Math.max(10, window.innerWidth - 278)) + 'px';
+  popEl.style.top = Math.min(r.bottom + 8, window.innerHeight - 220) + 'px';
+}
+for (const pill of document.querySelectorAll('#hud .pill')) {
+  pill.addEventListener('click', (e) => { e.stopPropagation(); openPop(pill.dataset.pop, pill); });
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!popKind) return;
+  const t = e.target;
+  if (t && t.closest && (t.closest('#pop') || t.closest('#hud'))) return;
+  closePop();
+}, true);
+popEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  if (b.dataset.drive) { giveDrive(b.dataset.drive); closePop(); return; }
+  if (b.dataset.drop) { closePop(); dropFruit(); return; }
+  if (b.dataset.sell) {
+    if (spendFruit()) { addRings(15); toast('Sold a fruit for 15 rings'); persist(); }
+    closePop();
+  }
+});
+window.addEventListener('resize', closePop);
+
+
 let toastTimer = null;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300); }
 let levelQueue = [], lvModalOpen = false;
@@ -1972,10 +2142,11 @@ function showNextLevel() {
   const lv = levelQueue.shift();
   if (lv == null) { lvModalOpen = false; return; }
   lvModalOpen = true;
+  closePop();
   const row = levelRow(lv);
   $('lvNumBig').textContent = lv;
   const cards = [{ art: ICON.chao, label: `Chao cap ${row.cap}` }, { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
-    .concat(row.unlocks.map((u) => ({ art: artFor(u), label: u })));
+    .concat(row.unlocks.map((u) => ({ art: unlockArt(u), label: u })));
   $('lvUnlocks').innerHTML = cards.map((c) => `<div class="unlock">${c.art}<span>${c.label}</span></div>`).join('');
   $('lvModal').classList.add('show');
   bump('pillLv');
@@ -1991,8 +2162,8 @@ function gainXP(n) {
     save.xp -= levelRow(save.lv).xpNext;
     save.lv++;
     ups.push(save.lv);
-    save.rings += 50;
-    bump('pillLv'); bump('pillRings');
+    addRings(50);
+    bump('pillLv');
   }
   if (save.lv >= LEVELS.length) save.xp = Math.min(save.xp, 999);
   updateHUD();
@@ -2047,7 +2218,7 @@ function claimQuest(id) {
   const def = QUEST_POOL.find((d) => d.id === id); if (!def) return;
   const q = save.quests;
   if ((q.prog[id] || 0) < def.target) return;
-  save.rings += def.rings;
+  addRings(def.rings);
   q.claimed.push(id);
   const next = QUEST_POOL.find((d) => !q.active.includes(d.id) && !q.claimed.includes(d.id));
   q.active = q.active.map((a) => (a === id ? (next ? next.id : null) : a)).filter(Boolean);
@@ -2287,6 +2458,7 @@ function spawnChao(opts) {
 const BUILDING_DEFS = {
   berryPatch: { name: 'Berry Patch', lv: 1, cost: 60, r: 4, farm: true, blurb: 'Grows berries every 90s', color: '#d0453f' },
   toybox: { name: 'Toy Box', lv: 1, cost: 80, r: 3.6, blurb: 'Rest stop · +Stamina', color: '#c58a4a', task: { dur: 45, stat: 'stamina', label: 'Playing', rings: [15, 30], xp: 12 } },
+  hammock: { name: 'Hammock', lv: 2, cost: 140, r: 4, blurb: 'Rest stop · +Stamina & Mood', color: '#5fd0a0', task: { dur: 60, stat: 'stamina', label: 'Resting', rings: [18, 34], xp: 13 } },
   swimFloat: { name: 'Swim Float', lv: 2, cost: 120, r: 4, blurb: 'Swim training · +Swim', color: '#3fa9ff', task: { dur: 60, stat: 'swim', label: 'Swimming', rings: [20, 40], xp: 14 } },
   flyHoop: { name: 'Fly Hoop', lv: 3, cost: 150, r: 4, blurb: 'Fly training · +Fly', color: '#a77bff', task: { dur: 60, stat: 'fly', label: 'Flying', rings: [20, 40], xp: 14 } },
   runHurdle: { name: 'Run Hurdle', lv: 3, cost: 150, r: 4, blurb: 'Run training · +Run', color: '#ff8a2a', task: { dur: 60, stat: 'run', label: 'Running', rings: [20, 40], xp: 14 } },
@@ -2334,6 +2506,17 @@ function makeBuildingModel(type) {
     ball.position.set(2.4, 0.72, 0.6); g.add(ball);
     const block = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), lam('#5aa9e6'));
     block.position.set(-2.3, 0.45, 0.9); block.rotation.y = 0.6; g.add(block);
+  } else if (type === 'hammock') {
+    for (const s of [-1, 1]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 4.4, 6), woodMat);
+      p.position.set(s * 3.3, 2.2, 0); g.add(p);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), lam('#a8702f'));
+      cap.position.set(s * 3.3, 4.5, 0); g.add(cap);
+    }
+    const net = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.36, 6, 16, Math.PI), lam('#5fd0a0'));
+    net.position.set(0, 3.0, 0); net.rotation.z = Math.PI; g.add(net);
+    const sheet = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.26, 5, 14, Math.PI), lam('#e9f7d8'));
+    sheet.position.set(0, 3.05, 0.05); sheet.rotation.z = Math.PI; g.add(sheet);
   } else if (type === 'swimFloat') {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.72, 8, 18).rotateX(Math.PI / 2), lam('#ff6a5a'));
     ring.position.y = 0.75; g.add(ring);
@@ -2542,16 +2725,14 @@ function spotNearBuilding(data, ch) {
 function assignTask(data, forced) {
   const def = BUILDING_DEFS[data.type];
   if (!def || !def.task) { toast('This building is decoration only'); return false; }
-  if (data.task) {
-    if (data.task.endAt <= Date.now()) claimTask(data);
-    else toast(`${def.task.label}: ${fmtTime(data.task.endAt - Date.now())} left`);
-    return false;
-  }
+  if (data.task) { cheerTask(data); return false; }
   const ch = forced || nearestIdleChao(data.x, data.z);
   if (!ch) { toast(chaos.length ? 'Every Chao is busy right now' : 'Hatch a Chao first'); return; }
   data.task = { chaoId: ch.id, startAt: Date.now(), endAt: Date.now() + def.task.dur * 1000 };
   if (data.id === 'cave') save.caveTask = data.task;
+  if (ch.zone === 'pond') { ch.zone = 'free'; ch.data.zone = 'free'; ch.home = { x: data.x + 4, z: data.z + 2 }; }
   ch.busy = true; ch.task = data.id;
+  startTaskFx(ch, data);
   const spot = spotNearBuilding(data, ch);
   if (spot) { ch.seek = null; ch.target = spot; }
   questEvent('train');
@@ -2564,7 +2745,7 @@ function claimTask(data) {
   if (!task || task.endAt > Date.now()) return;
   const ch = chaos.find((c) => c.id === task.chaoId);
   const rings = Math.round(rr(t.rings[0], t.rings[1]));
-  save.rings += rings;
+  addRings(rings);
   const gotDrive = Math.random() < 0.4;
   if (gotDrive) save.drives += 1;
   if (ch) {
@@ -2575,6 +2756,7 @@ function claimTask(data) {
   }
   data.task = null;
   if (data.id === 'cave') save.caveTask = null;
+  if (ch) stopTaskFx(ch);
   gainXP(t.xp);
   questEvent('task');
   if (data.type === 'raceCave') questEvent('race');
@@ -2586,18 +2768,135 @@ function updateTasks() {
   for (const d of save.buildings.concat([caveData])) {
     if (d.task && now >= d.task.endAt) {
       const ch = chaos.find((c) => c.id === d.task.chaoId);
-      if (ch && ch.busy) { ch.busy = false; ch.task = null; }
+      if (ch && ch.busy) { ch.busy = false; ch.task = null; stopTaskFx(ch); }
     }
   }
+}
+
+/* ---------- Live training animations (the Chao really works out) ---------- */
+function taskDataFor(id) { return id === 'cave' ? caveData : save.buildings.find((b) => b.id === id) || null; }
+function popBubbles(x, y, z, n) {
+  for (let i = 0; i < (n || 1); i++) {
+    const m = new THREE.Mesh(sphereMd, new THREE.MeshBasicMaterial({ color: '#e2f6ff', transparent: true, opacity: 0.72, depthWrite: false }));
+    m.position.set(x + rr(-0.5, 0.5), y + rr(0, 0.5), z + rr(-0.5, 0.5));
+    m.scale.setScalar(rr(0.18, 0.4));
+    addParticle(m, { vx: rr(-0.35, 0.35), vy: rr(0.7, 1.5), vz: rr(-0.35, 0.35), max: rr(1.4, 2.2), grav: -0.25, grow: 0.4 });
+  }
+}
+function stopTaskFx(ch) {
+  if (ch.fxProps) {
+    for (const p of ch.fxProps) {
+      ch.root.remove(p);
+      p.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+    }
+  }
+  if (ch.pivot && ch.fxPivotS != null) { ch.pivot.position.y = ch.fxPivotY; ch.pivot.scale.y = ch.fxPivotS; }
+  ch.fxProps = null; ch.fx = null;
+}
+function startTaskFx(ch, data) {
+  if (!ch || !data) return;
+  stopTaskFx(ch);
+  const props = [];
+  if (data.type === 'toybox') {
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), lam('#ff8a5a'));
+    cube.position.set(1.8, 0.5, 1.1); ch.root.add(cube); props.push(cube);
+    const cube2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), lam('#5aa9e6'));
+    cube2.position.set(-1.7, 0.4, 1.2); ch.root.add(cube2); props.push(cube2);
+  } else if (data.type === 'powerBench') {
+    for (const s of [-1, 1]) {
+      const bar = new THREE.Group();
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.15, 6).rotateZ(Math.PI / 2), lam('#c0c8d2'));
+      bar.add(rod);
+      for (const e of [-1, 1]) {
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.16, 10).rotateZ(Math.PI / 2), lam('#3a3f48'));
+        plate.position.x = e * 0.48; bar.add(plate);
+      }
+      bar.position.set(s * 1.55, 1.05, 1.0); ch.root.add(bar); props.push(bar);
+    }
+  }
+  ch.fxProps = props;
+  ch.fxPivotY = ch.pivot ? ch.pivot.position.y : 0;
+  ch.fxPivotS = ch.pivot ? ch.pivot.scale.y : 1;
+  ch.fxT = 0; ch.fxPhase = Math.random() * 6.28;
+  ch.fx = { type: data.type, id: data.id };
+}
+function taskAnim(ch, t, dt) {
+  const data = taskDataFor(ch.fx.id);
+  if (!data) { stopTaskFx(ch); return; }
+  const bx = data.x, bz = data.z, ph = ch.fxPhase, type = ch.fx.type;
+  let tx = bx + 3, tz = bz + 1.4, hover = 0;
+  const p = ch.root.position;
+  if (type === 'toybox') {
+    const a = t * 1.15 + ph;
+    tx = bx + Math.cos(a) * 4.6; tz = bz + Math.sin(a) * 4.6;
+    if (ch.fxT <= 0 && Math.random() < dt * 1.5) { happyHop(ch, false); ch.fxT = 0.7; }
+    if (Math.random() < dt * 1.4) popSparkles(p.x, p.y + 3.4, p.z, 2, ['#ffd166', '#ff8ab0', '#8fe0ff'][(Math.random() * 3) | 0]);
+    if (ch.fxProps) { const c = ch.fxProps[0]; c.position.y = 0.5 + Math.abs(Math.sin(t * 3.2)) * 1.1; c.rotation.y += dt * 2; }
+  } else if (type === 'hammock') {
+    tx = bx + 3.2; tz = bz + 1.6; ch.state = 'sit';
+    if (Math.random() < dt * 1.1) popBubbles(p.x + 0.7, p.y + 5.4, p.z, 1);
+    ch.data.happy = clamp(ch.data.happy + dt * 2.2, 0, 100);
+  } else if (type === 'swimFloat') {
+    tx = bx + 3.8; tz = bz + 1.1;
+    if (Math.random() < dt * 2.6) popSparkles(p.x, p.y + 1.6, p.z, 2, '#bfeaff');
+  } else if (type === 'flyHoop') {
+    tx = bx + 2.6; tz = bz; hover = 2.6 + Math.sin(t * 2.2 + ph) * 1.4;
+    ch.hopT = 0.3; ch.hopH = 0.7; ch.hopDur = 1;
+    if (Math.random() < dt * 1.5) popSparkles(p.x, p.y + hover + 3, p.z, 2, '#ffe9a8');
+  } else if (type === 'runHurdle') {
+    const a = Math.sin(t * 1.35 + ph);
+    tx = bx + a * 5.4; tz = bz + 1.5;
+    if (Math.abs(a) < 0.07 && ch.fxT <= 0) { happyHop(ch, false); ch.fxT = 0.8; }
+    if (Math.random() < dt * 2.4) popSparkles(p.x, p.y + 0.6, p.z, 1, '#ffd6b0');
+  } else if (type === 'powerBench') {
+    tx = bx + 3.3; tz = bz + 1.0;
+    const k = Math.max(0, Math.sin(t * 3.6 + ph));
+    if (ch.pivot) {
+      ch.pivot.scale.y = (ch.fxPivotS || 1) * (1 + k * 0.07);
+      ch.pivot.position.y = (ch.fxPivotY || 0) + k * 0.16;
+    }
+    if (ch.fxProps) for (const b of ch.fxProps) b.position.y = 1.05 + Math.max(0, k) * 0.5;
+    if (Math.random() < dt * 1.6) popSparkles(p.x, p.y + 2.6, p.z, 1, '#ffc8c8');
+  } else {
+    tx = bx + 5.5; tz = bz + 4.5;
+    if (ch.fxT <= 0 && Math.random() < dt * 1.4) { happyHop(ch, false); ch.fxT = 0.8; }
+  }
+  const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+  if (d > 0.4) {
+    const step = Math.min(d, 7.5 * dt);
+    p.x += dx / d * step; p.z += dz / d * step;
+    ch.heading = Math.atan2(dx, dz);
+    if (type !== 'hammock') ch.state = 'walk';
+  } else if (type !== 'hammock') ch.state = 'idle';
+  ch.root.rotation.y = ch.heading;
+  if (hover) ch.model.position.y += hover;
+  ch.fxT = Math.max(0, ch.fxT - dt);
+  if (type !== 'hammock') ch.data.happy = clamp(ch.data.happy + dt * 1.1, 0, 100);
+}
+function cheerTask(data) {
+  if (!data || !data.task) return false;
+  const now = Date.now();
+  if (data.task.endAt <= now) { claimTask(data); return true; }
+  if (data.cheerCd && now < data.cheerCd) { toast('Already cheering — one more moment'); return false; }
+  data.cheerCd = now + 2600;
+  const cut = 5000 + Math.random() * 5000;
+  data.task.endAt = Math.max(now + 1200, data.task.endAt - cut);
+  if (data.id === 'cave') save.caveTask = data.task;
+  const ch = chaos.find((c) => c.id === data.task.chaoId);
+  if (ch) {
+    ch.happyT = 2.4; happyHop(ch, true);
+    ch.data.happy = clamp(ch.data.happy + 5, 0, 100);
+    popSparkles(ch.root.position.x, ch.root.position.y + 3.8, ch.root.position.z, 8, '#ffe9a8');
+    popHearts(ch.root.position.x, ch.root.position.y + 5.2, ch.root.position.z, 2);
+  }
+  gainXP(2); persist();
+  toast(`Cheered! ${Math.round(cut / 1000)}s off the session`);
+  return true;
 }
 function buildingTap(data) {
   const def = BUILDING_DEFS[data.type];
   if (def.farm) { harvestPatch(data); return; }
-  if (data.task) {
-    if (data.task.endAt <= Date.now()) claimTask(data);
-    else toast(`${def.task.label}: ${fmtTime(data.task.endAt - Date.now())} left`);
-    return;
-  }
+  if (data.task) { cheerTask(data); return; }
   assignTask(data);
 }
 
@@ -2620,7 +2919,7 @@ function harvestPatch(data) {
   if (!data.fruitReadyAt) data.fruitReadyAt = Date.now() + 90000;
   if (data.fruitReadyAt > Date.now()) { toast(`${def.gold ? 'Gold berries' : 'Berries'} ready in ${fmtTime(data.fruitReadyAt - Date.now())}`); return; }
   const amount = def.gold ? 2 : 1;
-  save.fruit += amount;
+  addFruit(amount, def.gold ? 'gold' : 'berry');
   data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   popSparkles(data.x, groundY(data.x, data.z) + 2, data.z, 7, def.gold ? '#ffe45a' : '#ff9a8a');
   gainXP(def.gold ? 12 : 8); questEvent('harvest'); updateHUD(); bump('pillFruit'); persist();
@@ -2683,7 +2982,7 @@ function collectGroundFruit(o) {
   if (i >= 0) groundFruits.splice(i, 1);
   o.userData.collect = 0;
   collecting.push(o);
-  save.fruit += 1; updateHUD(); bump('pillFruit'); gainXP(2); questEvent('harvest'); persist();
+  addFruit(1, 'round'); gainXP(2); questEvent('harvest'); persist();
   toast('+1 Fruit');
 }
 function updateCollecting(dt) {
@@ -2724,7 +3023,7 @@ function dropFruit() {
     spot = findSpotNear(probe, 2, 8);
   }
   if (!spot) { toast('No clear lawn there — try panning the camera'); return; }
-  save.fruit--; updateHUD(); bump('pillFruit');
+  spendFruit();
   const m = makeFruit();
   m.scale.setScalar(1.4);
   const gy = ch && ch.zone === 'pond' ? POND_Y + 0.25 : groundY(spot[0], spot[1]) + 0.8;
@@ -2801,6 +3100,7 @@ function liftTargets() {
     list.push({ data: d, x: d.x, z: d.z, r: (def.r || 4) + 3.6, y: groundY(d.x, d.z) + 0.3 });
   }
   for (const f of feedFruits) if (f.landed) list.push({ fruit: f, x: f.mesh.position.x, z: f.mesh.position.z, r: 2.8, y: f.gy - 0.5 });
+  for (const c of critters) list.push({ critter: c, x: c.group.position.x, z: c.group.position.z, r: 3, y: c.group.position.y - 0.2 });
   return list;
 }
 function nearestDropTarget(x, z, targets) {
@@ -2846,6 +3146,7 @@ function endLift(ct, cancel) {
     toast(`${ch.name} is hungry!`);
     return;
   }
+  if (t && t.critter) { collectCritter(t.critter, ch); happyHop(ch, false); return; }
   if (t && t.data) {
     if (t.data.type === 'raceCave') { openRacePicker(ch); return; }
     assignTask(t.data, ch); return;
@@ -2894,6 +3195,9 @@ function positionBubble(dt) {
   if (bubbleRefresh <= 0) { bubbleRefresh = 0.5; renderBubble(); }
 }
 function handleTap(sx, sy) {
+  if (rayFish(sx, sy)) { startFishing(); return; }
+  const cr = rayCritter(sx, sy);
+  if (cr) { collectCritter(cr); return; }
   const ch = rayChao(sx, sy);
   if (ch) { selected = ch; happyHop(ch, true); gainXP(1); renderBubble(); return; }
   const egg = rayEgg(sx, sy);
@@ -2942,7 +3246,14 @@ function lockCamera() {
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if ($('lvModal').classList.contains('show') || raceActive) return;
+  if ($('lvModal').classList.contains('show') || raceActive || $('fish').classList.contains('show')) return;
+  if (rayBall(e.clientX, e.clientY)) {
+    ballState.drag = true;
+    ballDrag = { sx: e.clientX, sy: e.clientY, moved: false };
+    lockCamera();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    return;
+  }
   const pick = pickAt(e.clientX, e.clientY);
   if (!pick) return;
   if (pick.chao) {
@@ -2963,6 +3274,11 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (ballDrag) {
+    if (!ballDrag.moved && Math.hypot(e.clientX - ballDrag.sx, e.clientY - ballDrag.sy) > 10) ballDrag.moved = true;
+    if (ballDrag.moved) moveBallDrag(e.clientX, e.clientY);
+    return;
+  }
   if (chaoTouch) {
     const ct = chaoTouch, now = performance.now();
     if (ct.mode === 'pending' && Math.hypot(e.clientX - ct.sx, e.clientY - ct.sy) > 12) {
@@ -2993,6 +3309,12 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 function endPointerInteraction(e) {
+  if (ballDrag) {
+    if (!ballDrag.moved) kickBall(ballDrag.sx, ballDrag.sy);
+    ballState.drag = false;
+    ballDrag = null; cameraLocked = false;
+    return;
+  }
   if (chaoTouch) {
     const ct = chaoTouch;
     clearTimeout(ct.timer);
@@ -3031,17 +3353,19 @@ window.addEventListener('pointerup', endPointerInteraction);
    ===================================================================== */
 const drawer = $('drawer'), drawerBack = $('drawerBack'), panel = $('panel');
 let currentTab = 'garden', resetArmed = false;
-function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled) {
+function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
   const locked = lockLv && save.lv < lockLv;
   const badge = lockLv ? `<span class="lvbadge">LV ${lockLv}</span>` : '';
-  const lead = glyph && glyph.slice(0, 4) === '<svg'
-    ? `<span class="art">${glyph}</span>`
-    : `<span class="ic" style="background:${bg}">${glyph}</span>`;
+  const lead = thumb && THUMBS[thumb]
+    ? `<img class="thumb" src="${THUMBS[thumb]}" alt="">`
+    : glyph && glyph.slice(0, 4) === '<svg'
+      ? `<span class="art">${glyph}</span>`
+      : `<span class="ic" style="background:${bg}">${glyph}</span>`;
   return `<button class="act ${locked || disabled ? 'locked' : ''}" data-act="${id}" ${locked || disabled ? 'disabled' : ''}>
     ${lead}
     <span><b>${title}</b><span class="sub">${sub}</span></span>${badge}${cost ? `<span class="cost">${cost}</span>` : ''}</button>`;
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag };
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 const TABS = {
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
@@ -3052,7 +3376,7 @@ const TABS = {
     ${actBtn('reset', '#c04a4a', '!', resetArmed ? 'Tap again to wipe save' : 'Reset save', resetArmed ? 'This deletes all progress' : 'Start over at LV 1 with a starter egg')}`,
   build: () => {
     const items = Object.entries(BUILDING_DEFS).filter(([k]) => k !== 'raceCave').map(([k, d]) =>
-      actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv));
+      actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k));
     return `<p class="hint">Buildings drop onto open lawn and can be dragged. Tap one to send a Chao training.</p>${items.join('')}`;
   },
   train: () => `<p class="hint">Chaos Drives go straight to ${selected ? selected.name : 'your nearest Chao'}. Training buildings give bigger boosts.</p>
@@ -3067,11 +3391,11 @@ const TABS = {
     ${actBtn('viewcave', '#7a6a58', ICON.star, 'View the race cave', 'Fly the camera over')}`,
   shop: () => {
     const eggs = Object.entries(EGG_DEFS).filter(([k]) => k !== 'sky').map(([k, d]) =>
-      actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv));
+      actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, false, 'egg:' + k));
     const starterDone = save.hatches > 0 || save.eggs.length > 0;
     return `<p class="hint">Rings: ${save.rings} · Nest slots used ${save.eggs.length}/${nestSlots()}.</p>
       <div class="sec">Chao Eggs</div>
-      ${actBtn('egg-sky', '#62c2ff', ICON.egg(EGG_ART.sky), 'Starter Egg', starterDone ? 'Already in your garden' : 'One free sky-blue Neutral Chao', '', 1, starterDone)}
+      ${actBtn('egg-sky', '#62c2ff', ICON.egg(EGG_ART.sky), 'Starter Egg', starterDone ? 'Already in your garden' : 'One free sky-blue Neutral Chao', '', 1, starterDone, 'egg:sky')}
       ${eggs.join('')}
       <div class="sec">Supplies</div>
       ${actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings')}
@@ -3079,6 +3403,7 @@ const TABS = {
   },
 };
 function openDrawer(tab = currentTab) {
+  closePop();
   currentTab = tab; resetArmed = false;
   renderTab();
   drawer.classList.add('open'); drawerBack.classList.add('open');
@@ -3148,7 +3473,7 @@ panel.addEventListener('click', (e) => {
     case 'race': closeDrawer(); flyTo(CAVE.x, CAVE.z + 12, 78); assignTask(caveData); break;
     case 'race-play': openRacePicker(null); break;
     case 'viewcave': closeDrawer(); flyTo(CAVE.x, CAVE.z + 14, 75); break;
-    case 'buy-fruit': buy(60, () => { save.fruit += 3; bump('pillFruit'); toast('Bought 3 Round Fruit'); }); renderTab(); break;
+    case 'buy-fruit': buy(60, () => { addFruit(3, 'round'); toast('Bought 3 Round Fruit'); }); renderTab(); break;
     case 'buy-drive': buy(100, () => { save.drives += 2; bump('pillDrives'); toast('Bought 2 Chaos Drives'); }); renderTab(); break;
     case 'egg-sky': toast('Your starter egg is already in the nest'); break;
   }
@@ -3188,6 +3513,15 @@ function syncAllBadges() {
       else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
   }
+  if (fishSpot.active) {
+    active.add('fish');
+    syncBadge('fish', '', 'ready icononly', () => _world.set(fishSpot.x, POND_Y + 3.6, fishSpot.z).clone(), startFishing, ICON.fish);
+  }
+  for (const c of critters) {
+    const key = 'crit:' + c.id;
+    active.add(key);
+    syncBadge(key, '', 'ready icononly', () => _world.set(c.group.position.x, c.group.position.y + (c.kind === 'butterfly' ? 2.2 : 2.8), c.group.position.z).clone(), () => collectCritter(c), c.kind === 'butterfly' ? ICON.butterfly : ICON.star);
+  }
   pruneBadges(active);
 }
 
@@ -3219,6 +3553,7 @@ function openRacePicker(ch) {
   if (!pick) { toast('Hatch a Chao before racing'); return; }
   if (pick.busy) { toast(`${pick.name} is busy training`); return; }
   racePickChao = pick;
+  closePop();
   closeDrawer();
   $('racePickSub').textContent = `${pick.name} is warmed up. Your Chao's stats set the pace — tap in the green to surge.`;
   $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
@@ -3307,7 +3642,7 @@ function finishRace() {
   const c = r.c;
   const table = { 1: { rings: 120, drive: 1, xp: 40, pts: 26 }, 2: { rings: 80, drive: 0, xp: 26, pts: 18 }, 3: { rings: 50, drive: 0, xp: 16, pts: 10 } };
   const rw = table[place] || table[3];
-  save.rings += rw.rings;
+  addRings(rw.rings);
   if (rw.drive) save.drives += rw.drive;
   addStat(r.chao, c.stat, rw.pts);
   r.chao.data.happy = clamp(r.chao.data.happy + 12, 0, 100);
@@ -3480,6 +3815,346 @@ $('raceBtn').addEventListener('click', closeRace);
 raceCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); raceTap(); });
 window.addEventListener('resize', () => { if (raceEl.classList.contains('show')) raceResize(); });
 
+
+
+/* =====================================================================
+   GARDEN LIFE: dock fishing, beach ball, butterflies & dust spots
+   ===================================================================== */
+const fishSpot = { x: -41, z: 1, active: false, respawnAt: 0, hideAt: 0, ring: null, bob: null, hit: null };
+(function setupFishSpot() {
+  const ang = Math.atan2(-4 - DOCK.z, -34 - DOCK.x);
+  fishSpot.x = DOCK.x + Math.cos(ang) * 13.5;
+  fishSpot.z = DOCK.z + Math.sin(ang) * 13.5;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.4, 36).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: '#ffd86a', transparent: true, opacity: 0.8, depthWrite: false }));
+  ring.position.set(fishSpot.x, POND_Y + 0.07, fishSpot.z); ring.visible = false; ring.renderOrder = 2; scene.add(ring);
+  const bob = new THREE.Group();
+  bob.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshPhongMaterial({ color: '#ff5a4a', shininess: 70, specular: '#ffffff' })));
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#ffffff', shininess: 70 }));
+  cap.position.y = 0.02; bob.add(cap);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 5), new THREE.MeshLambertMaterial({ color: '#f2f2f2' }));
+  stick.position.y = 0.55; bob.add(stick);
+  bob.position.set(fishSpot.x, POND_Y + 0.25, fishSpot.z); bob.visible = false; scene.add(bob);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(3.4, 8, 6), hitMat);
+  hit.position.set(fishSpot.x, POND_Y + 0.7, fishSpot.z); scene.add(hit);
+  fishSpot.ring = ring; fishSpot.bob = bob; fishSpot.hit = hit;
+  fishSpot.respawnAt = Date.now() + 9000;
+})();
+function rayFish(sx, sy) {
+  if (!fishSpot.active) return false;
+  setRay(sx, sy);
+  return raycaster.intersectObject(fishSpot.hit, false).length > 0;
+}
+let fishGame = null, fishRAF = 0, fishLast = 0;
+function startFishing() {
+  if (fishGame || !fishSpot.active) return;
+  closePop();
+  fishGame = { t: 0, marker: 0, dir: 1, sweet: 0.24 + Math.random() * 0.5, over: false };
+  $('fishZone').style.left = (fishGame.sweet * 100 - 11) + '%';
+  $('fishTitle').textContent = 'Something is nibbling…';
+  $('fishMsg').textContent = 'Tap when the marker crosses the green';
+  $('fish').classList.add('show');
+  fishLast = 0;
+  if (!fishRAF) fishRAF = requestAnimationFrame(fishTick);
+}
+function fishTick(ts) {
+  const dt = fishLast ? Math.min((ts - fishLast) / 1000, 0.05) : 0.016;
+  fishLast = ts;
+  if (fishGame && !fishGame.over) {
+    fishGame.t += dt;
+    fishGame.marker += fishGame.dir * dt * 1.1;
+    if (fishGame.marker >= 1) { fishGame.marker = 1; fishGame.dir = -1; }
+    if (fishGame.marker <= 0) { fishGame.marker = 0; fishGame.dir = 1; }
+    $('fishMark').style.left = (fishGame.marker * 100) + '%';
+    const left = Math.max(0, 5 - fishGame.t);
+    $('fishMsg').textContent = `Tap when the marker crosses the green · ${left.toFixed(1)}s`;
+    if (fishGame.t >= 5) fishResult(false);
+  }
+  if ($('fish').classList.contains('show')) fishRAF = requestAnimationFrame(fishTick);
+  else fishRAF = 0;
+}
+function fishResult(hit) {
+  if (!fishGame || fishGame.over) return;
+  fishGame.over = true;
+  fishSpot.active = false;
+  fishSpot.respawnAt = Date.now() + 65000 + Math.random() * 65000;
+  fishSpot.ring.visible = false; fishSpot.bob.visible = false;
+  if (hit) {
+    const r = Math.random();
+    let msg;
+    if (r < 0.28) { save.drives += 1; bump('pillDrives'); updateHUD(); msg = 'Caught a Chaos Drive!'; }
+    else if (r < 0.58) { addFruit(1, 'round'); msg = 'Caught a plump fruit!'; }
+    else { const n = 45 + Math.round(Math.random() * 40); addRings(n); msg = `Caught ${n} rings!`; }
+    gainXP(9);
+    popSparkles(fishSpot.x, POND_Y + 1.6, fishSpot.z, 12, '#ffe9a8');
+    persist();
+    $('fishTitle').textContent = 'Nice catch!';
+    $('fishMsg').textContent = msg;
+  } else {
+    $('fishTitle').textContent = 'It got away';
+    $('fishMsg').textContent = 'Come back when the water ripples again';
+    toast('The fish slipped away');
+  }
+  setTimeout(() => { $('fish').classList.remove('show'); fishGame = null; }, 1250);
+}
+$('fish').addEventListener('pointerdown', () => {
+  if (!fishGame || fishGame.over) return;
+  fishResult(Math.abs(fishGame.marker - fishGame.sweet) < 0.11);
+});
+function updateFishing(dt, t) {
+  const now = Date.now();
+  if (!fishSpot.active && now >= fishSpot.respawnAt) {
+    fishSpot.active = true; fishSpot.hideAt = now + 55000;
+    fishSpot.ring.visible = true; fishSpot.bob.visible = true;
+  }
+  if (!fishSpot.active) return;
+  const k = (t * 0.55) % 1;
+  fishSpot.ring.scale.setScalar(1 + k * 0.55);
+  fishSpot.ring.material.opacity = 0.8 * (1 - k * 0.65);
+  fishSpot.bob.position.y = POND_Y + 0.24 + Math.sin(t * 1.9) * 0.13;
+  if (now > fishSpot.hideAt) {
+    fishSpot.active = false;
+    fishSpot.respawnAt = now + 60000 + Math.random() * 60000;
+    fishSpot.ring.visible = false; fishSpot.bob.visible = false;
+  }
+}
+
+/* ---------- Beach ball with bouncy physics ---------- */
+const ballState = { x: 12, z: 20, y: 0, vx: 0, vz: 0, vy: 0, r: 1.5, cd: 0, inviteT: 0, mesh: null, drag: false };
+let ballDrag = null;
+(function setupBall() {
+  const c = makeCanvas(256, 128), g = c.getContext('2d');
+  const cols = ['#ff5a4a', '#ffffff', '#ffd23a', '#ffffff', '#3fa9ff', '#ffffff'];
+  for (let i = 0; i < 6; i++) { g.fillStyle = cols[i]; g.fillRect(i * 256 / 6, 0, 256 / 6 + 1, 128); }
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 13); g.fillRect(0, 115, 256, 13);
+  const tex = toTex(c, true);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(ballState.r, 20, 16),
+    new THREE.MeshPhongMaterial({ map: tex, shininess: 55, specular: '#ffffff' }));
+  const sh = blobShadow(3.6); sh.position.y = -ballState.r + 0.08; mesh.add(sh);
+  ballState.y = groundY(ballState.x, ballState.z) + ballState.r;
+  mesh.position.set(ballState.x, ballState.y, ballState.z);
+  scene.add(mesh);
+  ballState.mesh = mesh;
+})();
+function rayBall(sx, sy) {
+  setRay(sx, sy);
+  return raycaster.intersectObject(ballState.mesh, false).length > 0;
+}
+function kickBall(sx, sy) {
+  const b = ballState;
+  setRay(sx, sy);
+  dragPlane.constant = -groundY(b.x, b.z);
+  let px = b.x, pz = b.z;
+  if (raycaster.ray.intersectPlane(dragPlane, _hit)) { px = _hit.x; pz = _hit.z; }
+  let dx = b.x - px, dz = b.z - pz, d = Math.hypot(dx, dz);
+  if (d < 0.7) { dx = -Math.sin(goal.yaw); dz = -Math.cos(goal.yaw); d = 1; }
+  b.vx = dx / d * 25; b.vz = dz / d * 25; b.vy = 11;
+  popSparkles(b.x, b.y + 1, b.z, 4, '#ffe9a8');
+  gainXP(1);
+}
+function moveBallDrag(sx, sy) {
+  const b = ballState;
+  setRay(sx, sy);
+  dragPlane.constant = -groundY(b.x, b.z);
+  if (!raycaster.ray.intersectPlane(dragPlane, _hit)) return;
+  const nx = clamp(_hit.x, -84, 84), nz = clamp(_hit.z, -52, 48);
+  b.vx = clamp((nx - b.x) * 9, -32, 32); b.vz = clamp((nz - b.z) * 9, -32, 32);
+  b.x = nx; b.z = nz;
+  b.y = Math.max(b.y, groundY(nx, nz) + b.r);
+}
+function updateBall(dt, t) {
+  const b = ballState;
+  if (!b.drag) {
+    b.vy -= 34 * dt;
+    b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt;
+    const gy = groundY(b.x, b.z) + b.r;
+    if (b.y <= gy) {
+      b.y = gy;
+      b.vy = Math.abs(b.vy) > 3.5 ? -b.vy * 0.52 : 0;
+      b.vx *= 0.972; b.vz *= 0.972;
+    }
+    if (island.normDist(b.x, b.z) > 0.9 || pondField(b.x, b.z) > -0.05) {
+      const cx = -b.x, cz = -4 - b.z, d = Math.hypot(cx, cz) || 1;
+      b.vx = cx / d * 13; b.vz = cz / d * 13;
+      b.x = clamp(b.x, -78, 78); b.z = clamp(b.z, -48, 44);
+    }
+    if (Math.abs(b.vx) < 0.05 && Math.abs(b.vz) < 0.05) { b.vx = 0; b.vz = 0; }
+  }
+  b.mesh.position.set(b.x, b.y, b.z);
+  b.mesh.rotation.x += b.vz * dt * 0.45;
+  b.mesh.rotation.z -= b.vx * dt * 0.45;
+  b.cd = Math.max(0, b.cd - dt);
+  if (b.cd <= 0) {
+    for (const c of chaos) {
+      if (c.busy || c.held) continue;
+      const d = Math.hypot(c.root.position.x - b.x, c.root.position.z - b.z);
+      if (d < 4.4) {
+        const dx = b.x - c.root.position.x, dz = b.z - c.root.position.z, dd = Math.hypot(dx, dz) || 1;
+        b.vx = dx / dd * 15; b.vz = dz / dd * 15; b.vy = 7;
+        b.cd = 5;
+        c.data.happy = clamp(c.data.happy + 6, 0, 100);
+        c.happyT = 1.8; happyHop(c, false);
+        gainXP(3);
+        popHearts(c.root.position.x, c.root.position.y + 5, c.root.position.z, 2);
+        persist();
+        break;
+      }
+    }
+  }
+  b.inviteT -= dt;
+  if (b.inviteT <= 0) {
+    b.inviteT = 3.5;
+    const c = chaos.find((k) => !k.busy && !k.target && !k.seek && Math.hypot(k.root.position.x - b.x, k.root.position.z - b.z) < 26);
+    if (c) c.target = [b.x + rr(-2.2, 2.2), b.z + rr(-2.2, 2.2)];
+  }
+}
+
+/* ---------- Butterflies & golden dust spots ---------- */
+const critters = [];
+let critterSeq = 0, critterT = 8;
+function spawnCritter() {
+  const kind = Math.random() < 0.5 ? 'butterfly' : 'dust';
+  let x = 0, z = 0, ok = false;
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * 6.28, r = 14 + Math.random() * 52;
+    x = Math.cos(a) * r; z = -4 + Math.sin(a) * r * 0.58;
+    if (dropValid(x, z)) { ok = true; break; }
+  }
+  if (!ok) return;
+  const g = new THREE.Group();
+  const y = groundY(x, z);
+  if (kind === 'butterfly') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.8, 5), new THREE.MeshLambertMaterial({ color: '#4a3a2a' }));
+    body.rotation.x = Math.PI / 2; g.add(body);
+    const wingGeo = new THREE.CircleGeometry(0.66, 8);
+    const wl = new THREE.Mesh(wingGeo, new THREE.MeshLambertMaterial({ color: '#ff9ad0', side: THREE.DoubleSide, transparent: true, opacity: 0.96 }));
+    wl.position.x = -0.42; wl.rotation.y = -0.55; g.add(wl);
+    const wr = new THREE.Mesh(wingGeo, new THREE.MeshLambertMaterial({ color: '#9ad4ff', side: THREE.DoubleSide, transparent: true, opacity: 0.96 }));
+    wr.position.x = 0.42; wr.rotation.y = 0.55; g.add(wr);
+    g.userData.wings = [wl, wr];
+    g.position.set(x, y + 5.2, z);
+  } else {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.55, 28).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.85, depthWrite: false }));
+    g.add(ring);
+    g.position.set(x, y + 0.14, z);
+  }
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(kind === 'butterfly' ? 2.4 : 2.6, 8, 6), hitMat);
+  hit.position.y = kind === 'butterfly' ? 0 : 0.6;
+  g.add(hit);
+  scene.add(g);
+  const c = { id: ++critterSeq, kind, group: g, hit, x, z, y: y + (kind === 'butterfly' ? 5.2 : 0.14), phase: Math.random() * 6.28, life: 44 };
+  hit.userData.critterRef = c;
+  g.userData.critterRef = c;
+  critters.push(c);
+}
+function rayCritter(sx, sy) {
+  if (!critters.length) return null;
+  setRay(sx, sy);
+  const hits = raycaster.intersectObjects(critters.map((c) => c.hit), false);
+  return hits.length ? hits[0].object.userData.critterRef : null;
+}
+function removeCritter(c) {
+  const i = critters.indexOf(c);
+  if (i >= 0) critters.splice(i, 1);
+  scene.remove(c.group);
+  c.group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } });
+}
+function collectCritter(c, ch) {
+  if (!c || critters.indexOf(c) < 0) return;
+  popSparkles(c.group.position.x, c.group.position.y + 0.8, c.group.position.z, 8, c.kind === 'butterfly' ? '#ffd6f0' : '#ffe9a8');
+  const rings = 12 + Math.round(Math.random() * 18);
+  addRings(rings);
+  gainXP(4);
+  if (ch) { ch.data.happy = clamp(ch.data.happy + 6, 0, 100); ch.happyT = 2; happyHop(ch, true); }
+  toast(`+${rings} rings`);
+  removeCritter(c);
+  persist();
+}
+function updateCritters(dt, t) {
+  critterT -= dt;
+  if (critterT <= 0 && critters.length < 3) { spawnCritter(); critterT = 16 + Math.random() * 16; }
+  for (let i = critters.length - 1; i >= 0; i--) {
+    const c = critters[i];
+    c.life -= dt;
+    if (c.kind === 'butterfly') {
+      const a = t * 0.5 + c.phase;
+      c.group.position.set(c.x + Math.cos(a) * 4.4, c.y + Math.sin(t * 1.7 + c.phase) * 0.9, c.z + Math.sin(a) * 4.4);
+      c.group.rotation.y = -a + Math.PI / 2;
+      const flap = Math.sin(t * 15) * 0.85;
+      if (c.group.userData.wings) { c.group.userData.wings[0].rotation.z = flap; c.group.userData.wings[1].rotation.z = -flap; }
+    } else {
+      const k = (t * 0.7 + c.phase) % 1;
+      c.group.scale.setScalar(1 + k * 0.35);
+      const ring = c.group.children[0];
+      if (ring && ring.material) ring.material.opacity = 0.85 * (1 - k * 0.7);
+    }
+    if (c.life <= 0) removeCritter(c);
+  }
+}
+
+/* =====================================================================
+   REAL 3D THUMBNAILS — one offscreen render per egg & building
+   ===================================================================== */
+const THUMBS = {};
+const THUMB_KEY = {
+  'Starter Egg': 'egg:sky', 'Yellow & Pink Eggs': 'egg:yellow', 'Mint Egg': 'egg:mint',
+  'Lavender Egg': 'egg:lavender', 'Two-Tone Rare Egg': 'egg:twoTone',
+  'Berry Patch': 'build:berryPatch', 'Gold Berry Patch': 'build:goldBerryPatch',
+  'Toy Box': 'build:toybox', 'Hammock': 'build:hammock', 'Swim Float': 'build:swimFloat',
+  'Fly Hoop': 'build:flyHoop', 'Run Hurdle': 'build:runHurdle', 'Power Weight Bench': 'build:powerBench',
+};
+function buildThumbs() {
+  if (Object.keys(THUMBS).length) return;
+  let r = null;
+  try {
+    const cvs = document.createElement('canvas');
+    r = new THREE.WebGLRenderer({ canvas: cvs, alpha: true, antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(1);
+    r.setSize(128, 128, false);
+    r.setClearAlpha(0);
+    const sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight('#d7f0ff', '#7fb04a', 2.1));
+    const dl = new THREE.DirectionalLight('#fff2d8', 2.8); dl.position.set(8, 14, 9); sc.add(dl);
+    const dl2 = new THREE.DirectionalLight('#cfe6ff', 0.85); dl2.position.set(-9, 7, -7); sc.add(dl2);
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 600);
+    const shoot = (obj) => {
+      sc.add(obj);
+      const box = new THREE.Box3().setFromObject(obj);
+      const c = box.getCenter(new THREE.Vector3());
+      const s = box.getSize(new THREE.Vector3());
+      const rad = Math.max(s.x, s.y, s.z) * 0.5;
+      const dist = rad / Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * 1.55;
+      cam.position.set(c.x + dist * 0.55, c.y + dist * 0.62, c.z + dist * 0.58);
+      cam.lookAt(c);
+      r.render(sc, cam);
+      const url = cvs.toDataURL('image/png');
+      sc.remove(obj);
+      return url;
+    };
+    for (const type of Object.keys(BUILDING_DEFS)) {
+      if (type === 'raceCave') continue;
+      try { THUMBS['build:' + type] = shoot(makeBuildingModel(type)); } catch (e) {}
+    }
+    for (const type of Object.keys(EGG_DEFS)) {
+      try {
+        const mesh = new THREE.Mesh(eggGeo, new THREE.MeshPhongMaterial({ map: eggTex, color: eggTint(type), shininess: 55, specular: '#ffffff', emissive: '#1a2428' }));
+        mesh.scale.setScalar(2.6);
+        THUMBS['egg:' + type] = shoot(mesh);
+      } catch (e) {}
+    }
+  } catch (e) {
+    console.warn('Chao Garden: 3D thumbnails unavailable', e);
+  } finally {
+    if (r) { try { r.dispose(); r.forceContextLoss(); } catch (e) {} }
+  }
+}
+function unlockArt(label) {
+  const key = THUMB_KEY[label];
+  if (key && THUMBS[key]) return `<img src="${THUMBS[key]}" alt="">`;
+  return artFor(label);
+}
+
 /* =====================================================================
    RESIZE + MAIN LOOP
    ===================================================================== */
@@ -3500,7 +4175,7 @@ window.addEventListener('pagehide', persist);
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 save.buildings.forEach((d) => spawnBuilding(d));
-for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; } }
+for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
 onResize();
 rig.d = goal.d = fitDistance();
@@ -3516,6 +4191,7 @@ renderer.setAnimationLoop(() => {
   for (const ch of chaos) {
     ch.petCd = Math.max(0, ch.petCd - dt);
     updateChao(ch, t, dt);
+    if (ch.busy && ch.fx) taskAnim(ch, t, dt);
     ch.heading = Math.atan2(Math.sin(ch.heading), Math.cos(ch.heading));
   }
   updateFeedFruits(dt, t);
@@ -3523,6 +4199,9 @@ renderer.setAnimationLoop(() => {
   updateCollecting(dt);
   updateEggs(dt, t);
   updateTasks();
+  updateFishing(dt, t);
+  updateBall(dt, t);
+  updateCritters(dt, t);
   updateParticles(dt);
   syncAllBadges();
   positionBadges();
@@ -3531,7 +4210,11 @@ renderer.setAnimationLoop(() => {
   saveTimer += dt;
   if (saveTimer > 15) { saveTimer = 0; persist(); }
   renderer.render(scene, camera);
-  if (firstFrame) { firstFrame = false; setTimeout(() => $('loading').classList.add('hide'), 150); }
+  if (firstFrame) {
+    firstFrame = false;
+    setTimeout(() => $('loading').classList.add('hide'), 150);
+    setTimeout(() => { buildThumbs(); if (drawer.classList.contains('open')) renderTab(); }, 200);
+  }
 });
 
 </script>
