@@ -697,12 +697,15 @@
   @keyframes tutIn { from { opacity: 0; transform: translateY(6px); } }
   #tutBubble .tutRow { display: flex; gap: 9px; align-items: flex-start; }
   #tutBubble .tutWho {
-    width: 54px; height: 54px; flex: none; border-radius: 15px; overflow: hidden;
+    width: 56px; height: 56px; flex: none;
     display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 32%, #e8f8ff, #8fd0f5);
-    border: 2px solid #ffffff; box-shadow: 0 3px 0 rgba(9, 42, 92, 0.35);
+    background: none; border: none; box-shadow: none; border-radius: 0; overflow: visible;
   }
-  #tutBubble .sonic { width: 46px; height: 46px; display: block; }
+  #tutBubble .sonic {
+    width: 100%; height: 100%; display: block; object-fit: contain;
+    background: none; border: none; box-shadow: none; border-radius: 0;
+    filter: drop-shadow(0 2px 3px rgba(6, 30, 60, 0.45));
+  }
   #tutBubble .tutSay { flex: 1; min-width: 0; }
   #tutBubble .tutSay b {
     display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
@@ -1075,22 +1078,7 @@
   <div id="tutBubble">
     <div class="tutRow">
       <span class="tutWho">
-        <svg class="sonic" viewBox="0 0 44 44" aria-hidden="true">
-          <path d="M20 9 L3 2 L11 13 L1 15 L10 21 L2 27 L17 30 Z" fill="#1f57b8"/>
-          <path d="M20 10 L6 4 L12 14 L4 16 L11 21 L5 26 L17 29 Z" fill="#2f7fe0"/>
-          <circle cx="26" cy="21" r="13" fill="#3f8bec"/>
-          <path d="M24 9 L20 1 L31 6 Z" fill="#2f7fe0"/>
-          <ellipse cx="31" cy="27" rx="9" ry="7" fill="#f8d3a4"/>
-          <ellipse cx="24.4" cy="17" rx="3.7" ry="4.7" fill="#ffffff"/>
-          <ellipse cx="31" cy="17" rx="3.7" ry="4.7" fill="#ffffff"/>
-          <ellipse cx="25.3" cy="17.7" rx="1.9" ry="2.5" fill="#2f9e5a"/>
-          <ellipse cx="30.1" cy="17.7" rx="1.9" ry="2.5" fill="#2f9e5a"/>
-          <circle cx="25.3" cy="17.7" r="0.95" fill="#10231a"/>
-          <circle cx="30.1" cy="17.7" r="0.95" fill="#10231a"/>
-          <ellipse cx="36.4" cy="22" rx="2.5" ry="1.8" fill="#20232a"/>
-          <path d="M27.6 28.6 q4 3.2 8.2 0.2" stroke="#c98a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <path d="M21.6 11.2 q4.4-4 9.6-1.8" stroke="#1f57b8" stroke-width="2.1" fill="none" stroke-linecap="round"/>
-        </svg>
+        <img class="sonic" src="sonic-guide.png" alt="Sonic">
       </span>
       <span class="tutSay"><b>Sonic</b><span id="tutText">Let's get started!</span></span>
     </div>
