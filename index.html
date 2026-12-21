@@ -633,6 +633,106 @@
   .brow button:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
   .brow button:disabled { opacity: 0.5; filter: saturate(0.4); }
   .bstock { margin: 1px 2px 8px; font-size: 10.5px; font-weight: 600; color: #1e5fb8; }
+  /* ---------- Shop categories ---------- */
+  .catGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 2px; }
+  .catBtn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px 11px;
+    border-radius: 18px; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, #ffffff, #dcefff); border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 #a9cfea, 0 8px 14px rgba(20, 60, 110, 0.16);
+  }
+  .catBtn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #ffffff, 0 1px 0 #a9cfea; }
+  .catArt {
+    width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 32%, #f4fcff, #cfe9ff);
+    box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 #b7d8ee;
+  }
+  .catArt svg { width: 34px; height: 34px; }
+  .catBtn b { font-size: 13px; color: var(--gc-navy); }
+  .catBtn > span:last-child { font-size: 9.5px; font-weight: 600; color: #5b7292; text-align: center; line-height: 1.25; }
+  .shopBack {
+    width: 100%; height: 34px; margin-bottom: 8px; border-radius: 12px; border: 2px solid #ffffff;
+    background: linear-gradient(180deg, #eaf6ff, #cfe8ff); color: #1e5fb8; font-family: inherit;
+    font-weight: 800; font-size: 11.5px; cursor: pointer; box-shadow: 0 3px 0 #a9cfea;
+  }
+  .shopBack:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cfea; }
+  .catHead { display: flex; align-items: center; gap: 9px; margin: 0 2px 9px; }
+  .catHead b { display: block; font-size: 14px; color: var(--gc-navy); }
+  .catHead em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #5b7292; }
+  .unlockDiv {
+    margin: 10px 2px 6px; padding-top: 7px; text-align: center; font-size: 9.5px; font-weight: 800;
+    letter-spacing: 1.4px; color: #6a7d98; text-transform: uppercase;
+    border-top: 1.5px dashed rgba(120, 160, 200, 0.55);
+  }
+  #setBtn {
+    width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2px solid #ffffff; cursor: pointer;
+    background: linear-gradient(180deg, #eaf6ff, #cfe8ff); box-shadow: 0 3px 0 #a9cfea;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  #setBtn svg { width: 17px; height: 17px; }
+  #setBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cfea; }
+  #settings {
+    position: fixed; inset: 0; z-index: 18; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8, 30, 58, 0.5);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #settings.show { display: flex; }
+  /* ---------- Sonic tutorial ---------- */
+  #tut { position: fixed; inset: 0; z-index: 34; display: none; pointer-events: none; }
+  #tut.show { display: block; }
+  #tut.dim { background: rgba(6, 26, 50, 0.52); }
+  #tutSpot {
+    position: absolute; border-radius: 16px; display: none;
+    box-shadow: 0 0 0 9999px rgba(6, 26, 50, 0.6), 0 0 0 3px #ffd86b inset, 0 0 18px rgba(255, 216, 107, 0.8);
+    transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease;
+  }
+  #tutBubble {
+    position: absolute; width: min(330px, 88vw); pointer-events: auto;
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 11px; border-radius: 18px;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 46%, #1a5cab 100%);
+    border: 3px solid #ffd86b;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 14px 32px rgba(4, 20, 40, 0.5);
+    animation: tutIn 0.22s ease both;
+  }
+  @keyframes tutIn { from { opacity: 0; transform: translateY(6px); } }
+  #tutBubble .tutRow { display: flex; gap: 9px; align-items: flex-start; }
+  #tutBubble .tutWho {
+    width: 54px; height: 54px; flex: none; border-radius: 15px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 32%, #e8f8ff, #8fd0f5);
+    border: 2px solid #ffffff; box-shadow: 0 3px 0 rgba(9, 42, 92, 0.35);
+  }
+  #tutBubble .sonic { width: 46px; height: 46px; display: block; }
+  #tutBubble .tutSay { flex: 1; min-width: 0; }
+  #tutBubble .tutSay b {
+    display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #ffe9a8; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5);
+  }
+  #tutBubble .tutSay span { display: block; font-size: 12.5px; font-weight: 600; color: #ffffff; line-height: 1.36; }
+  #tutNext {
+    display: none; height: 38px; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 12.5px; letter-spacing: 0.6px;
+    color: #5a3200; border: 2px solid #fff3c4; background: var(--gc-gold);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 var(--gc-gold-lip);
+  }
+  #tutNext.show { display: block; }
+  #tutNext:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
+  .setCard {
+    width: min(360px, 92vw); padding: 16px 15px 14px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 34%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 18px 44px rgba(6, 30, 60, 0.55);
+  }
+  .setCard h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: 0.6px; color: #ffffff; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.5); }
+  .setCard p { margin: 0 0 13px; font-size: 11.5px; font-weight: 600; color: #d8f2ff; }
+  .setCard button {
+    display: block; width: 100%; height: 44px; margin-top: 8px; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 rgba(0, 0, 0, 0.28);
+  }
+  .setCard .setDanger { border: 2px solid #ffd0c8; background: linear-gradient(180deg, #ff8a7a, #d63a2c); color: #ffffff; }
+  .setCard .setDanger.armed { background: linear-gradient(180deg, #ff5a4a, #a8231a); }
+  .setCard .setOk { border: 2px solid #fff3c4; background: var(--gc-gold); color: #5a3200; }
   .bpantry { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 2px 9px; }
   .bpill {
     display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 999px;
@@ -642,6 +742,35 @@
   }
   .bpill svg { width: 21px; height: 21px; flex: none; display: block; }
   .bpill.zero { opacity: 0.55; filter: saturate(0.45); }
+  .bpill { cursor: pointer; }
+  .bpill:active { transform: scale(0.94); }
+  #tipPop {
+    position: fixed; left: 0; top: 0; z-index: 30; width: max-content; max-width: 232px;
+    padding: 8px 12px 9px; border-radius: 14px; pointer-events: none;
+    background: linear-gradient(180deg, #3aa7ee, #1a5cab); border: 2px solid #a9e2ff;
+    color: #ffffff; font-size: 11.5px; font-weight: 600; line-height: 1.35;
+    box-shadow: 0 10px 24px rgba(6, 30, 60, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    opacity: 0; transform: translateY(5px); transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  #tipPop.show { opacity: 1; transform: translateY(0); }
+  #tipPop b { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 2px; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5); }
+  #tipPop:after {
+    content: ''; position: absolute; left: var(--ax, 50%); bottom: -7px; width: 11px; height: 11px;
+    background: #1a5cab; border-right: 2px solid #a9e2ff; border-bottom: 2px solid #a9e2ff;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .rwbadges { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+  .rwbadges .rw {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 3px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; font-style: normal;
+    background: linear-gradient(180deg, #fff8d8, #ffe08a); color: #7a4a00;
+    box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #d9a800;
+  }
+  .rwbadges .rw svg { width: 15px; height: 15px; flex: none; }
+  .rwbadges .rw.xp { background: linear-gradient(180deg, #eaf6ff, #bfe4ff); color: #1e5fb8; box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #8ec2ea; }
+  .brow.orderRow { align-items: flex-start; }
+  .brow button.deliver { letter-spacing: 0.6px; font-size: 10.5px; padding: 0 11px; }
+  .brow button.deliver:not(:disabled) { background: linear-gradient(180deg, #ffe07a, #f59f00); border-color: #fff3c4; }
   .bslots { margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; color: #d8f2ff; text-align: center; letter-spacing: 0.3px; }
   .brow .meta .ing {
     display: inline-flex; align-items: center; gap: 3px; margin: 3px 4px 0 0; padding: 1px 7px 1px 2px;
@@ -925,7 +1054,7 @@
 <aside id="drawer">
   <header>
     <svg class="hdrStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.9-5 4.7 1.2 6.7L12 17.5 6.1 20.7l1.2-6.7-5-4.7 6.8-.9z" fill="#fff6c4" stroke="#a35f00" stroke-width="1.5" stroke-linejoin="round"/></svg>
-    <h2 id="drawerTitle">Garden</h2><button id="closeDrawer" aria-label="Close">&times;</button>
+    <h2 id="drawerTitle">Garden</h2><button id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#2a5a8a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="closeDrawer" aria-label="Close">&times;</button>
   </header>
   <nav id="tabs">
     <button class="tab active" data-tab="garden">Garden</button>
@@ -941,11 +1070,47 @@
 <div id="toast"></div>
 <div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
 
+<div id="tut">
+  <div id="tutSpot"></div>
+  <div id="tutBubble">
+    <div class="tutRow">
+      <span class="tutWho">
+        <svg class="sonic" viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M20 9 L3 2 L11 13 L1 15 L10 21 L2 27 L17 30 Z" fill="#1f57b8"/>
+          <path d="M20 10 L6 4 L12 14 L4 16 L11 21 L5 26 L17 29 Z" fill="#2f7fe0"/>
+          <circle cx="26" cy="21" r="13" fill="#3f8bec"/>
+          <path d="M24 9 L20 1 L31 6 Z" fill="#2f7fe0"/>
+          <ellipse cx="31" cy="27" rx="9" ry="7" fill="#f8d3a4"/>
+          <ellipse cx="24.4" cy="17" rx="3.7" ry="4.7" fill="#ffffff"/>
+          <ellipse cx="31" cy="17" rx="3.7" ry="4.7" fill="#ffffff"/>
+          <ellipse cx="25.3" cy="17.7" rx="1.9" ry="2.5" fill="#2f9e5a"/>
+          <ellipse cx="30.1" cy="17.7" rx="1.9" ry="2.5" fill="#2f9e5a"/>
+          <circle cx="25.3" cy="17.7" r="0.95" fill="#10231a"/>
+          <circle cx="30.1" cy="17.7" r="0.95" fill="#10231a"/>
+          <ellipse cx="36.4" cy="22" rx="2.5" ry="1.8" fill="#20232a"/>
+          <path d="M27.6 28.6 q4 3.2 8.2 0.2" stroke="#c98a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M21.6 11.2 q4.4-4 9.6-1.8" stroke="#1f57b8" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="tutSay"><b>Sonic</b><span id="tutText">Let's get started!</span></span>
+    </div>
+    <button id="tutNext">Let's go!</button>
+  </div>
+</div>
+
+<div id="tipPop"></div>
 <div id="board"><div class="bcard">
   <button id="boardClose" aria-label="Close">&times;</button>
   <h3 id="boardTitle">Garden Plot</h3>
   <p id="boardSub">Plant a crop and come back when it is ripe.</p>
   <div id="boardBody"></div>
+</div></div>
+
+<div id="settings"><div class="setCard">
+  <h3>Settings</h3>
+  <p>Reset your garden or jump back into free play.</p>
+  <button id="setReset" class="setDanger">Reset save</button>
+  <button id="setClose" class="setOk">Close</button>
 </div></div>
 
 <div id="lvModal"><div id="lvCard">
@@ -2253,11 +2418,11 @@ const QUEST_POOL = [
 function defaultSave() {
   const now = Date.now();
   return {
-    v: 2, lv: 1, xp: 0, rings: 100, drives: 0, fruit: 3,
+    v: 2, lv: 1, xp: 0, rings: 180, drives: 0, fruit: 3,
     chao: [], buildings: [], hatches: 0, caveTask: null, last: now, lastRace: 0,
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
-    eggs: [{ id: 'e' + now.toString(36), type: 'sky', dur: 25000, readyAt: now + 25000 }],
+    eggs: [],
     trees: [0, 1, 2, 3].map((i) => ({ readyAt: i === 0 ? now : now + 60000 + i * 15000 })),
     quests: { active: ['hatch1', 'harvest3', 'buildBerry'], prog: { hatch1: 0, harvest3: 0, buildBerry: 0 }, claimed: [] },
   };
@@ -2303,10 +2468,113 @@ function happyHop(ch, big = true) {
 }
 
 /* ---------- Per-frame chao update ---------- */
+/* ---------- idle habits: munch fallen fruit, splash in the pond, fish off the dock ---------- */
+const habitRod = { bobber: null, line: null };
+function ensureHabitRod() {
+  if (habitRod.bobber) return habitRod;
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8),
+    new THREE.MeshPhongMaterial({ color: '#ff5a4a', shininess: 80, specular: '#ffffff' }));
+  bob.visible = false; scene.add(bob);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3));
+  const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#fff6d0', transparent: true, opacity: 0.85 }));
+  line.visible = false; line.frustumCulled = false; scene.add(line);
+  habitRod.bobber = bob; habitRod.line = line;
+  return habitRod;
+}
+function pondSwimSpot(ch) {
+  const p = ch.root.position;
+  for (let i = 1; i <= 12; i++) {
+    const t = i / 12;
+    const x = lerp(p.x, -34, t), z = lerp(p.z, -4, t);
+    if (pondField(x, z) > 0.5) return [x, z];
+  }
+  return null;
+}
+function startHabit(ch) {
+  if (ch.habit || ch.busy || ch.held || ch.seek) return false;
+  if (ch.zone === 'pond' || (ch.habitCd || 0) > 0) return false;
+  const p = ch.root.position;
+  const roll = Math.random();
+  if (groundFruits.length && roll < 0.5) {
+    let best = null, bd = 30;
+    for (const f of groundFruits) {
+      if (!f.userData.groundFruit) continue;
+      if (f.userData.fall && !f.userData.fall.done) continue;
+      const d = Math.hypot(f.position.x - p.x, f.position.z - p.z);
+      if (d < bd) { bd = d; best = f; }
+    }
+    if (best) {
+      ch.habit = { kind: 'fruit', phase: 'go' };
+      ch.seek = { mesh: best, landed: true, ground: true };
+      ch.target = [best.position.x, best.position.z];
+      return true;
+    }
+  }
+  if (roll < 0.78) {
+    const spot = pondSwimSpot(ch);
+    if (spot) { ch.habit = { kind: 'swim', phase: 'go', t: 0 }; ch.target = spot; return true; }
+  }
+  if (roll < 0.96 && Math.hypot(p.x - DOCK.x, p.z - DOCK.z) < 48) {
+    ch.habit = { kind: 'dock', phase: 'go', t: 0, onPlank: false, onDock: false };
+    ch.target = [DOCK.x + 1.5, DOCK.z + 1.5];
+    return true;
+  }
+  return false;
+}
+function endHabit(ch) {
+  if (!ch.habit) return;
+  if (ch.habit.kind === 'dock') {
+    const r = ensureHabitRod();
+    r.bobber.visible = false; r.line.visible = false;
+  }
+  ch.habit = null;
+  ch.habitCd = 14 + Math.random() * 22;
+  ch.state = ch.zone === 'pond' ? 'swim' : 'idle';
+  ch.wait = 2 + Math.random() * 4;
+}
+function tickHabit(ch, t, dt) {
+  const h = ch.habit, p = ch.root.position;
+  if (!h) return;
+  if (h.phase === 'swim') {
+    h.t -= dt;
+    if (Math.random() < dt * 3) popBubbles(p.x + rr(-0.7, 0.7), POND_Y + 0.25, p.z + rr(-0.7, 0.7), 1);
+    if (Math.random() < dt * 1.1) popSparkles(p.x, POND_Y + 0.4, p.z, 2, '#eaf9ff');
+    if (h.t <= 0) {
+      h.phase = 'back';
+      ch.state = 'idle';
+      const bx = p.x + (p.x > -34 ? 10 : -10), bz = p.z + 8;
+      ch.target = groundValid(bx, bz, ch) ? [bx, bz] : null;
+      if (!ch.target) endHabit(ch);
+    }
+  } else if (h.phase === 'dock') {
+    h.t -= dt;
+    ch.state = 'sit';
+    ch.heading = DOCK_END.ang;
+    const r = ensureHabitRod();
+    const bx = DOCK_END.castX + Math.sin(t * 1.6) * 0.14, bz = DOCK_END.castZ + Math.cos(t * 1.3) * 0.14;
+    const by = POND_Y + 0.16 + Math.sin(t * 2.4) * 0.05;
+    r.bobber.visible = true; r.line.visible = true;
+    r.bobber.position.set(bx, by, bz);
+    const pos = r.line.geometry.attributes.position;
+    pos.setXYZ(0, p.x, p.y + 1.7, p.z); pos.setXYZ(1, bx, by, bz); pos.needsUpdate = true;
+    if (Math.random() < dt * 0.9) popBubbles(bx, by, bz, 1);
+    if (h.t <= 0) {
+      h.phase = 'back';
+      h.onDock = false; h.onPlank = false;
+      r.bobber.visible = false; r.line.visible = false;
+      ch.state = 'idle';
+      ch.target = [DOCK.x + 4, DOCK.z + 7];
+    }
+  }
+}
 function updateChao(ch, t, dt) {
   const p = ch.root.position;
   const local = t + ch.phase;
   let moving = false;
+  ch.habitCd = Math.max(0, (ch.habitCd || 0) - dt);
+  if ((ch.busy || ch.held) && ch.habit) endHabit(ch);
+  if (ch.habit) tickHabit(ch, t, dt);
 
   // eating a fruit
   if (ch.eatT > 0) {
@@ -2314,11 +2582,13 @@ function updateChao(ch, t, dt) {
     if (ch.seek) { const s = Math.max(0.01, ch.eatT / 1.6); ch.seek.mesh.scale.setScalar(s); }
     if (ch.eatT <= 0 && ch.seek) {
       scene.remove(ch.seek.mesh);
+      if (ch.seek.ground) { const gi = groundFruits.indexOf(ch.seek.mesh); if (gi >= 0) groundFruits.splice(gi, 1); }
       const i = feedFruits.indexOf(ch.seek); if (i >= 0) feedFruits.splice(i, 1);
       ch.seek = null; ch.data.hunger = clamp(ch.data.hunger - 35, 0, 100); ch.data.happy = clamp(ch.data.happy + 8, 0, 100);
       addStat(ch, 'stamina', 12); happyHop(ch, true); gainXP(10); questEvent('feed'); persist();
       if (ch.zone === 'nest') ch.state = 'sit';
       ch.wait = 2;
+      if (ch.habit) endHabit(ch);
     }
   } else if (ch.seek && ch.seek.landed) {
     ch.target = [ch.seek.mesh.position.x, ch.seek.mesh.position.z];
@@ -2329,6 +2599,7 @@ function updateChao(ch, t, dt) {
     ch.wait -= dt;
     if (ch.wait <= 0) {
       if (ch.zone === 'nest' && ch.state === 'sit' && Math.random() < 0.6) { ch.wait = 4 + Math.random() * 6; }
+      else if (startHabit(ch)) { if (ch.state === 'sit') ch.state = 'idle'; }
       else {
         ch.target = pickTarget(ch);
         if (!ch.target) ch.wait = 1;
@@ -2344,6 +2615,14 @@ function updateChao(ch, t, dt) {
     if (d < reach) {
       ch.target = null;
       if (ch.seek && ch.seek.landed) { ch.eatT = 1.6; ch.heading = Math.atan2(dx, dz); }
+      else if (ch.habit && ch.habit.phase === 'go') {
+        if (ch.habit.kind === 'swim') { ch.habit.phase = 'swim'; ch.habit.t = 4 + Math.random() * 3; ch.state = 'swim'; }
+        else if (ch.habit.kind === 'dock') { ch.habit.phase = 'walk'; ch.habit.onPlank = true; ch.target = [DOCK_END.x, DOCK_END.z]; }
+      }
+      else if (ch.habit && ch.habit.phase === 'walk') {
+        ch.habit.phase = 'dock'; ch.habit.t = 6 + Math.random() * 4; ch.habit.onDock = true; ch.state = 'sit';
+      }
+      else if (ch.habit && ch.habit.phase === 'back') endHabit(ch);
       else {
         ch.wait = ch.zone === 'clearing' ? 0.8 + Math.random() * 2 : 2 + Math.random() * 5;
         if (ch.zone === 'nest' && Math.hypot(p.x - NEST.x, p.z - NEST.z) < 9 && Math.random() < 0.7) ch.state = 'sit';
@@ -2356,7 +2635,7 @@ function updateChao(ch, t, dt) {
         const speed = (ch.zone === 'pond' ? 1.9 : ch.zone === 'clearing' ? 3.0 : 2.5) * (ch.seek ? 1.5 : 1);
         const step = Math.min(d, speed * dt);
         const nx = p.x + Math.sin(ch.heading) * step, nz = p.z + Math.cos(ch.heading) * step;
-        if (groundValid(nx, nz, ch) || ch.seek) { p.x = nx; p.z = nz; moving = true; }
+        if (groundValid(nx, nz, ch) || ch.seek || ch.habit) { p.x = nx; p.z = nz; moving = true; }
         else { ch.target = null; ch.wait = 0.5; }
       }
       if (ch.state !== 'swim') ch.state = 'walk';
@@ -2386,7 +2665,11 @@ function updateChao(ch, t, dt) {
     else { hopY = ch.hopH * 4 * u * (1 - u); squash = u < 0.12 ? 1 - (0.12 - u) * 1.6 : u > 0.88 ? 1 - (u - 0.88) * 1.6 : 1 + 0.08 * Math.sin(u * Math.PI); }
   }
   let baseY;
-  if (ch.state === 'swim') {
+  if (ch.habit && (ch.habit.onPlank || ch.habit.onDock)) {
+    baseY = DOCK_Y;
+    ch.ripple.visible = false;
+    ch.shadow.visible = true;
+  } else if (ch.state === 'swim') {
     baseY = POND_Y - 1.05 + Math.sin(local * 2.2) * 0.12;
     ch.ripple.visible = true;
     const k = (local * 0.7) % 1;
@@ -2972,7 +3255,7 @@ function updateParticles(dt) {
    EGGS: incubation on real timestamps, tapping, hatching
    ===================================================================== */
 const EGG_DEFS = {
-  sky: { name: 'Starter Egg', lv: 1, cost: 0, dur: 25000, blurb: 'Sky-blue Neutral Chao' },
+  sky: { name: 'Starter Egg', lv: 1, cost: 40, dur: 15000, blurb: 'Sky-blue Neutral Chao' },
   yellow: { name: 'Yellow Egg', lv: 2, cost: 150, dur: 60000, blurb: 'Sunny Neutral Chao' },
   pink: { name: 'Pink Egg', lv: 2, cost: 150, dur: 75000, blurb: 'Coral Neutral Chao' },
   mint: { name: 'Mint Egg', lv: 3, cost: 200, dur: 90000, blurb: 'Mint Neutral Chao' },
@@ -3099,6 +3382,7 @@ function spawnChao(opts) {
     state: zone === 'pond' ? 'swim' : zone === 'nest' ? 'sit' : 'idle',
     target: null, wait: 1 + Math.random() * 3, heading: Math.random() * 6.28, phase: Math.random() * 10,
     hopT: -1, hopH: 2.2, hopDur: 0.75, happyT: 0, walkCycle: 0, seek: null, eatT: 0, busy: false, petCd: 0, task: null, held: false, lift: 0,
+    habit: null, habitCd: 8 + Math.random() * 14,
   });
   ch.root.position.set(anchor[0], zone === 'pond' ? POND_Y : groundY(anchor[0], anchor[1]), anchor[1]);
   ch.root.rotation.y = ch.heading;
@@ -3121,7 +3405,7 @@ const BUILDING_DEFS = {
   raceCave: { name: 'Race Cave', lv: 1, cost: 0, r: 0, blurb: 'Race session · +Run', color: '#5a4a3a', task: { dur: 60, stat: 'run', label: 'Racing', rings: [40, 80], xp: 25 } },
   gardenPlot: { name: 'Garden Plot', lv: 1, cost: 40, r: 3.6, plot: true, blurb: 'Plant & harvest crops', color: '#7a5230' },
   juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
-  orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 3.2, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
+  orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
 };
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
@@ -3283,6 +3567,7 @@ function makeBuildingModel(type) {
       const pin = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshPhongMaterial({ color: '#e04a3a', shininess: 70 }));
       pin.position.set(-1.35 + i * 1.35, 3.85, 0.28); g.add(pin);
     }
+    g.scale.setScalar(1.4);
   }
   g.traverse((o) => { if (o.isMesh && !o.geometry.attributes.color) { const n = o.geometry.attributes.position.count; o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); } });
   return g;
@@ -3811,6 +4096,7 @@ function endMove(ok) {
     d.gx = Math.round(d.x / GRID); d.gz = Math.round(d.z / GRID);
     d.x = d.gx * GRID; d.z = d.gz * GRID;
     m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
+    if (tut.on && d.type === 'gardenPlot') tut.plot = true;
     persist();
   } else if (m.fresh) {
     const i = save.buildings.findIndex((b) => b.id === d.id);
@@ -4007,6 +4293,7 @@ function updateFeedFruits(dt, t) {
 function petChao(ch) {
   if (!ch || ch.petCd > 0) return;
   ch.petCd = 1.3;
+  if (tut.on) tut.pet = true;
   ch.data.happy = clamp(ch.data.happy + 6, 0, 100);
   ch.data.hunger = clamp(ch.data.hunger - 2, 0, 100);
   ch.happyT = 1.6;
@@ -4284,13 +4571,46 @@ function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
 }
 const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
+let shopCat = null;
+const SHOP_CATS = [
+  { id: 'eggs', name: 'Eggs', sub: 'Hatch a new Chao', art: () => ICON.egg(EGG_ART.sky) },
+  { id: 'farming', name: 'Farming', sub: 'Crops, treats & fruit', art: () => ICON.sprout },
+  { id: 'training', name: 'Training', sub: 'Stat buildings & Drives', art: () => ICON.run },
+  { id: 'toys', name: 'Toys & Decor', sub: 'Playthings & berries', art: () => ICON.toybox },
+];
+const SHOP_BUILDINGS = {
+  farming: ['gardenPlot', 'juiceStand'],
+  training: ['swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
+  toys: ['berryPatch', 'goldBerryPatch', 'toybox', 'hammock', 'orderBoard'],
+};
+function shopItems(cat) {
+  const out = [];
+  if (cat === 'eggs') {
+    for (const [k, d] of Object.entries(EGG_DEFS)) {
+      out.push({ lv: d.lv, html: () => actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, false, 'egg:' + k) });
+    }
+  } else {
+    for (const k of SHOP_BUILDINGS[cat] || []) {
+      const d = BUILDING_DEFS[k];
+      if (!d) continue;
+      out.push({ lv: d.lv, html: () => actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k) });
+    }
+  }
+  if (cat === 'farming') out.push({ lv: 1, html: () => actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings') });
+  if (cat === 'training') out.push({ lv: 1, html: () => actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings') });
+  return out;
+}
+function shopList(cat) {
+  const items = shopItems(cat);
+  const open = items.filter((i) => save.lv >= i.lv), locked = items.filter((i) => save.lv < i.lv);
+  return `${open.map((i) => i.html()).join('')}${locked.length ? `<div class="unlockDiv">Unlock Later</div>${locked.map((i) => i.html()).join('')}` : ''}`;
+}
 const TABS = {
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
     ${actBtn('drop', '#ff5a3a', ICON.fruit, 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
     ${actBtn('pet', '#ff7fb0', ICON.heart, 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
     ${actBtn('cam', '#3f9be0', '<svg viewBox="0 0 32 32" fill="none" stroke="#2a5a8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M25 12a10 10 0 10-1.4 10.6"/><path d="M25 4v8h-8"/><circle cx="16" cy="16" r="3.2" fill="#2a5a8a" stroke="none"/></svg>', 'Reset camera', 'Frame the whole island')}
-    <div class="sec">Save</div>
-    ${actBtn('reset', '#c04a4a', '<svg viewBox="0 0 32 32" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l13 23H3z"/><path d="M16 12v7"/><circle cx="16" cy="23" r="1.4" fill="#c0392b" stroke="none"/></svg>', resetArmed ? 'Tap again to wipe save' : 'Reset save', resetArmed ? 'This deletes all progress' : 'Start over at LV 1 with a starter egg')}`,
+    <p class="hint">Settings, save reset and more live behind the gear at the top of this menu.</p>`,
   build: () => {
     const items = Object.entries(BUILDING_DEFS).filter(([k]) => k !== 'raceCave').map(([k, d]) =>
       actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k));
@@ -4307,31 +4627,53 @@ const TABS = {
     ${actBtn('race', '#1f1f1f', ICON.trophy, 'Cave training session', '60s · rings, drives and Run XP')}
     ${actBtn('viewcave', '#7a6a58', ICON.star, 'View the race cave', 'Fly the camera over')}`,
   shop: () => {
-    const eggs = Object.entries(EGG_DEFS).filter(([k]) => k !== 'sky').map(([k, d]) =>
-      actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, false, 'egg:' + k));
-    const starterDone = save.hatches > 0 || save.eggs.length > 0;
-    return `<p class="hint">Rings: ${save.rings} · Nest slots used ${save.eggs.length}/${nestSlots()}.</p>
-      <div class="sec">Chao Eggs</div>
-      ${actBtn('egg-sky', '#62c2ff', ICON.egg(EGG_ART.sky), 'Starter Egg', starterDone ? 'Already in your garden' : 'One free sky-blue Neutral Chao', '', 1, starterDone, 'egg:sky')}
-      ${eggs.join('')}
-      <div class="sec">Supplies</div>
-      ${actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings')}
-      ${actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings')}`;
+    if (!shopCat) {
+      return `<p class="hint">Rings: ${save.rings} · Nest ${save.eggs.length}/${nestSlots()} · Chao ${chaos.length}/${chaoCap()}</p>
+        <div class="catGrid">${SHOP_CATS.map((c) => `<button class="catBtn" data-cat="${c.id}"><span class="catArt">${c.art()}</span><b>${c.name}</b><span>${c.sub}</span></button>`).join('')}</div>`;
+    }
+    const c = SHOP_CATS.find((x) => x.id === shopCat) || SHOP_CATS[0];
+    return `<button id="shopBack" class="shopBack">&#8249; All categories</button>
+      <div class="catHead"><span class="catArt">${c.art()}</span><span><b>${c.name}</b><em>${c.sub}</em></span></div>
+      ${shopList(shopCat)}`;
   },
 };
 function openDrawer(tab = currentTab) {
   closePop();
   currentTab = tab; resetArmed = false;
+  if (tab === 'shop') shopCat = null;
   renderTab();
   drawer.classList.add('open'); drawerBack.classList.add('open');
 }
 function closeDrawer() { drawer.classList.remove('open'); drawerBack.classList.remove('open'); resetArmed = false; }
 function renderTab() {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
-  $('drawerTitle').textContent = { garden: 'Garden', build: 'Build', train: 'Train', race: 'Race', shop: 'Shop' }[currentTab];
+  const shopName = shopCat ? (SHOP_CATS.find((c) => c.id === shopCat) || {}).name : null;
+  $('drawerTitle').textContent = currentTab === 'shop' && shopName ? shopName : { garden: 'Garden', build: 'Build', train: 'Train', race: 'Race', shop: 'Shop' }[currentTab];
   panel.innerHTML = TABS[currentTab]();
 }
 $('menuBtn').addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : openDrawer()));
+let setArmed = false;
+function openSettings() {
+  setArmed = false;
+  $('setReset').textContent = 'Reset save';
+  $('setReset').classList.remove('armed');
+  $('settings').classList.add('show');
+  closeDrawer();
+}
+$('setBtn').addEventListener('click', openSettings);
+$('setClose').addEventListener('click', () => $('settings').classList.remove('show'));
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').classList.remove('show'); });
+$('setReset').addEventListener('click', () => {
+  if (!setArmed) {
+    setArmed = true;
+    $('setReset').textContent = 'Tap again to erase everything';
+    $('setReset').classList.add('armed');
+    toast('This wipes every Chao, ring and building');
+    setTimeout(() => { if (setArmed) { setArmed = false; $('setReset').textContent = 'Reset save'; $('setReset').classList.remove('armed'); } }, 4500);
+    return;
+  }
+  hardReset();
+});
 $('closeDrawer').addEventListener('click', closeDrawer);
 drawerBack.addEventListener('click', closeDrawer);
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { currentTab = b.dataset.tab; resetArmed = false; renderTab(); }));
@@ -4366,6 +4708,9 @@ function hardReset() {
   location.reload();
 }
 panel.addEventListener('click', (e) => {
+  const cat = e.target.closest('[data-cat]');
+  if (cat) { shopCat = cat.dataset.cat; renderTab(); return; }
+  if (e.target.closest('#shopBack')) { shopCat = null; renderTab(); return; }
   const b = e.target.closest('.act');
   if (!b || b.disabled) return;
   const a = b.dataset.act;
@@ -4379,12 +4724,6 @@ panel.addEventListener('click', (e) => {
     case 'drop': closeDrawer(); dropFruit(); break;
     case 'pet': closeDrawer(); chaos.forEach((c, i) => setTimeout(() => { petChao(c); }, i * 160)); break;
     case 'cam': closeDrawer(); resetCamera(); break;
-    case 'reset':
-      if (!resetArmed) {
-        resetArmed = true; renderTab(); toast('Tap Reset again to wipe your save');
-        setTimeout(() => { if (resetArmed) { resetArmed = false; if (drawer.classList.contains('open')) renderTab(); } }, 4000);
-      } else { hardReset(); }
-      break;
     case 'drive-swim': case 'drive-fly': case 'drive-run': case 'drive-power':
       giveDrive(a.split('-')[1]); renderTab(); break;
     case 'race': closeDrawer(); flyTo(CAVE.x, CAVE.z + 12, 78); assignTask(caveData); break;
@@ -5534,8 +5873,38 @@ const TREAT_ICON = { juice: TREAT_ART.juice, swim: TREAT_ART.swim, speed: TREAT_
 function pantryHTML() {
   const treats = (save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0);
   const items = [['berry', 'Garden Berry', save.pantry.berry || 0], ['peach', 'Sun Peach', save.pantry.peach || 0], ['grain', 'Star Grain', save.pantry.grain || 0], ['fish', 'Fish', save.fishStock || 0], ['treats', 'Treats', treats]];
-  return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" title="${nm}">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
+  return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" data-tip="${k}" role="button" tabindex="0">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
 }
+const TIP_INFO = {
+  berry: ['Garden Berry', 'Grow in a Garden Plot · 30s'],
+  peach: ['Sun Peach', 'Grow in a Garden Plot · 60s'],
+  grain: ['Star Grain', 'Grow in a Garden Plot · LV 2 · 90s'],
+  fish: ['Fish', 'Catch off the wooden dock'],
+  treats: ['Treats', 'Berry Juice · Swim Snack · Speed Shake — craft at the Juice Stand'],
+  juice: ['Berry Juice', 'Craft at the Juice Stand · 2 Garden Berries'],
+  swim: ['Swim Snack', 'Craft at the Juice Stand · 1 Sun Peach + 1 Fish'],
+  speed: ['Speed Shake', 'Craft at the Juice Stand · 2 Star Grain + 1 Berry'],
+};
+let tipTimer = 0;
+function showTip(el, key) {
+  const info = TIP_INFO[key];
+  const pop = $('tipPop');
+  if (!info || !pop) return;
+  pop.innerHTML = `<b>${info[0]}</b>${info[1]}`;
+  pop.classList.add('show');
+  const r = el.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2;
+  x = clamp(x, 8, window.innerWidth - w - 8);
+  let y = r.top - h - 12;
+  if (y < 8) y = r.bottom + 12;
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  pop.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(hideTip, 3400);
+}
+function hideTip() { const pop = $('tipPop'); if (pop) pop.classList.remove('show'); clearTimeout(tipTimer); }
 
 function stockOf(k) {
   if (k === 'fish') return save.fishStock || 0;
@@ -5760,8 +6129,21 @@ function fillOrder(i) {
 }
 
 /* ---------- starter farm ---------- */
-/* the wooden order board lives in the open lawn just off the dock path */
-const ORDER_BOARD_SPOTS = [[-50, 25], [-45, 27], [-56, 24], [-40, 28], [-34, 26], [-58, 29], [-48, 32], [-30, 23]];
+/* the wooden order board stands in the open lawn by the race cave, facing the island */
+function findBoardSpot() {
+  let best = null, bestScore = 1e9;
+  for (let i = 0; i < 240; i++) {
+    const a = (i / 240) * Math.PI * 2;
+    for (const rad of [17, 19, 21, 23, 26]) {
+      const x = CAVE.x + Math.cos(a) * rad, z = CAVE.z + Math.sin(a) * rad;
+      if (!buildingValid(x, z, null, 'orderBoard')) continue;
+      const score = Math.hypot(x - 0, z + 4);
+      if (score < bestScore) { bestScore = score; best = [x, z]; }
+    }
+  }
+  return best;
+}
+const BOARD_ROT = (x, z) => Math.atan2(0 - x, -4 - z);
 function ensureOrderBoard() {
   ensureOrders();
   if (!save.farmClean) {
@@ -5778,26 +6160,24 @@ function ensureOrderBoard() {
   }
   const board = save.buildings.find((b) => b.type === 'orderBoard');
   if (!board) {
-    let spot = null;
-    for (const [x, z] of ORDER_BOARD_SPOTS) if (buildingValid(x, z, null, 'orderBoard')) { spot = [x, z]; break; }
+    let spot = findBoardSpot();
     if (!spot) spot = findBuildingSpot('orderBoard');
     if (!spot) return;
-    const data = { id: 'b' + Date.now().toString(36) + 'ob', type: 'orderBoard', x: spot[0], z: spot[1], rot: 0.7, task: null };
+    const data = { id: 'b' + Date.now().toString(36) + 'ob', type: 'orderBoard', x: spot[0], z: spot[1], rot: BOARD_ROT(spot[0], spot[1]), task: null };
     save.buildings.push(data);
     spawnBuilding(data);
-    save.boardHome = true;
+    save.boardHome = true; save.boardVer = 2;
     persist();
     return;
   }
-  if (!save.boardHome) {
-    for (const [x, z] of ORDER_BOARD_SPOTS) {
-      if (!buildingValid(x, z, board.id, 'orderBoard')) continue;
-      board.x = x; board.z = z; board.rot = 0.7;
+  if (save.boardVer !== 2) {
+    const spot = findBoardSpot();
+    if (spot) {
+      board.x = spot[0]; board.z = spot[1]; board.rot = BOARD_ROT(spot[0], spot[1]);
       const v = buildingViews.get(board.id);
-      if (v) { v.group.position.set(x, groundY(x, z), z); v.group.rotation.y = 0.7; }
-      break;
+      if (v) { v.group.position.set(board.x, groundY(board.x, board.z), board.z); v.group.rotation.y = board.rot; }
     }
-    save.boardHome = true;
+    save.boardVer = 2;
     persist();
   }
 }
@@ -5875,17 +6255,24 @@ function renderBoard() {
   $('boardSub').textContent = 'Fill orders from your pantry and treats for rings and XP';
   const stock = pantryHTML();
   const rows = save.orders.map((o, i) => {
-    const items = o.items.map((it) => `${it.n}× ${GOOD_NAME[it.k]}`).join(' + ');
     const ok = o.items.every((it) => stockOf(it.k) >= it.n);
-    return `<div class="brow"><span class="ic">${ICON.board}</span>
-      <span class="meta"><b>${items}</b><span>${o.rings} rings · +${o.xp} XP</span></span>
-      <button data-order="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Fill' : 'Short'}</button></div>`;
+    const pills = o.items.map((it) => {
+      const have = stockOf(it.k), enough = have >= it.n;
+      return `<span class="ing ${enough ? 'ok' : 'short'}" data-tip="${it.k}" role="button" tabindex="0" title="${GOOD_NAME[it.k]} — ${have} owned, ${it.n} needed">${PANTRY_ICON[it.k]}<b>${Math.min(have, it.n)}/${it.n}</b></span>`;
+    }).join('');
+    return `<div class="brow orderRow">
+      <span class="meta"><b>Order ${i + 1}</b><span class="ingline">${pills}</span>
+        <span class="rwbadges"><em class="rw ring">${ICON.ring}${o.rings}</em><em class="rw xp">${ICON.star}${o.xp} XP</em></span></span>
+      <button class="deliver" data-order="${i}" ${ok ? '' : 'disabled'}>${ok ? 'DELIVER' : 'SHORT'}</button></div>`;
   }).join('');
   $('boardBody').innerHTML = stock + rows;
 }
-$('boardClose').addEventListener('click', closeBoardUI);
-$('board').addEventListener('click', (e) => { if (e.target === $('board')) closeBoardUI(); });
+$('boardClose').addEventListener('click', () => { hideTip(); closeBoardUI(); });
+$('board').addEventListener('click', (e) => { if (e.target === $('board')) { hideTip(); closeBoardUI(); } });
 $('boardBody').addEventListener('click', (e) => {
+  const pill = e.target.closest('.bpill[data-tip], .ing[data-tip]');
+  if (pill) { showTip(pill, pill.dataset.tip); return; }
+  hideTip();
   const b = e.target.closest('button');
   if (!b || b.disabled || !boardCtx) return;
   const d = boardCtx.data;
@@ -6037,11 +6424,143 @@ window.addEventListener('orientationchange', () => setTimeout(() => { onResize()
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 window.addEventListener('pagehide', persist);
 
+/* =====================================================================
+   SONIC'S STARTUP TUTORIAL — locked, step by step, only on a fresh save
+   ===================================================================== */
+let tut = { on: false, i: 0, pet: false, plot: false };
+const TUT_STEPS = [
+  {
+    text: "Hey! Sonic here. Let's get your garden going — tap MENU down in the corner to open your shop.",
+    allow: ['#menuBtn'],
+    target: () => $('menuBtn'),
+    done: () => drawer.classList.contains('open'),
+  },
+  {
+    text: 'Open the Shop tab, tap Eggs, then buy a Starter Egg. It drops straight into your nest.',
+    allow: ['.tab[data-tab="shop"]', '[data-cat="eggs"]', '#shopBack', '#panel', '#closeDrawer'],
+    target: () => document.querySelector('[data-act="egg:sky"]') || document.querySelector('[data-cat="eggs"]') || document.querySelector('#shopBack') || $('menuBtn'),
+    done: () => save.eggs.length > 0,
+  },
+  {
+    text: 'There it is in the nest up on the hill. Tap the egg to rock it — keep tapping until it hatches!',
+    allow: ['canvas'],
+    target: () => null,
+    onEnter: () => { closeDrawer(); flyTo(NEST.x, NEST.z + 10, 64); },
+    done: () => save.chao.length > 0,
+  },
+  {
+    text: 'Meet your new Chao! Hold your finger on it and rub gently to pet it.',
+    allow: ['canvas'],
+    target: () => null,
+    done: () => tut.pet,
+  },
+  {
+    text: 'Time to grow something. Open the shop, go to Farming and buy a Garden Plot — then drag it onto the grass and tap the gold tick.',
+    allow: ['#menuBtn', '.tab[data-tab="shop"]', '[data-cat="farming"]', '#shopBack', '#panel', '#closeDrawer', '#mbOk', '#mbNo', 'canvas'],
+    target: () => document.querySelector('[data-act="build:gardenPlot"]') || document.querySelector('[data-cat="farming"]') || (moveMode ? $('mbOk') : (document.querySelector('#shopBack') || $('menuBtn'))),
+    done: () => tut.plot,
+  },
+  {
+    text: 'That is everything you need! Take 50 rings from me — free play is yours. See you at the races!',
+    allow: ['#tutNext'],
+    target: () => $('tutNext'),
+    final: true,
+    done: () => false,
+  },
+];
+function tutStep() { return TUT_STEPS[tut.i] || null; }
+function tutRender() {
+  const step = tutStep();
+  if (!step) return;
+  const el = $('tut'), spot = $('tutSpot'), bubble = $('tutBubble');
+  $('tutText').textContent = step.text;
+  $('tutNext').classList.toggle('show', !!step.final);
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const bw = bubble.offsetWidth || Math.min(330, vw * 0.88);
+  const bh = bubble.offsetHeight || 120;
+  const target = step.target ? step.target() : null;
+  const r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+  if (r && r.width > 4 && r.height > 4) {
+    el.classList.remove('dim');
+    spot.style.display = 'block';
+    spot.style.left = Math.round(r.left - 6) + 'px';
+    spot.style.top = Math.round(r.top - 6) + 'px';
+    spot.style.width = Math.round(r.width + 12) + 'px';
+    spot.style.height = Math.round(r.height + 12) + 'px';
+    let bx = clamp(r.left + r.width / 2 - bw / 2, 10, Math.max(10, vw - bw - 10));
+    let by = r.top - bh - 16;
+    if (by < 74) by = Math.min(vh - bh - 16, r.bottom + 16);
+    bubble.style.left = Math.round(bx) + 'px';
+    bubble.style.top = Math.round(by) + 'px';
+  } else {
+    el.classList.add('dim');
+    spot.style.display = 'none';
+    bubble.style.left = Math.round(clamp((vw - bw) / 2, 10, Math.max(10, vw - bw - 10))) + 'px';
+    bubble.style.top = 'calc(74px + env(safe-area-inset-top))';
+  }
+}
+function tutAdvance() {
+  tut.i++;
+  const step = tutStep();
+  if (!step) { tutFinish(); return; }
+  if (step.onEnter) step.onEnter();
+  tutRender();
+}
+function tutFinish() {
+  tut.on = false;
+  $('tut').classList.remove('show', 'dim');
+  save.tutorialDone = true;
+  persist();
+}
+function tutCheck() {
+  if (!tut.on) return;
+  const step = tutStep();
+  if (!step) return;
+  if (step.done && step.done()) { tutAdvance(); return; }
+  tutRender();
+}
+function tutGuard(e) {
+  if (!tut.on) return;
+  const step = tutStep();
+  if (!step) return;
+  const t = e.target;
+  const ok = t && t.closest && (step.allow || []).some((sel) => t.closest(sel));
+  if (ok) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+document.addEventListener('pointerdown', tutGuard, true);
+document.addEventListener('click', tutGuard, true);
+$('tutNext').addEventListener('click', () => {
+  addRings(50);
+  gainXP(25);
+  bump('pillRings');
+  toast('+50 rings from Sonic — free play unlocked!');
+  tutFinish();
+});
+function tutBoot() {
+  if (save.tutorialDone) return;
+  const extraBuildings = save.buildings.filter((b) => b.type !== 'orderBoard').length;
+  const established = save.lv > 2 || save.hatches > 1 || extraBuildings > 0 || save.chao.length > 1;
+  if (established) { save.tutorialDone = true; persist(); return; }
+  tut.on = true;
+  tut.pet = false;
+  tut.plot = false;
+  tut.i = save.chao.length ? 3 : save.eggs.length ? 2 : 0;
+  $('tut').classList.add('show');
+  const step = tutStep();
+  if (step && step.onEnter) step.onEnter();
+  tutRender();
+  setTimeout(tutRender, 80);
+}
+setInterval(tutCheck, 180);
+
 // restore garden from save
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 save.buildings.forEach((d) => spawnBuilding(d));
 ensureOrderBoard();
+setTimeout(tutBoot, 1100);
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
 onResize();
