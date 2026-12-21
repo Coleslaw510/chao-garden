@@ -633,6 +633,24 @@
   .brow button:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
   .brow button:disabled { opacity: 0.5; filter: saturate(0.4); }
   .bstock { margin: 1px 2px 8px; font-size: 10.5px; font-weight: 600; color: #1e5fb8; }
+  .bpantry { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 2px 9px; }
+  .bpill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff, #e6f5ff); border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 #b3d9f2;
+    font-size: 11.5px; font-weight: 700; color: var(--gc-navy);
+  }
+  .bpill svg { width: 21px; height: 21px; flex: none; display: block; }
+  .bpill.zero { opacity: 0.55; filter: saturate(0.45); }
+  .bslots { margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; color: #d8f2ff; text-align: center; letter-spacing: 0.3px; }
+  .brow .meta .ing {
+    display: inline-flex; align-items: center; gap: 3px; margin: 3px 4px 0 0; padding: 1px 7px 1px 2px;
+    border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.4;
+  }
+  .brow .meta .ing svg { width: 15px; height: 15px; flex: none; display: block; }
+  .brow .meta .ing.ok { background: #e2f8e8; color: #147a3c; box-shadow: inset 0 0 0 1.5px #a4e4ba; }
+  .brow .meta .ing.short { background: #ffeaea; color: #a63a3a; box-shadow: inset 0 0 0 1.5px #f4bcbc; }
+  .brow .meta .ingline { display: block; }
   .bchao { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; }
   .bchao button { width: 56px; flex: none; padding: 3px; border-radius: 12px; border: 2px solid #ffffff; background: #ffffff; cursor: pointer; box-shadow: 0 3px 0 #b3d9f2; }
   .bchao button.on { border-color: #f59f00; box-shadow: 0 0 0 2px #ffd86b, 0 3px 0 #b3d9f2; }
@@ -883,7 +901,7 @@
 </div>
 
 <div id="moveBar">
-  <div class="mbInfo"><b id="mbName">Toy Box</b><span>Drag to a green tile, then confirm</span></div>
+  <div class="mbInfo"><b id="mbName">Toy Box</b><span id="mbHint">Drag to a green tile, then confirm</span></div>
   <button class="mb ok" id="mbOk" aria-label="Confirm move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></button>
   <button class="mb no" id="mbNo" aria-label="Cancel move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
@@ -2014,7 +2032,6 @@ for (const [x, z] of [[33, 15], [40, 19], [47, 12], [55, 17], [50, 30], [62, 31]
 }
 
 // --- Signs
-const buildSign = sign(-70, 7, 0.25, signTex(['BUILD', 'AREA']));
 const raceSign = sign(CAVE.x + 9.5, CAVE.z - 1.5, -0.25, signTex([], { flags: true }), 4.2, 2.2);
 
 // --- Ferns & flowers
@@ -3102,9 +3119,9 @@ const BUILDING_DEFS = {
   powerBench: { name: 'Power Weight Bench', lv: 4, cost: 200, r: 4, blurb: 'Power training · +Power', color: '#ff4d5e', task: { dur: 75, stat: 'power', label: 'Lifting', rings: [25, 50], xp: 16 } },
   goldBerryPatch: { name: 'Gold Berry Patch', lv: 5, cost: 300, r: 4, farm: true, gold: true, blurb: 'Gold berries every 120s', color: '#f2b81b' },
   raceCave: { name: 'Race Cave', lv: 1, cost: 0, r: 0, blurb: 'Race session · +Run', color: '#5a4a3a', task: { dur: 60, stat: 'run', label: 'Racing', rings: [40, 80], xp: 25 } },
-  gardenPlot: { name: 'Garden Plot', lv: 1, cost: 90, r: 3.6, plot: true, blurb: 'Plant & harvest crops', color: '#7a5230' },
-  juiceStand: { name: 'Juice Stand', lv: 1, cost: 150, r: 3.8, craft: true, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
-  orderBoard: { name: 'Order Board', lv: 1, cost: 120, r: 3.2, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
+  gardenPlot: { name: 'Garden Plot', lv: 1, cost: 40, r: 3.6, plot: true, blurb: 'Plant & harvest crops', color: '#7a5230' },
+  juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
+  orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 3.2, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
 };
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
@@ -3306,7 +3323,7 @@ function buildingValid(x, z, ignoreId, type) {
   for (const b of blockers) if (b.normDist(x, z) < 1.15) return false;
   if (Math.hypot(x - CAVE.x, z - CAVE.z) < 15) return false;
   if (Math.hypot(x - NEST.x, z - NEST.z) < 14) return false;
-  if (Math.hypot(x - buildSign.position.x, z - buildSign.position.z) < def.r + 3.5) return false;
+  if (pathDist(x, z) < 2.6) return false;
   for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + def.r * 0.75) return false;
   for (const bd of save.buildings) {
     if (bd.id === ignoreId) continue;
@@ -3336,12 +3353,16 @@ function buyBuilding(type) {
   if (!spot) { toast('No open lawn left — drag a building to free some space'); return; }
   save.rings -= def.cost;
   const data = { id: 'b' + Date.now().toString(36) + ((Math.random() * 99) | 0), type, x: spot[0], z: spot[1], rot: 0, task: null, fruitReadyAt: def.farm ? Date.now() + 90000 : 0 };
+  if (def.plot) { data.crop = null; data.plantAt = 0; data.readyAt = 0; }
+  if (def.craft) data.craft = [];
   save.buildings.push(data);
   spawnBuilding(data);
+  if (def.plot) refreshPlotView(data, true);
   bump('pillRings'); updateHUD(); gainXP(15); questEvent('build'); questEvent('build:' + type);
-  selectBuilding(data);
-  toast(`${def.name} placed — tap it and use Move to reposition`);
   persist(); renderTab();
+  closeDrawer();
+  startMove(data, { fresh: true, refund: def.cost });
+  toast(`${def.name} — drag it where you want, then tap the gold tick`);
 }
 
 /* ---------- Selection, rotate, drag ---------- */
@@ -3750,11 +3771,12 @@ function paintGrid(cx, cz) {
   }
   gridGroup.visible = true;
 }
-function startMove(data) {
+function startMove(data, opts) {
   const v = data && buildingViews.get(data.id);
   if (!v) { toast('That cannot be moved'); return; }
   closePicker();
-  moveMode = { data, view: v, ox: data.x, oz: data.z, dragging: false, moved: false };
+  moveMode = { data, view: v, ox: data.x, oz: data.z, dragging: false, moved: false,
+    fresh: !!(opts && opts.fresh), refund: (opts && opts.refund) || 0 };
   data.x = snapGrid(data.x); data.z = snapGrid(data.z);
   v.group.position.set(data.x, groundY(data.x, data.z), data.z);
   v.ring.visible = true;
@@ -3763,6 +3785,10 @@ function startMove(data) {
   $('actBar').classList.remove('show');
   $('moveBar').classList.add('show');
   $('mbName').textContent = BUILDING_DEFS[data.type].name;
+  const hint = $('mbHint');
+  if (hint) hint.textContent = moveMode.fresh
+    ? 'New buy — drag to a green tile · ✗ refunds the rings'
+    : 'Drag to a green tile, then confirm';
   lockCamera();
 }
 function moveDragTo(sx, sy) {
@@ -3786,13 +3812,24 @@ function endMove(ok) {
     d.x = d.gx * GRID; d.z = d.gz * GRID;
     m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
     persist();
+  } else if (m.fresh) {
+    const i = save.buildings.findIndex((b) => b.id === d.id);
+    if (i >= 0) save.buildings.splice(i, 1);
+    removeBuildingView(d.id);
+    save.rings += m.refund;
+    moveMode = null;
+    cameraLocked = false;
+    deselectBuilding();
+    updateHUD(); bump('pillRings'); persist(); renderTab();
+    toast(`Cancelled — ${m.refund} rings refunded`);
+    return;
   } else {
     d.x = m.ox; d.z = m.oz;
     m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
   }
   moveMode = null;
   cameraLocked = false;
-  if (ok) { selectBuilding(d); toast(`${BUILDING_DEFS[d.type].name} moved`); }
+  if (ok) { selectBuilding(d); toast(m.fresh ? `${BUILDING_DEFS[d.type].name} placed` : `${BUILDING_DEFS[d.type].name} moved`); }
   else { deselectBuilding(); toast('Move cancelled'); }
 }
 $('mbOk').addEventListener('click', () => endMove(true));
@@ -4431,6 +4468,7 @@ const RACE_PATH = {
   fly:  [[0, 0], [3, 20], [10, 36], [6, 54], [-2, 70], [-8, 86], [-2, 102], [2, 126]],
 };
 const RACE_UP = new THREE.Vector3(0, 1, 0);
+const HURDLE_W = 0.028, JUMP_PEAK = 3.15;
 
 /* ---------- dedicated race scene: same sky, same light rig ---------- */
 const raceScene = new THREE.Scene();
@@ -4549,19 +4587,29 @@ function buildRaceTrack(key) {
     group.add(bar);
   }
 
+  const hurdles = [];
   if (key === 'run') {
+    const stripeMat = new THREE.MeshPhongMaterial({ color: '#ff8a2a', shininess: 40 });
     for (let u = 0.1; u < 0.95; u += 0.09) {
       const p = curve.getPointAt(u), tan = curve.getTangentAt(u), side = sideAt(u);
+      hurdles.push(u);
       for (const sd of [-1, 1]) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 3.2, 6), whiteMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.85, 6), whiteMat);
         leg.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 - 0.4));
-        leg.position.y += 1.6;
+        leg.position.y += 1.42;
         group.add(leg);
       }
-      const top = new THREE.Mesh(new THREE.BoxGeometry(cfg.width - 0.4, 0.34, 0.3), new THREE.MeshPhongMaterial({ color: '#ff8a2a', shininess: 40 }));
-      top.position.copy(p); top.position.y += 3.15;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(cfg.width - 0.4, 0.4, 0.3), stripeMat);
+      top.position.copy(p); top.position.y += 2.92;
       top.rotation.y = Math.atan2(tan.x, tan.z);
       group.add(top);
+      for (const sd of [-1, 1]) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.62, 0.34), whiteMat);
+        cap.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 - 0.9));
+        cap.position.y += 2.92;
+        cap.rotation.y = Math.atan2(tan.x, tan.z);
+        group.add(cap);
+      }
     }
     // grass tufts + trees along the edges
     for (let i = 0; i < 26; i++) {
@@ -4616,7 +4664,7 @@ function buildRaceTrack(key) {
 
   const start = curve.getPointAt(0.02);
   raceScene.add(group);
-  const rec = { group, curve, start };
+  const rec = { group, curve, start, hurdles };
   raceTracks[key] = rec;
   return rec;
 }
@@ -4841,7 +4889,7 @@ function finishRace() {
 
 /* ---------- per-frame 3D update + chase camera ---------- */
 const _rP = new THREE.Vector3(), _rT = new THREE.Vector3(), _rS = new THREE.Vector3();
-const _camGoal = new THREE.Vector3(), _lookGoal = new THREE.Vector3();
+const _camGoal = new THREE.Vector3(), _lookGoal = new THREE.Vector3(), _camSide = new THREE.Vector3();
 function updateRace3D(dt, t) {
   const w = window.innerWidth, h = window.innerHeight;
   if (Math.abs(raceCam.aspect - w / h) > 0.001) { raceCam.aspect = w / h; raceCam.updateProjectionMatrix(); }
@@ -4867,6 +4915,33 @@ function updateRace3D(dt, t) {
     rr.ch.root.position.set(p.x + side.x * o.lane, p.y + bob, p.z + side.z * o.lane);
     rr.ch.root.rotation.y = Math.atan2(tan.x, tan.z);
     poseRacer(rr, t, r.key, o.base);
+    // hurdles: clean parabolic leap when timed, a clipped stumble when not
+    let arc = 0;
+    if (r.key === 'run' && tr.hurdles && !r.over) {
+      let near = null;
+      for (const uh of tr.hurdles) if (Math.abs(u - uh) < HURDLE_W) { near = uh; break; }
+      if (near !== null) {
+        if (!rr.inJump) {
+          rr.inJump = true;
+          rr.clean = o === r.you ? (o.boost > 0 || o.jump > 0) : true;
+          if (o === r.you && !rr.clean) {
+            o.dist = Math.max(0, o.dist - 1.6);
+            r.msg = 'Clipped the hurdle — tap BOOST!'; r.msgT = 0.9;
+            racePuff(rr.ch.root.position.x, rr.ch.root.position.y + 0.35, rr.ch.root.position.z, '#c9a97a');
+          }
+        }
+        const k = clamp((u - near + HURDLE_W) / (HURDLE_W * 2), 0, 1);
+        arc = Math.sin(Math.PI * k) * (rr.clean ? JUMP_PEAK : 0.9);
+      } else if (rr.inJump) {
+        rr.inJump = false;
+        racePuff(rr.ch.root.position.x, rr.ch.root.position.y + 0.25, rr.ch.root.position.z, '#e6d6b0');
+      }
+    }
+    if (arc > 0.02) {
+      rr.ch.pivot.position.y += arc;
+      rr.ch.model.rotation.x += 0.16;
+      for (const f of rr.ch.feet) { f.rotation.x = -1.2; f.position.y = 0.42; f.position.z = 0.26; }
+    }
     if (o === r.you) { _rP.copy(rr.ch.root.position); _rT.copy(tan); }
   };
   place(r.you, raceRacers[0]);
@@ -4880,12 +4955,15 @@ function updateRace3D(dt, t) {
   }
   updateRacePuffs(dt);
   if (!r.over) {
-    const back = r.key === 'fly' ? 11.5 : 9.8;
-    const up = r.key === 'fly' ? 4.4 : 5.0;
-    _camGoal.copy(_rP).addScaledVector(_rT, -back);
+    // elevated 3/4 rear-side chase: high enough to read all three lanes and the hurdles ahead
+    const back = r.key === 'fly' ? 12.2 : 11.2;
+    const up = r.key === 'fly' ? 7.2 : 8.6;
+    const sideOff = r.key === 'fly' ? 3.4 : 4.6;
+    _camSide.crossVectors(_rT, RACE_UP).normalize();
+    _camGoal.copy(_rP).addScaledVector(_rT, -back).addScaledVector(_camSide, sideOff);
     _camGoal.y += up;
-    _lookGoal.copy(_rP).addScaledVector(_rT, 7);
-    _lookGoal.y += r.key === 'fly' ? 1.6 : 2.1;
+    _lookGoal.copy(_rP).addScaledVector(_rT, 6.5);
+    _lookGoal.y += 1.1;
     if (!r.camInit) { r.camInit = true; raceCam.position.copy(_camGoal); }
     else raceCam.position.lerp(_camGoal, 1 - Math.pow(0.0025, dt));
     raceCam.lookAt(_lookGoal);
@@ -5440,7 +5518,24 @@ const RECIPES = {
 };
 const GOOD_NAME = { berry: 'Garden Berry', peach: 'Sun Peach', grain: 'Star Grain', fish: 'Fish', juice: 'Berry Juice', swim: 'Swim Snack', speed: 'Speed Shake' };
 const CROP_ICON = { berry: ICON.berry(false), peach: ICON.peach, grain: ICON.grain };
-const TREAT_ICON = { juice: ICON.juice, swim: ICON.swim, speed: ICON.run };
+const PANTRY_ICON = {
+  berry: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28.6" rx="9" ry="2.3" fill="#2a4a1e" opacity=".16"/><circle cx="11.4" cy="19.8" r="6" fill="#d62b26"/><circle cx="20.6" cy="19.8" r="6" fill="#c8231f"/><circle cx="16" cy="13.8" r="6.4" fill="#e8392f"/><circle cx="13.6" cy="11.4" r="2.3" fill="#ff8a80" opacity=".85"/><circle cx="18.6" cy="16.6" r="1.4" fill="#ff9b93" opacity=".5"/><path d="M16 7.8c0-2.7 1.9-4.5 4.7-4.7-.2 2.9-1.9 4.5-4.7 4.7z" fill="#4aa838"/><path d="M16 7.8c-2.5-.2-3.9-1.7-4.1-3.9 2.5.2 3.9 1.6 4.1 3.9z" fill="#67c451"/></svg>',
+  peach: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28.4" rx="8.6" ry="2.3" fill="#5a2a10" opacity=".16"/><circle cx="16" cy="18.8" r="10" fill="#ff8a3c"/><path d="M16 8.9c-3.4 2-5.6 5.6-5.6 9.7 0 2 .6 3.8 1.7 5.2-3.1-1.6-5.1-4.8-5.1-8.6 0-4.4 3-8.1 7-9.1z" fill="#ffb066" opacity=".85"/><ellipse cx="12.4" cy="15.2" rx="3" ry="2.1" fill="#ffd9a8" opacity=".7" transform="rotate(-25 12.4 15.2)"/><path d="M16 9c0-3.2 2.2-5.4 5.6-5.6-.2 3.4-2.2 5.4-5.6 5.6z" fill="#4aa838"/><path d="M16 9c-2.8-.2-4.6-2-4.8-4.6 2.8.2 4.6 1.8 4.8 4.6z" fill="#67c451"/></svg>',
+  grain: '<svg viewBox="0 0 32 32"><path d="M16 29V10" stroke="#b8892a" stroke-width="2.8" stroke-linecap="round"/><g fill="#ffd23a" stroke="#e0a800" stroke-width=".7"><ellipse cx="16" cy="7.4" rx="3.1" ry="4.6"/><ellipse cx="11" cy="12.6" rx="2.7" ry="4.2" transform="rotate(-28 11 12.6)"/><ellipse cx="21" cy="12.6" rx="2.7" ry="4.2" transform="rotate(28 21 12.6)"/><ellipse cx="11" cy="20" rx="2.7" ry="4.2" transform="rotate(-28 11 20)"/><ellipse cx="21" cy="20" rx="2.7" ry="4.2" transform="rotate(28 21 20)"/></g><ellipse cx="15" cy="5.9" rx="1.1" ry="1.7" fill="#fff3b0" opacity=".8"/></svg>',
+  fish: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28.8" rx="8.4" ry="2.2" fill="#123a5c" opacity=".16"/><path d="M3.8 17.2c3.2-5 7.4-7.6 12-7.6 3 0 5.4 1 6.9 2.2l4.1-3.1c.6-.4 1.3 0 1.3.7v15.2c0 .7-.7 1.1-1.3.7l-4.1-3.1c-1.5 1.2-3.9 2.2-6.9 2.2-4.6 0-8.8-2.6-12-7.2z" fill="#3fa9ff"/><path d="M3.8 17.2c3.2-5 7.4-7.6 12-7.6 1.3 0 2.6.2 3.7.6-2.5 1.7-4.1 4-4.1 7s1.6 5.3 4.1 7c-1.1.4-2.4.6-3.7.6-4.6 0-8.8-2.6-12-7.6z" fill="#2f8fd6"/><path d="M13.2 12.6c2.3 1.6 3.4 3.5 3.4 4.6s-1.1 3-3.4 4.6c-.8-1.4-1.2-3-1.2-4.6s.4-3.2 1.2-4.6z" fill="#ffe9b8" opacity=".9"/><circle cx="9.2" cy="15.4" r="1.7" fill="#ffffff"/><circle cx="9.5" cy="15.5" r=".85" fill="#123a5c"/><path d="M13.4 9.2c1.4-1.4 3.2-1.8 5.2-1.2-1 1.6-2.4 2.4-4.2 2.6z" fill="#7cc8ff"/></svg>',
+  treats: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28.6" rx="8" ry="2.2" fill="#123a5c" opacity=".16"/><path d="M10.2 11.2h11.6v11.4a4 4 0 0 1-4 4h-3.6a4 4 0 0 1-4-4z" fill="#ffd86b"/><path d="M11.6 12.6h3v13.6h-1.2a2.6 2.6 0 0 1-1.8-1z" fill="#fff3c4" opacity=".75"/><path d="M17.4 12.6h3.2v12.6a2.6 2.6 0 0 1-2.2 1h-1z" fill="#f0a800" opacity=".55"/><rect x="8.9" y="7.2" width="14.2" height="4.2" rx="2.1" fill="#ff9a3c"/><rect x="10.2" y="8" width="11.6" height="1.4" rx=".7" fill="#ffc98a"/><circle cx="16" cy="17.6" r="2.6" fill="#ff5a8a"/><circle cx="15.1" cy="16.7" r=".85" fill="#ffb3c8"/></svg>',
+};
+const TREAT_ART = {
+  juice: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="29.2" rx="8.4" ry="2.2" fill="#2a0f36" opacity=".2"/><path d="M9.6 9.4h12.8l-1.5 16a3.2 3.2 0 0 1-3.2 3h-3.4a3.2 3.2 0 0 1-3.2-3z" fill="#8e2fa8"/><path d="M11 12.9h10l-1.3 12.5a2.4 2.4 0 0 1-2.4 2.2h-2.6a2.4 2.4 0 0 1-2.4-2.2z" fill="#b73ecb"/><path d="M12.7 14.7h2.5l-1 10.3h-1z" fill="#ffffff" opacity=".38"/><path d="M9.6 9.4h12.8l-.3 3.3H9.9z" fill="#ffffff" opacity=".5"/><path d="M19.5 6.1l4.7-3.3 1.3 1.8-4.5 3.1z" fill="#ff5a8a"/><rect x="8.4" y="6.3" width="15.2" height="3.6" rx="1.8" fill="#fff0fb"/><rect x="9.6" y="7.1" width="12.8" height="1.2" rx=".6" fill="#ffffff"/><circle cx="11.8" cy="5.5" r="2.2" fill="#c0225f"/><circle cx="15.2" cy="4.8" r="1.8" fill="#8e1b57"/><circle cx="18.1" cy="5.8" r="1.5" fill="#e0407c"/><circle cx="11.1" cy="4.9" r=".7" fill="#ffffff" opacity=".8"/></svg>',
+  swim: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="29" rx="9" ry="2.3" fill="#123a5c" opacity=".18"/><path d="M4.4 16.4h23.2l-2.3 8.8a5 5 0 0 1-4.9 3.6H11.6a5 5 0 0 1-4.9-3.6z" fill="#2f8fd6"/><path d="M5.9 19.5h20.2l-1.1 3.8H7z" fill="#bfe8ff"/><ellipse cx="16" cy="16.6" rx="11.6" ry="3.9" fill="#e8f7ff"/><ellipse cx="16" cy="16.2" rx="9.6" ry="2.6" fill="#ffffff"/><path d="M6.2 11.2c1.3-2.7 3.5-4.2 6.2-4.4 1.4-.1 2.6.2 3.6.7-2.7 1-4.6 2.7-5.6 4.7-1.7-.2-3.1-.6-4.2-1z" fill="#4aa8e8"/><path d="M11.8 7c2.7-1 5.4-.6 7.2 1l-3.3 4.1c-1.2-2-2.4-3.5-3.9-5.1z" fill="#2f8fd6"/><circle cx="9.3" cy="9.4" r="1.5" fill="#ffffff"/><circle cx="9.6" cy="9.5" r=".75" fill="#123a5c"/><circle cx="22" cy="11.4" r="4.4" fill="#ff9a6a"/><circle cx="20.5" cy="10" r="1.5" fill="#ffc9ae" opacity=".85"/><path d="M22 7.2c0-2 1.3-3.5 3.5-3.7-.1 2.2-1.3 3.5-3.5 3.7z" fill="#4aa838"/><path d="M14.2 4.6c1.5-.6 2.8-.4 3.9.3" stroke="#bfe8ff" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M17.6 2.8c1.5-.6 2.8-.4 3.9.3" stroke="#bfe8ff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>',
+  speed: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="29.2" rx="7.6" ry="2.1" fill="#4a3200" opacity=".2"/><path d="M11.2 10.6h9.6l-1.2 16.2a2.6 2.6 0 0 1-2.6 2.4h-1.9a2.6 2.6 0 0 1-2.6-2.4z" fill="#ffcf3a"/><path d="M16.6 10.6h4.2l-1.2 16.2a2.6 2.6 0 0 1-2.6 2.4h-1.9z" fill="#f0a800"/><path d="M12.5 12.7h2.1l-1 12.8h-1z" fill="#fff3b0" opacity=".7"/><path d="M10.8 10.4h10.4l-.5 3.6H11.3z" fill="#ff8a2a"/><path d="M16 3.4c1.6 0 2.5 1.2 2.3 2.6 1.7-.6 3.1.2 3.3 1.9.2 1.5-.9 2.5-2.4 2.7H12.6c-1.7-.2-2.5-1.5-2.3-2.9.2-1.5 1.5-2.3 3-2.1 0-1.4 1-2.2 2.7-2.2z" fill="#fff6e0"/><circle cx="16" cy="4.8" r="1.9" fill="#ff4d5e"/><circle cx="15.3" cy="4.2" r=".6" fill="#ffb3bc" opacity=".9"/><path d="M16.9 14.6l-2.7 4.1h2.1l-1.3 3.7 3.7-4.9h-2.1l1.7-2.9z" fill="#7a5200"/></svg>',
+};
+const TREAT_ICON = { juice: TREAT_ART.juice, swim: TREAT_ART.swim, speed: TREAT_ART.speed };
+function pantryHTML() {
+  const treats = (save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0);
+  const items = [['berry', 'Garden Berry', save.pantry.berry || 0], ['peach', 'Sun Peach', save.pantry.peach || 0], ['grain', 'Star Grain', save.pantry.grain || 0], ['fish', 'Fish', save.fishStock || 0], ['treats', 'Treats', treats]];
+  return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" title="${nm}">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
+}
 
 function stockOf(k) {
   if (k === 'fish') return save.fishStock || 0;
@@ -5459,12 +5554,91 @@ function canCraft(key) {
 }
 
 /* ---------- plots ---------- */
+const CROP_SPOTS = [[-1.5, -1.4], [1.5, -1.4], [-1.5, 1.4], [1.5, 1.4]];
+function cropStage(d) {
+  const def = CROPS[d.crop];
+  if (!def) return -1;
+  if (d.readyAt && d.readyAt <= Date.now()) return 2;
+  const p = clamp(1 - (d.readyAt - Date.now()) / (def.dur * 1000), 0, 1);
+  return p < 0.34 ? 0 : 1;
+}
+/* one chunky plant, base sitting on y = 0 so it can be dropped on the soil */
+function cropArt(kind, stage) {
+  const g = new THREE.Group();
+  const leaf = (r, col, x, y, z, rz) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lam(col));
+    m.position.set(x, y, z); m.rotation.z = rz || 0;
+    m.scale.set(1.15, 0.6, 1);
+    g.add(m);
+  };
+  const ball = (r, col, x, y, z, shiny, squash) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), shiny
+      ? new THREE.MeshPhongMaterial({ color: col, shininess: 85, specular: '#ffffff' })
+      : lam(col));
+    m.position.set(x, y, z);
+    if (squash) m.scale.set(1, squash, 1);
+    g.add(m);
+    return m;
+  };
+  if (kind === 'berry') {
+    if (stage === 0) {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 5), lam('#4aa838'));
+      st.position.y = 0.4; g.add(st);
+      leaf(0.38, '#67c451', -0.32, 0.86, 0, 0.42);
+      leaf(0.38, '#67c451', 0.32, 0.86, 0, -0.42);
+    } else {
+      const ripe = stage === 2;
+      ball(0.8, ripe ? '#3f9c30' : '#57b842', 0, 1.02, 0);
+      ball(0.62, ripe ? '#48a838' : '#63c34c', -0.66, 0.84, 0.14);
+      ball(0.62, ripe ? '#48a838' : '#63c34c', 0.66, 0.88, -0.14);
+      ball(0.52, ripe ? '#3f9c30' : '#57b842', 0, 1.56, 0.1);
+      const cols = ripe ? ['#e0332a', '#d62b26', '#e8392f', '#c8231f'] : ['#8fd06a', '#7cc45c'];
+      const pts = ripe
+        ? [[-0.55, 1.52, 0.52], [0.52, 1.44, 0.44], [-0.06, 1.98, 0.32], [0.7, 1.9, -0.12], [-0.64, 1.2, -0.42]]
+        : [[-0.36, 1.54, 0.52], [0.42, 1.64, 0.36]];
+      pts.forEach((q, i) => ball(ripe ? 0.35 : 0.23, cols[i % cols.length], q[0], q[1], q[2], true));
+    }
+  } else if (kind === 'peach') {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, stage === 0 ? 0.72 : 1.15, 5), lam('#8a5f2c'));
+    st.position.y = stage === 0 ? 0.36 : 0.58; g.add(st);
+    if (stage === 0) {
+      leaf(0.36, '#67c451', -0.28, 0.74, 0, 0.45);
+      leaf(0.36, '#67c451', 0.28, 0.74, 0, -0.45);
+    } else {
+      const ripe = stage === 2, r = ripe ? 0.9 : 0.62;
+      leaf(r, '#4aa838', 0, ripe ? 1.62 : 1.18, 0);
+      leaf(r * 0.78, '#57b842', -0.66, ripe ? 1.4 : 1.02, 0.22, 0.4);
+      leaf(r * 0.78, '#57b842', 0.64, ripe ? 1.44 : 1.06, -0.22, -0.4);
+      const pc = ripe ? ['#ff9a3c', '#ff8a5a', '#ffb05a'] : ['#9bd06a', '#8ac25c'];
+      const pr = ripe ? 0.52 : 0.25;
+      const pts = ripe ? [[-0.46, 1.55, 0.44], [0.5, 1.66, 0.2], [0.02, 1.3, 0.66]] : [[-0.32, 1.24, 0.44], [0.36, 1.34, 0.26]];
+      pts.forEach((q, i) => ball(pr, pc[i % pc.length], q[0], q[1], q[2], true));
+    }
+  } else {
+    const n = 5, h = stage === 0 ? 0.9 : stage === 1 ? 1.85 : 2.95;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.28 + 0.4, rad = stage === 0 ? 0.3 : 0.44;
+      const bx = Math.cos(a) * rad, bz = Math.sin(a) * rad;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, h, 5), lam(stage === 2 ? '#c9a23a' : '#8fbf4a'));
+      stalk.position.set(bx, h / 2, bz);
+      stalk.rotation.z = Math.cos(a) * 0.12; stalk.rotation.x = -Math.sin(a) * 0.12;
+      g.add(stalk);
+      if (stage === 0) continue;
+      const headCol = stage === 2 ? '#ffd23a' : '#9ccf5e';
+      const hr = stage === 2 ? 0.27 : 0.16;
+      for (let k = 0; k < 3; k++) {
+        ball(hr, headCol, bx + Math.cos(a) * 0.1, h - k * (stage === 2 ? 0.36 : 0.24), bz + Math.sin(a) * 0.1, stage === 2, 1.7);
+      }
+    }
+  }
+  g.scale.setScalar(stage === 0 ? 0.78 : stage === 1 ? 0.76 : 1);
+  return g;
+}
 function refreshPlotView(data, force) {
   const v = buildingViews.get(data.id);
   if (!v) return;
-  const def = CROPS[data.crop];
-  const ripe = !!(def && data.readyAt && data.readyAt <= Date.now());
-  const state = (data.crop || 'none') + (ripe ? ':r' : ':g');
+  const stage = cropStage(data);
+  const state = data.crop ? data.crop + ':' + stage : 'none';
   if (!force && v.cropState === state) return;
   if (v.crop) {
     v.group.remove(v.crop);
@@ -5472,19 +5646,12 @@ function refreshPlotView(data, force) {
     v.crop = null;
   }
   v.cropState = state;
-  if (!def) return;
+  if (stage < 0) return;
   const g = new THREE.Group();
-  for (let i = 0; i < 9; i++) {
-    const cx = ((i % 3) - 1) * 1.55, cz = (Math.floor(i / 3) - 1) * 1.5;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.15, 5), lam(def.leaf));
-    stem.position.set(cx, 1.25, cz); g.add(stem);
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), lam(def.leaf));
-    leaf.position.set(cx, 1.85, cz); g.add(leaf);
-    if (ripe) {
-      const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8),
-        new THREE.MeshPhongMaterial({ color: def.col, shininess: 75, specular: '#ffffff' }));
-      fruit.position.set(cx, 1.86, cz + 0.22); g.add(fruit);
-    }
+  for (const [x, z] of CROP_SPOTS) {
+    const plant = cropArt(data.crop, stage);
+    plant.position.set(x, 0.7, z);
+    g.add(plant);
   }
   v.crop = g;
   v.group.add(g);
@@ -5492,14 +5659,8 @@ function refreshPlotView(data, force) {
 function updatePlots() {
   for (const d of save.buildings) {
     if (d.type !== 'gardenPlot') continue;
-    const v = buildingViews.get(d.id);
-    if (!v) continue;
-    const def = CROPS[d.crop];
-    if (!def) { if (v.crop) v.crop.visible = false; continue; }
-    const now = Date.now();
-    const k = d.readyAt ? clamp(1 - (d.readyAt - now) / (def.dur * 1000), 0, 1) : 0;
+    if (!buildingViews.has(d.id)) continue;
     refreshPlotView(d, false);
-    if (v.crop) { v.crop.visible = true; v.crop.scale.setScalar(0.4 + k * 0.6); }
   }
 }
 function plantCrop(data, key) {
@@ -5599,21 +5760,46 @@ function fillOrder(i) {
 }
 
 /* ---------- starter farm ---------- */
-function ensureFarmStarter() {
-  if (save.farmInit) return;
-  save.farmInit = true;
-  for (const type of ['gardenPlot', 'gardenPlot', 'juiceStand', 'orderBoard']) {
-    const spot = findBuildingSpot(type);
-    if (!spot) continue;
-    const data = { id: 'b' + Date.now().toString(36) + ((Math.random() * 999) | 0), type, x: spot[0], z: spot[1], rot: Math.random() * 6.28, task: null };
-    if (type === 'gardenPlot') { data.crop = null; data.readyAt = 0; }
-    if (type === 'juiceStand') data.craft = [];
+/* the wooden order board lives in the open lawn just off the dock path */
+const ORDER_BOARD_SPOTS = [[-50, 25], [-45, 27], [-56, 24], [-40, 28], [-34, 26], [-58, 29], [-48, 32], [-30, 23]];
+function ensureOrderBoard() {
+  ensureOrders();
+  if (!save.farmClean) {
+    save.farmClean = true;
+    const keep = [];
+    for (const b of save.buildings) {
+      const idlePlot = b.type === 'gardenPlot' && !b.crop;
+      const idleStand = b.type === 'juiceStand' && !(b.craft || []).length;
+      if (idlePlot || idleStand) { removeBuildingView(b.id); continue; }
+      keep.push(b);
+    }
+    save.buildings = keep;
+    persist();
+  }
+  const board = save.buildings.find((b) => b.type === 'orderBoard');
+  if (!board) {
+    let spot = null;
+    for (const [x, z] of ORDER_BOARD_SPOTS) if (buildingValid(x, z, null, 'orderBoard')) { spot = [x, z]; break; }
+    if (!spot) spot = findBuildingSpot('orderBoard');
+    if (!spot) return;
+    const data = { id: 'b' + Date.now().toString(36) + 'ob', type: 'orderBoard', x: spot[0], z: spot[1], rot: 0.7, task: null };
     save.buildings.push(data);
     spawnBuilding(data);
-    if (type === 'gardenPlot') refreshPlotView(data, true);
+    save.boardHome = true;
+    persist();
+    return;
   }
-  ensureOrders();
-  persist();
+  if (!save.boardHome) {
+    for (const [x, z] of ORDER_BOARD_SPOTS) {
+      if (!buildingValid(x, z, board.id, 'orderBoard')) continue;
+      board.x = x; board.z = z; board.rot = 0.7;
+      const v = buildingViews.get(board.id);
+      if (v) { v.group.position.set(x, groundY(x, z), z); v.group.rotation.y = 0.7; }
+      break;
+    }
+    save.boardHome = true;
+    persist();
+  }
 }
 
 /* ---------- board UI ---------- */
@@ -5651,8 +5837,9 @@ function renderBoard() {
     const d = c.data;
     d.craft = d.craft || [];
     $('boardTitle').textContent = 'Juice Stand';
-    $('boardSub').textContent = `${d.craft.length}/3 slots busy · treats give far bigger gains than raw fruit`;
-    const stock = `<div class="bstock">Pantry — Berry ${save.pantry.berry} · Peach ${save.pantry.peach} · Grain ${save.pantry.grain} · Fish ${save.fishStock || 0} · Treats ${(save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0)}</div>`;
+    $('boardSub').textContent = 'Craft crops & fish into big stat treats for your Chao!';
+    const stock = pantryHTML();
+    const slotsLine = `<div class="bslots">${d.craft.length}/3 brewing slots busy</div>`;
     const slots = d.craft.map((sl) => {
       const r = RECIPES[sl.recipe];
       const left = Math.max(0, sl.doneAt - now);
@@ -5662,10 +5849,13 @@ function renderBoard() {
         <button data-collect="${sl.id}" ${left > 0 ? 'disabled' : ''}>${left > 0 ? 'Brewing' : 'Collect'}</button></div>`;
     }).join('');
     const recipes = Object.entries(RECIPES).map(([k, r]) => {
-      const need = Object.entries(r.need).map(([n, q]) => `${q} ${GOOD_NAME[n]}`).join(' + ');
+      const pills = Object.entries(r.need).map(([n, q]) => {
+        const have = stockOf(n), ok = have >= q;
+        return `<span class="ing ${ok ? 'ok' : 'short'}" title="${GOOD_NAME[n]} — ${have} owned, ${q} needed">${PANTRY_ICON[n]}<b>${Math.min(have, q)}/${q}</b></span>`;
+      }).join('');
       const ok = canCraft(k) && d.craft.length < 3;
       return `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
-        <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span>${need} · ${r.dur}s · ${r.blurb}</span></span>
+        <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span class="ingline">${pills}</span><span>${r.dur}s · ${r.blurb}</span></span>
         <button data-craft="${k}" ${ok ? '' : 'disabled'}>Make</button></div>`;
     }).join('');
     const chaoRow = chaos.length
@@ -5677,13 +5867,13 @@ function renderBoard() {
     const feeds = Object.entries(RECIPES).map(([k, r]) => `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
       <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span>+${r.pts} ${statLabel(r.stat)} · +${r.mood} mood</span></span>
       <button data-feed="${k}" ${(save.treats[k] || 0) > 0 && c.sel ? '' : 'disabled'}>Feed</button></div>`).join('');
-    $('boardBody').innerHTML = stock + slots + recipes + chaoRow + feeds;
+    $('boardBody').innerHTML = stock + slotsLine + slots + recipes + chaoRow + feeds;
     return;
   }
   ensureOrders();
   $('boardTitle').textContent = 'Order Board';
   $('boardSub').textContent = 'Fill orders from your pantry and treats for rings and XP';
-  const stock = `<div class="bstock">Pantry — Berry ${save.pantry.berry} · Peach ${save.pantry.peach} · Grain ${save.pantry.grain} · Fish ${save.fishStock || 0}</div>`;
+  const stock = pantryHTML();
   const rows = save.orders.map((o, i) => {
     const items = o.items.map((it) => `${it.n}× ${GOOD_NAME[it.k]}`).join(' + ');
     const ok = o.items.every((it) => stockOf(it.k) >= it.n);
@@ -5851,7 +6041,7 @@ window.addEventListener('pagehide', persist);
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 save.buildings.forEach((d) => spawnBuilding(d));
-ensureFarmStarter();
+ensureOrderBoard();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
 onResize();
