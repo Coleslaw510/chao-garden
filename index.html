@@ -75,9 +75,13 @@
     border: 1.5px solid var(--glass-border);
     box-shadow: 0 10px 40px rgba(20,60,110,0.35);
     -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
-    transform: translateX(calc(100% + 30px)); transition: transform 0.32s cubic-bezier(.2,.9,.25,1);
+    transform: translateX(calc(100% + 140px)); opacity: 0; pointer-events: none; visibility: hidden;
+    transition: transform 0.32s cubic-bezier(.2,.9,.25,1), opacity 0.22s ease, visibility 0s linear 0.32s;
   }
-  #drawer.open { transform: translateX(0); }
+  #drawer.open {
+    transform: translateX(0); opacity: 1; pointer-events: auto; visibility: visible;
+    transition: transform 0.32s cubic-bezier(.2,.9,.25,1), opacity 0.22s ease, visibility 0s;
+  }
   #drawer header { display: flex; align-items: center; padding: 12px 12px 6px 18px; }
   #drawer header h2 { margin: 0; font-size: 19px; font-weight: 800; flex: 1; color: #1f3350; }
   #closeDrawer { width: 34px; height: 34px; border-radius: 17px; border: none; background: rgba(40,90,150,0.12); color: #2a5a8a; font-size: 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -437,7 +441,10 @@ function makeSplatMat(flat, constSplat) {
 }
 const terrainMat = makeSplatMat(false);
 const cliffMat = makeSplatMat(true);
-const rockMat = makeSplatMat(true, [0, 0, 1]);
+// Stone props (boulders, stepping stones, terrace steps, cave frame) get their own plain
+// textured material: no vertex colours and no splat-shader injection, so they can never fall
+// back to a black vertex colour on iOS Safari when a merged batch or a direct mesh lacks one.
+const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: 0xb8a890, roughness: 0.9, metalness: 0, flatShading: true });
 
 /* =====================================================================
    LANDMASS BUILDER: polar-grid grass top + chunky faceted cliff walls
