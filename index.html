@@ -248,7 +248,19 @@
   /* ---------- Race mini-game ---------- */
   #race { position: fixed; inset: 0; z-index: 14; display: none; flex-direction: column; background: linear-gradient(#8fd8ff 0%, #c6ecff 52%, #cdea9f 52%, #9fd06a 100%); touch-action: none; }
   #race.show { display: flex; }
-  #raceCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #raceCanvas { display: none; }
+  #race { background: none; }
+  #raceTap { position: absolute; inset: 0; z-index: 1; }
+  #racePulse { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(16px + var(--sb)); width: min(420px, 70vw); height: 22px; border-radius: 12px; z-index: 3; display: none; background: linear-gradient(180deg, #2f8fe6, #1a5cab); border: 2px solid #a9e2ff; box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 8px 18px rgba(9,42,92,.42); }
+  #race.racing #racePulse { display: block; }
+  #racePulse .pz { position: absolute; top: 2px; bottom: 2px; width: 20%; border-radius: 9px; background: linear-gradient(180deg, #ffe89a, #f59f00); box-shadow: 0 0 12px rgba(255,200,60,.85); }
+  #racePulse .pm { position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -3px; border-radius: 3px; background: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,.95); }
+  #raceBoost { position: absolute; right: calc(18px + var(--sr)); bottom: calc(56px + var(--sb)); z-index: 3; width: 92px; height: 92px; border-radius: 50%; display: none; border: 4px solid #fff6d6; font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: 1px; color: #5a3200; background: radial-gradient(circle at 50% 26%, #fff6d6, #ffd86b 34%, #f59f00 76%, #d98200); box-shadow: inset 0 4px 0 rgba(255,255,255,.85), 0 8px 0 #a35f00, 0 14px 26px rgba(90,50,0,.42); text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+  #race.racing #raceBoost { display: block; }
+  #raceBoost:active { transform: translateY(5px); box-shadow: inset 0 4px 0 rgba(255,255,255,.7), 0 3px 0 #a35f00; }
+  #raceMsg { position: absolute; left: 0; right: 0; top: 24%; text-align: center; z-index: 3; font-weight: 700; font-size: 26px; letter-spacing: 2px; color: #ffffff; text-shadow: 0 3px 0 #1a5cab, 0 0 18px rgba(255,255,255,.75); opacity: 0; transition: opacity .12s; pointer-events: none; }
+  #raceMsg.show { opacity: 1; }
+  #racePodium .pstep img { width: 58px; height: 58px; object-fit: contain; display: block; margin: 0 auto 3px; filter: drop-shadow(0 3px 4px rgba(20,70,130,.25)); }
   #raceTop { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl)); }
   #raceTop .chip { height: 34px; padding: 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #1f3350; background: rgba(255,255,255,.86); border: 1.5px solid #fff; box-shadow: 0 3px 10px rgba(20,60,110,.2); }
   #raceClose { margin-left: auto; width: 34px; height: 34px; border-radius: 17px; border: 0; font-size: 18px; font-weight: 800; color: #2a5a8a; background: rgba(255,255,255,.86); font-family: inherit; }
@@ -345,13 +357,6 @@
   #ccOk { margin-top: 12px; width: 100%; height: 42px; border: 0; border-radius: 14px; font-family: inherit; font-weight: 900; font-size: 14px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); box-shadow: 0 5px 14px rgba(30,110,190,.4); cursor: pointer; }
 
   /* ---------- Tutorial ---------- */
-  #tut { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 9; width: min(340px, 92vw); display: none; gap: 8px; padding: 9px 10px 9px 12px; border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,246,255,.95)); border: 1.5px solid #fff; box-shadow: 0 10px 26px rgba(20,60,110,.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  #tut.show { display: flex; align-items: center; animation: barUp .2s ease both; }
-  #tut .tutTxt { flex: 1; min-width: 0; }
-  #tut b { display: block; font-size: 12.5px; color: #1f2a3c; }
-  #tut span { display: block; font-size: 11px; font-weight: 700; color: #5b7292; line-height: 1.35; }
-  #tutNext { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 900; font-size: 11.5px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); cursor: pointer; }
-  #tutSkip { flex: none; height: 30px; padding: 0 8px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 11px; color: #5b7292; background: rgba(120,150,185,.14); cursor: pointer; }
 
   /* =====================================================================
      GLOSSY CONSOLE THEME — royal blue frames, icy trays, gold trim
@@ -584,6 +589,69 @@
   }
   #lvCard .unlock span { color: var(--gc-navy); font-weight: 600; }
   #lvDone { margin-top: 13px; width: 100%; height: 48px; border-radius: 15px; font-size: 17px; letter-spacing: 1.6px; }
+  /* ---------- Garden board (plots / crafting / orders) ---------- */
+  #board { position: fixed; inset: 0; z-index: 16; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 30, 58, 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #board.show { display: flex; }
+  .bcard {
+    position: relative; width: min(470px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+    padding: 14px 13px 12px; border-radius: 24px;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 34%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 18px 44px rgba(6, 30, 60, 0.55);
+  }
+  .bcard h3 { margin: 0 0 3px; font-size: 17px; font-weight: 700; letter-spacing: 0.6px; color: #ffffff; text-align: center; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.5); }
+  .bcard p { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; color: #d8f2ff; text-align: center; line-height: 1.3; }
+  #boardClose {
+    position: absolute; top: 9px; right: 9px; width: 30px; height: 30px; border-radius: 15px;
+    border: 2px solid #ffd0c8; background: linear-gradient(180deg, #ff8a7a, #d63a2c); color: #ffffff;
+    font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #8d1c12;
+  }
+  #boardBody {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 9px;
+    background: var(--gc-tray); border-radius: 16px;
+    box-shadow: inset 0 3px 8px rgba(31, 74, 125, 0.24), inset 0 -1px 0 #ffffff;
+  }
+  .brow {
+    display: flex; align-items: center; gap: 8px; padding: 7px 8px; margin-bottom: 6px;
+    border-radius: 13px; background: linear-gradient(180deg, #ffffff, #e6f5ff);
+    border: 2px solid #ffffff; box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #b3d9f2;
+  }
+  .brow .ic { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .brow .ic svg { width: 30px; height: 30px; }
+  .brow .meta { flex: 1; min-width: 0; }
+  .brow .meta b { display: block; font-size: 12px; font-weight: 600; color: var(--gc-navy); }
+  .brow .meta span { display: block; font-size: 10px; font-weight: 500; color: #4a6a90; line-height: 1.3; }
+  .brow .bar { height: 6px; border-radius: 3px; background: rgba(31, 74, 125, 0.16); overflow: hidden; margin-top: 4px; }
+  .brow .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ffd86b, #f59f00); }
+  .brow button {
+    flex: none; height: 32px; padding: 0 12px; border-radius: 11px; cursor: pointer;
+    border: 2px solid #fff3c4; background: var(--gc-gold); color: #5a3200;
+    font-family: inherit; font-weight: 700; font-size: 11px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 var(--gc-gold-lip);
+  }
+  .brow button:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
+  .brow button:disabled { opacity: 0.5; filter: saturate(0.4); }
+  .bstock { margin: 1px 2px 8px; font-size: 10.5px; font-weight: 600; color: #1e5fb8; }
+  .bchao { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; }
+  .bchao button { width: 56px; flex: none; padding: 3px; border-radius: 12px; border: 2px solid #ffffff; background: #ffffff; cursor: pointer; box-shadow: 0 3px 0 #b3d9f2; }
+  .bchao button.on { border-color: #f59f00; box-shadow: 0 0 0 2px #ffd86b, 0 3px 0 #b3d9f2; }
+  .bchao img { width: 100%; height: 40px; object-fit: contain; display: block; }
+  .bchao span { display: block; font-size: 8.5px; font-weight: 700; color: var(--gc-navy); text-align: center; }
+
+  #lvCard { width: min(560px, 93vw); }
+  #lvTray .unlocks { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: center; align-items: stretch; }
+  #lvCard .unlock { flex: 1 1 0; min-width: 0; width: auto; padding: 6px 4px 5px; }
+  #lvCard .unlock img, #lvCard .unlock svg { width: 100%; max-width: 58px; height: 54px; object-fit: contain; margin: 0 auto 3px; }
+  #lvCard .unlock span { font-size: 9.5px; line-height: 1.12; }
+  #lvDone {
+    margin-top: 13px; width: 100%; height: 50px; border: 3px solid #fff6d6; border-radius: 16px;
+    font-family: inherit; font-weight: 700; font-size: 18px; letter-spacing: 1.8px; color: #5a3200; cursor: pointer;
+    background: linear-gradient(180deg, #fff6d6 0%, #ffd86b 24%, #f59f00 76%, #d98200 100%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 0 rgba(150, 80, 0, 0.3), 0 6px 0 #a35f00, 0 12px 20px rgba(90, 50, 0, 0.38);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  #lvDone:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #a35f00; }
   #lvConfetti { position: absolute; inset: -30px; overflow: hidden; pointer-events: none; border-radius: 26px; }
   #lvConfetti i {
     position: absolute; top: -14px; width: 7px; height: 11px; border-radius: 2px;
@@ -691,16 +759,6 @@
   .pkRow .pkStat span { color: #7a4a00; }
   .pkEmpty { color: #d8f2ff; }
 
-  /* ---------- Tutorial pill ---------- */
-  #tut {
-    background: linear-gradient(180deg, #3aa7ee 0%, #1e5fb8 100%);
-    border: 2px solid #a9e2ff;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 12px 28px rgba(9, 42, 92, 0.42);
-  }
-  #tut b { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.4); }
-  #tut span { color: #d8f2ff; }
-  #tutNext { background: var(--gc-gold); border: 2px solid #fff3c4; color: #5a3200; box-shadow: 0 2px 0 var(--gc-gold-lip); }
-  #tutSkip { background: rgba(255, 255, 255, 0.18); color: #eaf7ff; border: 1.5px solid rgba(255, 255, 255, 0.4); }
 
   /* ---------- Catch card ---------- */
   .ccCard {
@@ -845,12 +903,6 @@
   <button id="ccOk">Nice!</button>
 </div></div>
 
-<div id="tut">
-  <div class="tutTxt"><b id="tutTitle">Welcome to the garden</b><span id="tutBody">Tap a Chao to say hello</span></div>
-  <button id="tutNext">Next</button>
-  <button id="tutSkip">Skip</button>
-</div>
-
 <div id="drawerBack"></div>
 <aside id="drawer">
   <header>
@@ -871,6 +923,13 @@
 <div id="toast"></div>
 <div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
 
+<div id="board"><div class="bcard">
+  <button id="boardClose" aria-label="Close">&times;</button>
+  <h3 id="boardTitle">Garden Plot</h3>
+  <p id="boardSub">Plant a crop and come back when it is ripe.</p>
+  <div id="boardBody"></div>
+</div></div>
+
 <div id="lvModal"><div id="lvCard">
   <div id="lvConfetti"></div>
   <div id="lvRibbon">
@@ -888,11 +947,14 @@
 </div></div>
 
 <div id="race">
-  <canvas id="raceCanvas"></canvas>
+  <div id="raceTap"></div>
   <div id="raceTop"><div class="chip" id="racePos">1st</div><div class="chip" id="raceDist">0%</div><button id="raceClose" aria-label="Leave race">&times;</button></div>
+  <div id="racePulse"><div class="pz" id="raceZone"></div><div class="pm" id="raceMark"></div></div>
+  <button id="raceBoost">BOOST</button>
+  <div id="raceMsg"></div>
   <div id="racePick"><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
   <div id="raceEnd"><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
-  <div id="raceTapHint">Tap to jump · tap in the green to surge</div>
+  <div id="raceTapHint">Tap anywhere to boost · hit the gold zone for a surge</div>
 </div>
 
 <div id="loading">CHAO GARDEN</div>
@@ -2176,7 +2238,8 @@ function defaultSave() {
   return {
     v: 2, lv: 1, xp: 0, rings: 100, drives: 0, fruit: 3,
     chao: [], buildings: [], hatches: 0, caveTask: null, last: now, lastRace: 0,
-    earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, tutorialDone: false,
+    earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
+    pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
     eggs: [{ id: 'e' + now.toString(36), type: 'sky', dur: 25000, readyAt: now + 25000 }],
     trees: [0, 1, 2, 3].map((i) => ({ readyAt: i === 0 ? now : now + 60000 + i * 15000 })),
     quests: { active: ['hatch1', 'harvest3', 'buildBerry'], prog: { hatch1: 0, harvest3: 0, buildBerry: 0 }, claimed: [] },
@@ -2188,6 +2251,12 @@ if (!save || save.v !== 2) save = defaultSave();
 if (!save.quests || !Array.isArray(save.quests.active)) save.quests = defaultSave().quests;
 if (typeof save.earned !== 'number') save.earned = Math.max(0, save.rings || 0);
 if (!save.fruitMix || typeof save.fruitMix !== 'object') save.fruitMix = { round: save.fruit || 0, gold: 0, berry: 0 };
+if (!save.pantry || typeof save.pantry !== 'object') save.pantry = { berry: 0, peach: 0, grain: 0 };
+for (const k of ['berry', 'peach', 'grain']) if (typeof save.pantry[k] !== 'number') save.pantry[k] = 0;
+if (!save.treats || typeof save.treats !== 'object') save.treats = { juice: 0, swim: 0, speed: 0 };
+for (const k of ['juice', 'swim', 'speed']) if (typeof save.treats[k] !== 'number') save.treats[k] = 0;
+if (typeof save.fishStock !== 'number') save.fishStock = 0;
+if (!Array.isArray(save.orders)) save.orders = [];
 { // while away: chao get a little hungry, never negative
   const mins = clamp((Date.now() - (save.last || Date.now())) / 60000, 0, 60 * 24 * 7);
   for (const c of save.chao) { c.hunger = clamp(c.hunger + mins / 4, 0, 100); if (c.hunger > 70) c.happy = clamp(c.happy - mins / 12, 5, 100); }
@@ -2545,6 +2614,11 @@ const ICON = {
   butterfly: '<svg viewBox="0 0 32 32"><path d="M16 16C10 6 2 8 3 15c.7 5 7 6 13 3z" fill="#ff9ad0"/><path d="M16 16c6-10 14-8 13-1-.7 5-7 6-13 3z" fill="#9ad4ff"/><path d="M16 16C11 24 4 23 5 18c.6-3.6 6-4 11-2z" fill="#ffc2e2"/><path d="M16 16c5 8 12 7 11 2-.6-3.6-6-4-11-2z" fill="#c2e6ff"/><rect x="15.3" y="10" width="1.4" height="13" rx="0.7" fill="#5a4a3a"/></svg>',
   flag: '<svg viewBox="0 0 32 32"><rect x="8" y="3" width="2.6" height="26" rx="1.2" fill="#8a97a8"/><path d="M10.6 4.5h16l-4 6l4 6h-16z" fill="#ff8a2a"/></svg>',
   star: '<svg viewBox="0 0 32 32"><path d="M16 3.5l3.9 8.4l9.1 1.1l-6.7 6.3l1.8 9l-8.1-4.5l-8.1 4.5l1.8-9l-6.7-6.3l9.1-1.1z" fill="#ffc915" stroke="#e0a800" stroke-width="1.6"/></svg>',
+  sprout: '<svg viewBox="0 0 32 32"><path d="M16 29V14" stroke="#4aa838" stroke-width="3" stroke-linecap="round"/><path d="M16 17c-6 0-9-3-9-8 5 0 9 3 9 8z" fill="#67c451"/><path d="M16 14c6-1 9-4 9-9-5 0-9 3-9 9z" fill="#4aa838"/><rect x="8" y="26" width="16" height="3.4" rx="1.6" fill="#8a5a30"/></svg>',
+  peach: '<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="9.5" fill="#ff9a3c"/><circle cx="13" cy="16" r="4" fill="#ffc46b" opacity=".7"/><path d="M16 9c0-3 2-5 5-5-1 4-2 5-5 5z" fill="#4aa838"/></svg>',
+  grain: '<svg viewBox="0 0 32 32"><path d="M16 28V9" stroke="#c9a23a" stroke-width="2.6" stroke-linecap="round"/><g fill="#ffd23a"><ellipse cx="16" cy="8" rx="3" ry="4.4"/><ellipse cx="11" cy="13" rx="2.6" ry="4" transform="rotate(-25 11 13)"/><ellipse cx="21" cy="13" rx="2.6" ry="4" transform="rotate(25 21 13)"/><ellipse cx="11" cy="21" rx="2.6" ry="4" transform="rotate(-25 11 21)"/><ellipse cx="21" cy="21" rx="2.6" ry="4" transform="rotate(25 21 21)"/></g></svg>',
+  juice: '<svg viewBox="0 0 32 32"><path d="M9 10h14l-2 17a3 3 0 01-3 2.6h-4A3 3 0 0111 27z" fill="#ff9a3c"/><path d="M9.6 14h12.8l-.6 5H10.2z" fill="#ffd23a"/><rect x="8" y="7" width="16" height="3.6" rx="1.8" fill="#ffffff"/><path d="M22 6l5-3v5z" fill="#4aa838"/></svg>',
+  board: '<svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" rx="3" fill="#c8a06a"/><rect x="8" y="8" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="15" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="22" width="10" height="3.4" rx="1.4" fill="#fffdf2"/></svg>',
 };
 const EGG_ART = { sky: '#8fd8f5', yellow: '#ffe04a', pink: '#ff9aa6', mint: '#8fe8b6', lavender: '#c3aaff', twoTone: '#a9e4ff' };
 const UNLOCK_ART = {
@@ -2702,8 +2776,13 @@ function showNextLevel() {
   closePop();
   const row = levelRow(lv);
   $('lvNumBig').textContent = lv;
-  const cards = [{ art: ICON.chao, label: `Chao cap ${row.cap}` }, { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
+  const bust = chaoBust();
+  let cards = [{ art: bust ? `<img src="${bust}" alt="">` : ICON.chao, label: `Chao cap ${row.cap}` },
+    { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
     .concat(row.unlocks.map((u) => ({ art: unlockArt(u), label: u })));
+  if (cards.length > 5) {
+    cards = cards.slice(0, 4).concat([{ art: ICON.star, label: `+${cards.length - 4} more` }]);
+  }
   $('lvUnlocks').innerHTML = cards.map((c) => `<div class="unlock">${c.art}<span>${c.label}</span></div>`).join('');
   $('lvConfetti').innerHTML = confettiHTML();
   $('lvModal').classList.add('show');
@@ -3023,6 +3102,9 @@ const BUILDING_DEFS = {
   powerBench: { name: 'Power Weight Bench', lv: 4, cost: 200, r: 4, blurb: 'Power training · +Power', color: '#ff4d5e', task: { dur: 75, stat: 'power', label: 'Lifting', rings: [25, 50], xp: 16 } },
   goldBerryPatch: { name: 'Gold Berry Patch', lv: 5, cost: 300, r: 4, farm: true, gold: true, blurb: 'Gold berries every 120s', color: '#f2b81b' },
   raceCave: { name: 'Race Cave', lv: 1, cost: 0, r: 0, blurb: 'Race session · +Run', color: '#5a4a3a', task: { dur: 60, stat: 'run', label: 'Racing', rings: [40, 80], xp: 25 } },
+  gardenPlot: { name: 'Garden Plot', lv: 1, cost: 90, r: 3.6, plot: true, blurb: 'Plant & harvest crops', color: '#7a5230' },
+  juiceStand: { name: 'Juice Stand', lv: 1, cost: 150, r: 3.8, craft: true, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
+  orderBoard: { name: 'Order Board', lv: 1, cost: 120, r: 3.2, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
 };
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
@@ -3124,6 +3206,66 @@ function makeBuildingModel(type) {
     }
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), new THREE.MeshLambertMaterial({ color: '#ff4d5e', side: THREE.DoubleSide }));
     flag.position.set(-2.9, 2.6, 0); g.add(flag);
+  } else if (type === 'gardenPlot') {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.55, 6.4), lam('#7a5230'));
+    bed.position.y = 0.28; g.add(bed);
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 5.8), lam('#5b3a20'));
+    soil.position.y = 0.6; g.add(soil);
+    for (let i = 0; i < 3; i++) {
+      const furrow = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.1, 0.45), lam('#452c17'));
+      furrow.position.set(0, 0.71, (i - 1) * 1.5); g.add(furrow);
+    }
+    for (const sd of [-1, 1]) {
+      for (const t of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 1.9, 6), lam('#c8a06a'));
+        post.position.set(sd * 3.2, 0.95, t * 3.1); g.add(post);
+      }
+      const railA = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 6.4), lam('#d8b07a'));
+      railA.position.set(sd * 3.2, 1.4, 0); g.add(railA);
+      const railB = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.15, 0.13), lam('#d8b07a'));
+      railB.position.set(0, 1.4, sd * 3.1); g.add(railB);
+    }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 0.12), lam('#e8c48a'));
+    sign.position.set(0, 2.0, 3.25); g.add(sign);
+  } else if (type === 'juiceStand') {
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 3.0), lam('#f0d9a8'));
+    counter.position.y = 0.75; g.add(counter);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.24, 3.3), lam('#c58a4a'));
+    top.position.y = 1.6; g.add(top);
+    for (const sd of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 4.4, 6), lam('#c8a06a'));
+      post.position.set(sd * 2.7, 2.2, -1.2); g.add(post);
+    }
+    for (let i = 0; i < 6; i++) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 3.2), lam(i % 2 ? '#ffffff' : '#ff6a5a'));
+      stripe.position.set(-2.4 + i * 0.95, 4.4, 0.2); stripe.rotation.x = -0.18; g.add(stripe);
+    }
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.6, 1.5, 12), new THREE.MeshPhongMaterial({ color: '#ff9a3c', shininess: 90, specular: '#ffffff', transparent: true, opacity: 0.94 }));
+    jar.position.set(-1.4, 2.5, 0.2); g.add(jar);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.18, 12), lam('#ffd23a'));
+    lid.position.set(-1.4, 3.3, 0.2); g.add(lid);
+    for (let i = 0; i < 3; i++) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.6, 10), new THREE.MeshPhongMaterial({ color: '#ffffff', shininess: 60 }));
+      cup.position.set(0.4 + i * 0.8, 2.02, 0.5); g.add(cup);
+    }
+    const board = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 0.14), lam('#ffd86b'));
+    board.position.set(0, 3.5, -1.5); g.add(board);
+  } else if (type === 'orderBoard') {
+    for (const sd of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 4.6, 7), lam('#a8702f'));
+      post.position.set(sd * 1.9, 2.3, 0); g.add(post);
+    }
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.8, 0.28), lam('#c8a06a'));
+    panel.position.set(0, 3.1, 0); g.add(panel);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.3, 1.1), lam('#8a5a30'));
+    roof.position.set(0, 4.65, 0.15); roof.rotation.x = -0.12; g.add(roof);
+    for (let i = 0; i < 3; i++) {
+      const paper = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 0.06), new THREE.MeshLambertMaterial({ color: '#fffdf2' }));
+      paper.position.set(-1.35 + i * 1.35, 3.15, 0.2);
+      paper.rotation.z = (i - 1) * 0.05; g.add(paper);
+      const pin = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshPhongMaterial({ color: '#e04a3a', shininess: 70 }));
+      pin.position.set(-1.35 + i * 1.35, 3.85, 0.28); g.add(pin);
+    }
   }
   g.traverse((o) => { if (o.isMesh && !o.geometry.attributes.color) { const n = o.geometry.attributes.position.count; o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); } });
   return g;
@@ -3189,7 +3331,7 @@ function buyBuilding(type) {
   const def = BUILDING_DEFS[type];
   if (save.lv < def.lv) { toast(`${def.name} unlocks at LV ${def.lv}`); return; }
   if (save.rings < def.cost) { toast('Not enough rings'); return; }
-  if (save.buildings.length >= 12) { toast('The garden is full — no room for more buildings'); return; }
+  if (save.buildings.length >= 18) { toast('The garden is full — no room for more buildings'); return; }
   const spot = findBuildingSpot(type);
   if (!spot) { toast('No open lawn left — drag a building to free some space'); return; }
   save.rings -= def.cost;
@@ -3285,7 +3427,6 @@ function assignTask(data, forced) {
   const spot = spotNearBuilding(data, ch);
   if (spot) { ch.seek = null; ch.target = spot; }
   questEvent('train');
-  tutEvent('train');
   toast(`${ch.name} heads to the ${def.name}`);
   persist();
   return true;
@@ -3480,6 +3621,12 @@ function cheerTask(data) {
 let actBuilding = null, pkTarget = null;
 function actPrimaryLabel(data) {
   const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.plot) {
+    if (!data.crop) return 'Plant';
+    return (data.readyAt || 0) <= now ? 'Harvest' : fmtTime((data.readyAt || now) - now);
+  }
+  if (def.craft) return 'Craft';
+  if (def.orders) return 'Orders';
   if (def.farm) return (data.fruitReadyAt || 0) <= now ? 'Harvest' : fmtTime((data.fruitReadyAt || now) - now);
   if (data.task) return data.task.endAt <= now ? 'Collect' : 'Cheer';
   return 'Train';
@@ -3489,12 +3636,21 @@ function refreshActBar(data) {
   const def = BUILDING_DEFS[data.type];
   if (!def) return;
   $('abName').textContent = def.name;
-  $('abEff').textContent = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s` : (def.gold ? 'Gold berries' : 'Berries');
+  $('abEff').textContent = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s`
+    : def.plot ? 'Crops & pantry' : def.craft ? 'Chao Treats' : def.orders ? 'Rings & XP'
+    : def.gold ? 'Gold berries' : 'Berries';
   $('abActLabel').textContent = actPrimaryLabel(data);
 }
 function actPrimary(data) {
   if (!data) return;
   const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.plot) {
+    if (data.crop && (data.readyAt || 0) <= now) harvestPlot(data);
+    else openBoardUI('plot', data);
+    refreshActBar(data); return;
+  }
+  if (def.craft) { openBoardUI('stand', data); return; }
+  if (def.orders) { openBoardUI('board', data); return; }
   if (def.farm) {
     if ((data.fruitReadyAt || 0) > now) { harvestPatch(data); return; }
     harvestPatch(data); refreshActBar(data); return;
@@ -3644,6 +3800,10 @@ $('mbNo').addEventListener('click', () => endMove(false));
 
 function buildingTap(data) {
   selectBuilding(data);
+  const def = BUILDING_DEFS[data.type] || {};
+  if (def.plot) openBoardUI('plot', data);
+  else if (def.craft) openBoardUI('stand', data);
+  else if (def.orders) openBoardUI('board', data);
 }
 
 /* =====================================================================
@@ -3808,7 +3968,6 @@ function updateFeedFruits(dt, t) {
    PETTING
    ===================================================================== */
 function petChao(ch) {
-  tutEvent('pet');
   if (!ch || ch.petCd > 0) return;
   ch.petCd = 1.3;
   ch.data.happy = clamp(ch.data.happy + 6, 0, 100);
@@ -4086,7 +4245,7 @@ function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
     <span class="artwrap">${lead}</span>
     <span class="sub">${sub}</span>${price}${badge}</button>`;
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag };
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 const TABS = {
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
@@ -4225,6 +4384,24 @@ function syncAllBadges() {
       active.add(key);
       syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 4.6, d.z).clone(), () => harvestPatch(d), ICON.berry(!!def.gold));
     }
+    if (d.type === 'gardenPlot' && d.crop && d.readyAt && d.readyAt <= now) {
+      const key = 'crop:' + d.id;
+      active.add(key);
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.0, d.z).clone(), () => harvestPlot(d), ICON.sprout);
+    }
+    if (d.type === 'juiceStand' && (d.craft || []).some((c) => c.doneAt <= now)) {
+      const key = 'craft:' + d.id;
+      active.add(key);
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.2, d.z).clone(), () => openBoardUI('stand', d), ICON.juice);
+    }
+    if (d.type === 'orderBoard') {
+      ensureOrders();
+      if (save.orders.some((o) => o.items.every((it) => stockOf(it.k) >= it.n))) {
+        const key = 'order:' + d.id;
+        active.add(key);
+        syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.4, d.z).clone(), () => openBoardUI('board', d), ICON.board);
+      }
+    }
     if (d.task) {
       const key = 'task:' + d.id;
       active.add(key);
@@ -4241,25 +4418,286 @@ function syncAllBadges() {
 /* =====================================================================
    RACE CAVE MINI-GAME — sunny retro side-scroller, one thumb
    ===================================================================== */
-let raceActive = false, race = null, raceRAF = 0, raceCtx = null, raceDPR = 1, racePickChao = null, raceLast = 0;
-const raceEl = $('race'), raceCanvas = $('raceCanvas');
+let raceActive = false, race = null, racePickChao = null;
+const raceEl = $('race');
 const COURSES = {
-  run:  { name: 'Run',  stat: 'run',  label: 'Green Hills', sky: ['#8ed8ff', '#dff4ff'], ground: ['#a8dd6a', '#79bd45'], accent: '#ff8a2a' },
-  swim: { name: 'Swim', stat: 'swim', label: 'Blue Lagoon', sky: ['#7fd0ff', '#d8f2ff'], ground: ['#57b8e8', '#2a86bd'], accent: '#3fa9ff' },
-  fly:  { name: 'Fly',  stat: 'fly',  label: 'Sky Hoops',   sky: ['#6cc6ff', '#eaf8ff'], ground: ['#c9ecff', '#95d4f4'], accent: '#a77bff' },
+  run:  { name: 'Run',  stat: 'run',  label: 'Green Hills', accent: '#ff8a2a', y: 0.02, width: 10 },
+  swim: { name: 'Swim', stat: 'swim', label: 'Blue Lagoon', accent: '#3fa9ff', y: 0.55, width: 10 },
+  fly:  { name: 'Fly',  stat: 'fly',  label: 'Sky Hoops',   accent: '#a77bff', y: 7.4,  width: 11 },
 };
-function shade(hex, amt) {
-  const h = hex.replace('#', '');
-  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
-  const r = clamp(((n >> 16) & 255) + amt, 0, 255), g2 = clamp(((n >> 8) & 255) + amt, 0, 255), b = clamp((n & 255) + amt, 0, 255);
-  return 'rgb(' + r + ',' + g2 + ',' + b + ')';
+const RACE_PATH = {
+  run:  [[0, 0], [0, 18], [7, 34], [3, 52], [-6, 68], [0, 84], [9, 100], [9, 124]],
+  swim: [[0, 0], [-4, 16], [-2, 32], [6, 46], [8, 62], [0, 78], [-6, 94], [-4, 120]],
+  fly:  [[0, 0], [3, 20], [10, 36], [6, 54], [-2, 70], [-8, 86], [-2, 102], [2, 126]],
+};
+const RACE_UP = new THREE.Vector3(0, 1, 0);
+
+/* ---------- dedicated race scene: same sky, same light rig ---------- */
+const raceScene = new THREE.Scene();
+raceScene.fog = new THREE.Fog('#c3e8ff', 230, 640);
+const raceCam = new THREE.PerspectiveCamera(54, 1, 0.4, 1800);
+raceCam.position.set(0, 18, 34);
+raceScene.add(new THREE.HemisphereLight('#d7f0ff', '#7fb04a', 1.7));
+const raceSun = new THREE.DirectionalLight('#fff2d8', 2.7);
+raceSun.position.set(70, 110, 55); raceScene.add(raceSun);
+const raceFill = new THREE.DirectionalLight('#cfe6ff', 0.55);
+raceFill.position.set(-60, 45, -70); raceScene.add(raceFill);
+const raceSky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `varying vec3 vP;
+    void main(){
+      float h = normalize(vP).y;
+      vec3 top = vec3(0.16, 0.52, 0.90), mid = vec3(0.38, 0.70, 0.96), hor = vec3(0.78, 0.92, 0.99);
+      vec3 c = mix(hor, mid, smoothstep(0.0, 0.18, h));
+      c = mix(c, top, smoothstep(0.18, 0.75, h));
+      gl_FragColor = vec4(c, 1.0);
+    }`
+}));
+raceSky.renderOrder = -10; raceScene.add(raceSky);
+
+/* ---------- track textures ---------- */
+function raceTex(kind) {
+  const c = makeCanvas(128, 128), g = c.getContext('2d');
+  if (kind === 'grass') {
+    g.fillStyle = '#79c34a'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#e6d6a6'; g.fillRect(20, 0, 88, 128);
+    g.fillStyle = '#d8c592';
+    for (let i = 0; i < 30; i++) g.fillRect(22 + Math.random() * 84, Math.random() * 128, 3, 3);
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    for (let y = 0; y < 128; y += 34) { g.fillRect(22, y, 6, 17); g.fillRect(100, y, 6, 17); }
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(62, 0, 4, 128);
+  } else if (kind === 'water') {
+    const grd = g.createLinearGradient(0, 0, 128, 0);
+    grd.addColorStop(0, '#2fb3d8'); grd.addColorStop(.5, '#63dcf4'); grd.addColorStop(1, '#2fb3d8');
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3;
+    for (let y = 6; y < 128; y += 26) {
+      g.beginPath();
+      for (let x = 0; x <= 128; x += 16) g.lineTo(x, y + Math.sin(x / 18 + y) * 4);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(20, 0, 5, 128); g.fillRect(103, 0, 5, 128);
+  } else {
+    g.fillStyle = '#eaf4fd'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#d3e5f4';
+    for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, 8 + Math.random() * 14, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(22, 0, 5, 128); g.fillRect(101, 0, 5, 128);
+    g.fillStyle = 'rgba(255,216,107,.8)';
+    for (let y = 0; y < 128; y += 40) g.fillRect(60, y, 8, 20);
+  }
+  const t = toTex(c, true);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
 }
-function raceResize() {
-  raceDPR = Math.min(window.devicePixelRatio || 1, 2);
-  raceCanvas.width = Math.floor(window.innerWidth * raceDPR);
-  raceCanvas.height = Math.floor(window.innerHeight * raceDPR);
-  raceCtx = raceCanvas.getContext('2d');
+function ribbonGeo(curve, width, lift) {
+  const N = 150, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const p = curve.getPointAt(u), tan = curve.getTangentAt(u);
+    const side = new THREE.Vector3().crossVectors(tan, RACE_UP).normalize();
+    const a = p.clone().addScaledVector(side, width / 2);
+    const b2 = p.clone().addScaledVector(side, -width / 2);
+    pos.push(a.x, a.y + lift, a.z, b2.x, b2.y + lift, b2.z);
+    uv.push(0, u * 16, 1, u * 16);
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
+const raceTracks = {};
+function buildRaceTrack(key) {
+  if (raceTracks[key]) return raceTracks[key];
+  const cfg = COURSES[key];
+  const group = new THREE.Group();
+  const pts = RACE_PATH[key].map((p, i) => new THREE.Vector3(p[0], cfg.y + (key === 'fly' ? Math.sin(i * 1.1) * 1.5 : 0), p[1]));
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
+  const groundCol = key === 'run' ? '#79c34a' : key === 'swim' ? '#28a5cc' : '#eef7ff';
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), new THREE.MeshLambertMaterial({ color: groundCol }));
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.set(0, cfg.y - 0.08, 62);
+  group.add(plane);
+  const ribbonMat = new THREE.MeshPhongMaterial({
+    map: raceTex(key === 'run' ? 'grass' : key === 'swim' ? 'water' : 'cloud'),
+    shininess: key === 'swim' ? 90 : 22,
+    specular: key === 'swim' ? '#ffffff' : '#3a3a3a',
+    side: THREE.DoubleSide,
+  });
+  group.add(new THREE.Mesh(ribbonGeo(curve, cfg.width, 0.05), ribbonMat));
+
+  const whiteMat = new THREE.MeshPhongMaterial({ color: '#ffffff', shininess: 45, specular: '#ffffff' });
+  const goldMat = new THREE.MeshPhongMaterial({ color: '#ffcf3a', emissive: '#7a5200', shininess: 95, specular: '#fff6c0' });
+  const woodMat = new THREE.MeshLambertMaterial({ color: '#b98a52' });
+  const sideAt = (u) => new THREE.Vector3().crossVectors(curve.getTangentAt(u), RACE_UP).normalize();
+
+  // start + finish gates
+  for (const u of [0.008, 0.992]) {
+    const p = curve.getPointAt(u), tan = curve.getTangentAt(u), side = sideAt(u);
+    for (const sd of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 5.4, 8), whiteMat);
+      post.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 + 0.7));
+      post.position.y += 2.7;
+      group.add(post);
+    }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(cfg.width + 1.9, 0.75, 0.55), goldMat);
+    bar.position.copy(p); bar.position.y += 5.2;
+    bar.rotation.y = Math.atan2(tan.x, tan.z);
+    group.add(bar);
+  }
+
+  if (key === 'run') {
+    for (let u = 0.1; u < 0.95; u += 0.09) {
+      const p = curve.getPointAt(u), tan = curve.getTangentAt(u), side = sideAt(u);
+      for (const sd of [-1, 1]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 3.2, 6), whiteMat);
+        leg.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 - 0.4));
+        leg.position.y += 1.6;
+        group.add(leg);
+      }
+      const top = new THREE.Mesh(new THREE.BoxGeometry(cfg.width - 0.4, 0.34, 0.3), new THREE.MeshPhongMaterial({ color: '#ff8a2a', shininess: 40 }));
+      top.position.copy(p); top.position.y += 3.15;
+      top.rotation.y = Math.atan2(tan.x, tan.z);
+      group.add(top);
+    }
+    // grass tufts + trees along the edges
+    for (let i = 0; i < 26; i++) {
+      const u = (i + 0.5) / 26, p = curve.getPointAt(u), side = sideAt(u), sd = i % 2 ? 1 : -1;
+      const g2 = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 3.4, 6), woodMat);
+      trunk.position.y = 1.7; g2.add(trunk);
+      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: i % 3 ? '#4fae3e' : '#67c451' }));
+      leaf.position.y = 4.3; g2.add(leaf);
+      g2.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 + 4 + (i % 4)));
+      g2.position.y = cfg.y;
+      group.add(g2);
+    }
+  } else if (key === 'swim') {
+    for (let u = 0.06; u < 0.97; u += 0.055) {
+      const p = curve.getPointAt(u), side = sideAt(u);
+      for (const sd of [-1, 1]) {
+        const buoy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshPhongMaterial({ color: u * 10 % 2 < 1 ? '#ff5a4a' : '#ffffff', shininess: 70 }));
+        buoy.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 - 0.2));
+        buoy.position.y += 0.35;
+        group.add(buoy);
+      }
+    }
+    // floating rocks for depth
+    for (let i = 0; i < 10; i++) {
+      const u = (i + 0.5) / 10, p = curve.getPointAt(u), side = sideAt(u), sd = i % 2 ? 1 : -1;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.5, 0), new THREE.MeshLambertMaterial({ color: '#9aa6b2' }));
+      rock.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 + 5 + (i % 4)));
+      rock.position.y = cfg.y - 0.4;
+      group.add(rock);
+    }
+  } else {
+    for (let u = 0.09; u < 0.96; u += 0.085) {
+      const p = curve.getPointAt(u);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.34, 10, 26), goldMat);
+      ring.position.copy(p); ring.position.y += 2.2;
+      ring.rotation.y = Math.atan2(curve.getTangentAt(u).x, curve.getTangentAt(u).z);
+      group.add(ring);
+    }
+    // floating cliff chunks below the corridor
+    for (let i = 0; i < 16; i++) {
+      const u = (i + 0.5) / 16, p = curve.getPointAt(u), side = sideAt(u), sd = i % 2 ? 1 : -1;
+      const cliff = new THREE.Mesh(new THREE.BoxGeometry(6 + (i % 3) * 3, 7 + (i % 4) * 3, 7), new THREE.MeshLambertMaterial({ color: '#b8a890' }));
+      cliff.position.copy(p).addScaledVector(side, sd * (cfg.width / 2 + 6 + (i % 5) * 2));
+      cliff.position.y = cfg.y - 5;
+      group.add(cliff);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(6.2 + (i % 3) * 3, 0.9, 7.2), new THREE.MeshLambertMaterial({ color: '#79c34a' }));
+      cap.position.copy(cliff.position); cap.position.y += 3.6 + (i % 4) * 1.5;
+      group.add(cap);
+    }
+  }
+
+  const start = curve.getPointAt(0.02);
+  raceScene.add(group);
+  const rec = { group, curve, start };
+  raceTracks[key] = rec;
+  return rec;
+}
+
+/* ---------- racers ---------- */
+const raceRacers = [];
+function clearRacers() {
+  for (const rr of raceRacers) raceScene.remove(rr.ch.root);
+  raceRacers.length = 0;
+}
+function makeRaceRacer(color, lane, name, isYou, phase) {
+  const ch = buildChao({ color });
+  scene.remove(ch.root);
+  ch.root.remove(ch.hit); ch.root.remove(ch.ring); ch.root.remove(ch.ripple);
+  ch.root.position.set(0, 0, 0);
+  raceScene.add(ch.root);
+  const rec = { ch, lane, name, isYou, phase: phase || 0, dist: 0 };
+  raceRacers.push(rec);
+  return rec;
+}
+function poseRacer(rr, t, key, speed) {
+  const b = rr.ch, ph = t * (7 + speed * 0.5) + rr.phase, sw = Math.sin(ph);
+  if (key === 'fly') {
+    b.pivot.position.y = 0.12 + Math.sin(ph * 0.5) * 0.12;
+    b.model.rotation.x = -0.26;
+    b.model.rotation.z = Math.sin(ph * 0.5) * 0.1;
+    for (const w of b.wings) w.rotation.z = (w.userData.side > 0 ? -1 : 1) * (0.35 + Math.sin(ph * 2) * 0.45);
+    for (const a of b.arms) a.rotation.x = -0.55;
+    for (const f of b.feet) { f.position.z = 0.1; f.position.y = 0.13; f.rotation.x = 0.55; }
+  } else if (key === 'swim') {
+    b.pivot.position.y = 0.04;
+    b.model.rotation.x = 0.14;
+    b.model.rotation.z = 0;
+    for (const a of b.arms) a.rotation.x = sw * 0.9;
+    for (const f of b.feet) { f.rotation.x = 0; f.position.y = 0.13; f.position.z = 0.1 + sw * 0.2; }
+    for (const w of b.wings) w.rotation.z = Math.sin(ph * 2) * 0.22;
+  } else {
+    b.pivot.position.y = Math.abs(sw) * 0.1;
+    b.model.rotation.x = 0.1;
+    b.model.rotation.z = 0;
+    b.arms[0].rotation.x = -sw * 0.7; b.arms[1].rotation.x = sw * 0.7;
+    b.feet[0].rotation.x = 0; b.feet[1].rotation.x = 0;
+    b.feet[0].position.z = 0.1 + sw * 0.24; b.feet[1].position.z = 0.1 - sw * 0.24;
+    b.feet[0].position.y = 0.13 + Math.max(0, sw) * 0.12;
+    b.feet[1].position.y = 0.13 + Math.max(0, -sw) * 0.12;
+    for (const w of b.wings) w.rotation.z = Math.sin(ph * 1.5) * 0.24;
+  }
+}
+
+/* ---------- dust / splash puffs ---------- */
+const racePuffs = [];
+{
+  const pg = new THREE.SphereGeometry(0.26, 8, 6);
+  for (let i = 0; i < 30; i++) {
+    const m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; raceScene.add(m);
+    racePuffs.push({ m, life: 0, vx: 0, vy: 0, vz: 0 });
+  }
+}
+function racePuff(x, y, z, col) {
+  for (const p of racePuffs) {
+    if (p.life > 0) continue;
+    p.m.position.set(x, y, z); p.m.visible = true; p.m.material.color.set(col);
+    p.life = 0.6; p.vx = rr(-1.3, 1.3); p.vy = rr(0.7, 2.0); p.vz = rr(-1.3, 1.3);
+    p.m.scale.setScalar(1); p.m.material.opacity = 0.72;
+    return;
+  }
+}
+function updateRacePuffs(dt) {
+  for (const p of racePuffs) {
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.m.visible = false; continue; }
+    p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+    p.vy -= 1.8 * dt;
+    p.m.scale.setScalar(1 + (0.6 - p.life) * 2.4);
+    p.m.material.opacity = Math.max(0, p.life / 0.6) * 0.7;
+  }
+}
+
+/* ---------- picker / lifecycle ---------- */
 function openRacePicker(ch) {
   const pick = ch && chaos.includes(ch) ? ch : (selected && chaos.includes(selected) ? selected : chaos.find((c) => !c.busy));
   if (!pick) { toast('Hatch a Chao before racing'); return; }
@@ -4267,7 +4705,7 @@ function openRacePicker(ch) {
   racePickChao = pick;
   closePop();
   closeDrawer();
-  $('racePickSub').textContent = `${pick.name} is warmed up. Your Chao's stats set the pace — tap in the green to surge.`;
+  $('racePickSub').textContent = `${pick.name} is warmed up. Stats set the pace — tap BOOST as the marker crosses the gold zone.`;
   $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
     const lv = pick.data.stats[c.stat].lv;
     return `<button class="course" data-course="${k}">${ICON[c.stat]}${c.name}<small>${c.label} · Lv ${lv}</small></button>`;
@@ -4275,36 +4713,44 @@ function openRacePicker(ch) {
   $('raceEnd').classList.remove('show');
   $('racePick').classList.add('show');
   raceEl.classList.add('show');
+  raceEl.classList.remove('racing');
   raceActive = true;
   cameraLocked = true;
   race = null;
-  raceResize();
-  raceLast = 0;
-  if (!raceRAF) raceRAF = requestAnimationFrame(raceTick);
+  clearRacers();
+  buildRaceTrack('run');
 }
 function startRace(key) {
   const c = COURSES[key], chao = racePickChao;
   if (!c || !chao) return;
   const pace = 7.4 + chao.data.stats[c.stat].lv * 0.085;
+  buildRaceTrack(key);
+  clearRacers();
   race = {
-    key, c, chao, len: 100, t: 0, over: false, msg: '', msgT: 0,
+    key, c, chao, len: 100, t: 0, over: false, msg: '', msgT: 0, camInit: false, puffT: 0,
     sweet: 0.2 + Math.random() * 0.6, sweetT: 2.4, marker: 0, markerDir: 1, perfect: 0,
-    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: 100, boost: 0, jump: 0, air: 0 },
+    checkpoints: [25, 50, 75].map((at) => ({ at, hit: false })),
+    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: 100, boost: 0, jump: 0, lane: 0 },
     rivals: [
-      { name: 'Nibbles', color: CHAO_COLORS.pink, dist: 0, base: pace * (0.9 + Math.random() * 0.14) },
-      { name: 'Pebble', color: CHAO_COLORS.mint, dist: 0, base: pace * (0.88 + Math.random() * 0.16) },
+      { name: 'Nibbles', color: CHAO_COLORS.pink, dist: 0, base: pace * (0.9 + Math.random() * 0.14), lane: -2.4 },
+      { name: 'Pebble', color: CHAO_COLORS.mint, dist: 0, base: pace * (0.88 + Math.random() * 0.16), lane: 2.4 },
     ],
   };
+  makeRaceRacer(chao.color, 0, chao.name, true, 0);
+  makeRaceRacer(CHAO_COLORS.pink, -2.4, 'Nibbles', false, 1.7);
+  makeRaceRacer(CHAO_COLORS.mint, 2.4, 'Pebble', false, 3.1);
   $('racePick').classList.remove('show');
   $('raceEnd').classList.remove('show');
-  $('raceTapHint').style.display = 'block';
+  $('raceTapHint').style.display = 'none';
+  raceEl.classList.add('racing');
 }
 function closeRace() {
-  if (raceRAF) { cancelAnimationFrame(raceRAF); raceRAF = 0; }
-  raceEl.classList.remove('show');
+  raceEl.classList.remove('show', 'racing');
   $('racePick').classList.remove('show');
   $('raceEnd').classList.remove('show');
+  $('raceMsg').classList.remove('show');
   raceActive = false; cameraLocked = false; race = null;
+  clearRacers();
   if (drawer.classList.contains('open')) renderTab();
 }
 function raceStandings() {
@@ -4316,16 +4762,20 @@ function raceTap() {
   if (!race || race.over) return;
   const y = race.you;
   if (Math.abs(race.marker - race.sweet) < 0.1) {
-    y.boost = 0.95; y.jump = 0.8;
-    y.stamina = Math.min(100, y.stamina + 24);
+    y.boost = 1.05; y.jump = 0.8;
+    y.stamina = Math.min(100, y.stamina + 26);
     race.perfect++;
-    race.msg = 'PERFECT CHEER!'; race.msgT = 1.1;
+    race.msg = 'PERFECT SURGE!'; race.msgT = 1.1;
     race.sweetT = 0.01;
+    const p = raceRacers[0] && raceRacers[0].ch.root.position;
+    if (p) for (let i = 0; i < 6; i++) racePuff(p.x, p.y + 1.4, p.z, '#ffe08a');
   } else if (y.stamina >= 22) {
     y.boost = 0.5; y.jump = 0.55; y.stamina -= 22;
-    race.msg = 'GO!'; race.msgT = 0.45;
+    race.msg = 'BOOST!'; race.msgT = 0.5;
+    const p = raceRacers[0] && raceRacers[0].ch.root.position;
+    if (p) for (let i = 0; i < 3; i++) racePuff(p.x, p.y + 0.4, p.z, race.key === 'swim' ? '#bfeaff' : '#f2e3c0');
   } else {
-    race.msg = 'Out of stamina…'; race.msgT = 0.6;
+    race.msg = 'Out of stamina'; race.msgT = 0.6;
   }
 }
 function raceUpdate(dt) {
@@ -4343,6 +4793,13 @@ function raceUpdate(dt) {
   const boosted = y.boost > 0;
   y.dist += y.base * (boosted ? 1.7 : 0.96) * dt;
   for (const rv of r.rivals) rv.dist += rv.base * dt * (0.97 + Math.sin(r.t * 1.9 + rv.base * 3) * 0.035);
+  for (const cp of r.checkpoints) {
+    if (!cp.hit && y.dist >= cp.at) {
+      cp.hit = true;
+      y.stamina = Math.min(100, y.stamina + 20);
+      r.msg = 'CHECKPOINT +STAMINA'; r.msgT = 1;
+    }
+  }
   r.msgT = Math.max(0, r.msgT - dt);
   if (y.dist >= r.len || r.t > 45) finishRace();
 }
@@ -4350,6 +4807,7 @@ function finishRace() {
   const r = race;
   if (!r || r.over) return;
   r.over = true;
+  raceEl.classList.remove('racing');
   const place = raceStandings().findIndex((e) => e.you) + 1;
   const c = r.c;
   const table = { 1: { rings: 120, drive: 1, xp: 40, pts: 26 }, 2: { rings: 80, drive: 0, xp: 26, pts: 18 }, 3: { rings: 50, drive: 0, xp: 16, pts: 10 } };
@@ -4365,10 +4823,12 @@ function finishRace() {
   $('raceEndTitle').textContent = place === 1 ? '1st place!' : place === 2 ? '2nd place!' : '3rd place!';
   const order = raceStandings();
   const heights = { 1: 62, 2: 44, 3: 30 };
+  const art = (o) => chaoPortrait({ color: o.color }) || '';
   $('racePodium').innerHTML = [2, 1, 3].map((p) => {
     const e = order[p - 1];
     if (!e) return '';
-    return `<div class="pstep ${e.you ? 'you' : ''}"><div class="who">${e.o.name}</div><div class="bar" style="height:${heights[p]}px">${p}</div></div>`;
+    const img = art(e.o);
+    return `<div class="pstep ${e.you ? 'you' : ''}"><div class="who">${e.o.name}</div>${img ? `<img src="${img}" alt="">` : ''}<div class="bar" style="height:${heights[p]}px">${p}</div></div>`;
   }).join('');
   $('raceRewards').innerHTML = [
     `<span class="rw">${ICON.ring}+${rw.rings}</span>`,
@@ -4378,145 +4838,72 @@ function finishRace() {
   ].join('');
   $('raceEnd').classList.add('show');
 }
-function drawRacer(g, x, groundYPos, s, color, opts) {
-  const bob = opts.bob || 0, air = opts.air || 0, face = opts.face || 1;
-  g.save();
-  g.translate(x, groundYPos);
-  g.fillStyle = 'rgba(20,60,40,.16)';
-  g.beginPath(); g.ellipse(0, 2, 24 * s, 6 * s, 0, 0, 7); g.fill();
-  g.translate(0, -air + bob);
-  g.scale(s * face, s);
-  g.fillStyle = shade(color, -26);
-  g.beginPath(); g.ellipse(-9, -4, 6.5, 4, 0, 0, 7); g.fill();
-  g.beginPath(); g.ellipse(9, -4, 6.5, 4, 0, 0, 7); g.fill();
-  g.fillStyle = color;
-  g.beginPath(); g.ellipse(0, -19, 15, 14.5, 0, 0, 7); g.fill();
-  g.beginPath(); g.arc(0, -40, 15.5, 0, 7); g.fill();
-  g.beginPath(); g.moveTo(-6, -51); g.quadraticCurveTo(-1, -64, 7, -50); g.closePath(); g.fill();
-  g.fillStyle = shade(color, 34);
-  g.beginPath(); g.ellipse(-6, -46, 6, 4.5, -0.4, 0, 7); g.fill();
-  g.fillStyle = '#243244';
-  g.beginPath(); g.arc(-5.5, -41, 2.5, 0, 7); g.fill();
-  g.beginPath(); g.arc(5.5, -41, 2.5, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,140,170,.55)';
-  g.beginPath(); g.ellipse(-10, -34, 3.4, 2.3, 0, 0, 7); g.fill();
-  g.beginPath(); g.ellipse(10, -34, 3.4, 2.3, 0, 0, 7); g.fill();
-  if (opts.wings) {
-    g.fillStyle = 'rgba(255,255,255,.85)';
-    g.beginPath(); g.ellipse(-16, -26, 9, 5, -0.6, 0, 7); g.fill();
-    g.beginPath(); g.ellipse(16, -26, 9, 5, 0.6, 0, 7); g.fill();
+
+/* ---------- per-frame 3D update + chase camera ---------- */
+const _rP = new THREE.Vector3(), _rT = new THREE.Vector3(), _rS = new THREE.Vector3();
+const _camGoal = new THREE.Vector3(), _lookGoal = new THREE.Vector3();
+function updateRace3D(dt, t) {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(raceCam.aspect - w / h) > 0.001) { raceCam.aspect = w / h; raceCam.updateProjectionMatrix(); }
+  const key = race ? race.key : 'run';
+  const tr = raceTracks[key] || buildRaceTrack(key);
+  for (const k of Object.keys(raceTracks)) raceTracks[k].group.visible = (k === key);
+  if (!race) {
+    const a = t * 0.22;
+    raceCam.position.set(tr.start.x + Math.sin(a) * 24, tr.start.y + 13, tr.start.z + Math.cos(a) * 24);
+    raceCam.lookAt(tr.start.x, tr.start.y + 1.4, tr.start.z);
+    raceSky.position.copy(raceCam.position);
+    updateRacePuffs(dt);
+    return;
   }
-  g.restore();
-}
-function drawRace(dt) {
-  const g = raceCtx;
-  if (!g) return;
-  const W = raceCanvas.width / raceDPR, H = raceCanvas.height / raceDPR;
-  g.setTransform(raceDPR, 0, 0, raceDPR, 0, 0);
-  const c = race ? race.c : COURSES.run;
-  const prog = race ? race.you.dist : 0;
-  const gy = H * 0.7;
-  const sky = g.createLinearGradient(0, 0, 0, gy);
-  sky.addColorStop(0, c.sky[0]); sky.addColorStop(1, c.sky[1]);
-  g.fillStyle = sky; g.fillRect(0, 0, W, gy);
-  g.fillStyle = 'rgba(255,244,170,.92)';
-  g.beginPath(); g.arc(W * 0.84, H * 0.12, H * 0.052, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.85)';
-  for (let i = 0; i < 5; i++) {
-    const cw = W * (0.09 + (i % 3) * 0.028);
-    const cx = ((i * W * 0.26 - prog * 7) % (W + cw * 3)) - cw * 1.4;
-    const cy = H * (0.07 + (i % 3) * 0.075);
-    g.beginPath(); g.ellipse(cx, cy, cw, cw * 0.4, 0, 0, 7); g.fill();
-    g.beginPath(); g.ellipse(cx + cw * 0.55, cy + cw * 0.1, cw * 0.55, cw * 0.28, 0, 0, 7); g.fill();
+  const r = race;
+  const place = (o, rr) => {
+    if (!rr) return;
+    const u = clamp(o.dist / r.len, 0, 0.999);
+    const p = tr.curve.getPointAt(u);
+    const tan = tr.curve.getTangentAt(u);
+    const side = _rS.crossVectors(tan, RACE_UP).normalize();
+    const bob = o === r.you ? 0 : Math.sin(t * 5 + rr.phase) * 0.12;
+    rr.ch.root.position.set(p.x + side.x * o.lane, p.y + bob, p.z + side.z * o.lane);
+    rr.ch.root.rotation.y = Math.atan2(tan.x, tan.z);
+    poseRacer(rr, t, r.key, o.base);
+    if (o === r.you) { _rP.copy(rr.ch.root.position); _rT.copy(tan); }
+  };
+  place(r.you, raceRacers[0]);
+  place(r.rivals[0], raceRacers[1]);
+  place(r.rivals[1], raceRacers[2]);
+  r.puffT -= dt;
+  if (r.puffT <= 0 && !r.over) {
+    r.puffT = 0.07;
+    const col = r.key === 'swim' ? '#d8f6ff' : r.key === 'fly' ? '#ffe9a8' : '#e9dcc0';
+    racePuff(_rP.x + rr(-0.5, 0.5), _rP.y + (r.key === 'fly' ? 0.6 : 0.18), _rP.z + rr(-0.5, 0.5), col);
   }
-  // rolling hills behind the track
-  g.fillStyle = 'rgba(120,200,150,.5)';
-  for (let i = 0; i < 6; i++) {
-    const r = H * (0.1 + (i % 3) * 0.03);
-    const cx = ((i * W * 0.32 - prog * 4) % (W + r * 3)) - r;
-    g.beginPath(); g.arc(cx, gy, r, Math.PI, 0); g.fill();
+  updateRacePuffs(dt);
+  if (!r.over) {
+    const back = r.key === 'fly' ? 11.5 : 9.8;
+    const up = r.key === 'fly' ? 4.4 : 5.0;
+    _camGoal.copy(_rP).addScaledVector(_rT, -back);
+    _camGoal.y += up;
+    _lookGoal.copy(_rP).addScaledVector(_rT, 7);
+    _lookGoal.y += r.key === 'fly' ? 1.6 : 2.1;
+    if (!r.camInit) { r.camInit = true; raceCam.position.copy(_camGoal); }
+    else raceCam.position.lerp(_camGoal, 1 - Math.pow(0.0025, dt));
+    raceCam.lookAt(_lookGoal);
+  } else {
+    const a = t * 0.5;
+    _camGoal.set(_rP.x + Math.sin(a) * 13, _rP.y + 7, _rP.z + Math.cos(a) * 13);
+    raceCam.position.lerp(_camGoal, 1 - Math.pow(0.02, dt));
+    raceCam.lookAt(_rP.x, _rP.y + 2, _rP.z);
   }
-  // track
-  const gd = g.createLinearGradient(0, gy, 0, H);
-  gd.addColorStop(0, c.ground[0]); gd.addColorStop(1, c.ground[1]);
-  g.fillStyle = gd; g.fillRect(0, gy, W, H - gy);
-  g.fillStyle = 'rgba(255,255,255,.22)';
-  const stripe = 90;
-  for (let i = -1; i < W / stripe + 2; i++) {
-    const x = i * stripe - (prog * 26) % stripe;
-    g.fillRect(x, gy, stripe * 0.42, H - gy);
-  }
-  if (race && race.key === 'swim') {
-    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3;
-    for (let k = 0; k < 3; k++) {
-      g.beginPath();
-      for (let x = 0; x <= W; x += 12) {
-        const y = gy + 8 + k * 22 + Math.sin((x + prog * 30) / 46 + k) * 4;
-        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-    }
-  }
-  // checkpoint flags
-  for (let m = 25; m < 100; m += 25) {
-    const fx = W * 0.34 + (m - prog) * (W * 0.021);
-    if (fx < -40 || fx > W + 40) continue;
-    g.strokeStyle = '#8a5a30'; g.lineWidth = 4;
-    g.beginPath(); g.moveTo(fx, gy); g.lineTo(fx, gy - 54); g.stroke();
-    g.fillStyle = c.accent;
-    g.beginPath(); g.moveTo(fx, gy - 54); g.lineTo(fx + 30, gy - 46); g.lineTo(fx, gy - 36); g.closePath(); g.fill();
-  }
-  if (race) {
-    const order = raceStandings();
-    const pxPerMeter = W * 0.021;
-    const px = W * 0.34;
-    const scale = clamp(H / 700, 0.7, 1.25);
-    const draw = (o, isYou, place) => {
-      const x = isYou ? px : clamp(px + (o.dist - race.you.dist) * pxPerMeter, -60, W + 60);
-      const air = (o.jump || 0) > 0 ? Math.sin((1 - (o.jump || 0) / 0.8) * Math.PI) * 46 : 0;
-      const bob = Math.sin((race.t * 8) + place) * 2.5;
-      drawRacer(g, x, gy, scale * (isYou ? 1.12 : 0.94), o.color, { bob, air, wings: race.key === 'fly' });
-      if (isYou) {
-        // stamina ring around the racing Chao
-        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5;
-        g.beginPath(); g.arc(x, gy - 44 * scale, 42 * scale, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
-        g.strokeStyle = o.stamina > 35 ? '#ffd23a' : '#ff7a5a'; g.lineWidth = 5;
-        g.beginPath(); g.arc(x, gy - 44 * scale, 42 * scale, Math.PI * 0.15, Math.PI * 0.15 + Math.PI * 0.7 * (o.stamina / 100), true); g.stroke();
-      }
-    };
-    const behind = order.filter((e) => !e.you);
-    behind.forEach((e, i) => draw(e.o, false, i));
-    draw(race.you, true, 0);
-    // sweet spot meter
-    const bw = Math.min(W * 0.62, 420), bh = 22, bx = (W - bw) / 2, by = H - 84;
-    g.fillStyle = 'rgba(255,255,255,.82)';
-    g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 11) : g.rect(bx, by, bw, bh); g.fill();
-    g.fillStyle = 'rgba(60,200,120,.85)';
-    const zw = bw * 0.2;
-    g.beginPath(); (g.roundRect ? g.roundRect(bx + bw * race.sweet - zw / 2, by, zw, bh, 9) : g.rect(bx + bw * race.sweet - zw / 2, by, zw, bh)); g.fill();
-    const mx = bx + bw * race.marker;
-    g.fillStyle = '#1f3350';
-    g.beginPath(); g.moveTo(mx, by - 6); g.lineTo(mx - 7, by - 18); g.lineTo(mx + 7, by - 18); g.closePath(); g.fill();
-    g.fillRect(mx - 1.6, by, 3.2, bh);
-    if (race.msgT > 0) {
-      g.globalAlpha = clamp(race.msgT * 2, 0, 1);
-      g.fillStyle = '#1f3350'; g.font = '800 ' + Math.round(26 * scale) + 'px -apple-system, system-ui, sans-serif';
-      g.textAlign = 'center';
-      g.fillText(race.msg, W / 2, gy - 130 * scale);
-      g.globalAlpha = 1;
-    }
-    const place = order.findIndex((e) => e.you) + 1;
-    $('racePos').textContent = ['1st', '2nd', '3rd'][place - 1] + ' place';
-    $('raceDist').textContent = Math.min(100, Math.round(race.you.dist / race.len * 100)) + '%';
-  }
-}
-function raceTick(ts) {
-  const dt = raceLast ? Math.min((ts - raceLast) / 1000, 0.05) : 0.016;
-  raceLast = ts;
-  if (race && !race.over) raceUpdate(dt);
-  drawRace(dt);
-  if (raceEl.classList.contains('show')) raceRAF = requestAnimationFrame(raceTick);
-  else raceRAF = 0;
+  raceSky.position.copy(raceCam.position);
+  const order = raceStandings();
+  const plc = order.findIndex((e) => e.you) + 1;
+  $('racePos').textContent = ['1st', '2nd', '3rd'][plc - 1] + ' place';
+  $('raceDist').textContent = Math.min(100, Math.round(r.you.dist / r.len * 100)) + '%';
+  $('raceMark').style.left = (r.marker * 100).toFixed(1) + '%';
+  $('raceZone').style.left = ((r.sweet - 0.1) * 100).toFixed(1) + '%';
+  if (r.msgT > 0) { $('raceMsg').textContent = r.msg; $('raceMsg').classList.add('show'); }
+  else $('raceMsg').classList.remove('show');
 }
 $('raceCourses').addEventListener('click', (e) => {
   const b = e.target.closest('[data-course]');
@@ -4524,8 +4911,8 @@ $('raceCourses').addEventListener('click', (e) => {
 });
 $('raceClose').addEventListener('click', closeRace);
 $('raceBtn').addEventListener('click', closeRace);
-raceCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); raceTap(); });
-window.addEventListener('resize', () => { if (raceEl.classList.contains('show')) raceResize(); });
+$('raceBoost').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); raceTap(); });
+$('raceTap').addEventListener('pointerdown', (e) => { e.preventDefault(); raceTap(); });
 
 
 
@@ -4732,7 +5119,6 @@ function assignDock(ch) {
   ch.dockStarted = false;
   startTaskFx(ch, dockData);
   questEvent('train');
-  tutEvent('fish');
   toast(`${ch.name} is off to the dock`);
   persist();
 }
@@ -4832,6 +5218,7 @@ function catchFish(ch) {
   addRings(rings);
   save.fishLog = save.fishLog || {};
   save.fishLog[id] = (save.fishLog[id] || 0) + 1;
+  save.fishStock = (save.fishStock || 0) + 1;
   let drive = false;
   if (f.drive && Math.random() < f.drive) { save.drives += 1; drive = true; bump('pillDrives'); }
   if (ch) {
@@ -4843,7 +5230,6 @@ function catchFish(ch) {
   popSparkles(DOCK_END.castX, POND_Y + 0.8, DOCK_END.castZ, 14, f.rarity === 'Rare' ? '#ffe45a' : '#bfeaff');
   gainXP(10 + Math.round(f.swim * 0.4));
   questEvent('fish');
-  tutEvent('catch');
   showCatchCard(id, rings, drive);
   updateHUD(); persist();
 }
@@ -5038,6 +5424,297 @@ function updateBall(dt, t) {
 
 /* (random free-ring critter spawns removed — rewards come from real activities) */
 
+
+/* =====================================================================
+   TOWNSHIP LOOP — crops, crafting and orders
+   ===================================================================== */
+const CROPS = {
+  berry: { name: 'Garden Berry', dur: 30, lv: 1, yield: 2, col: '#e0332a', leaf: '#4aa838' },
+  peach: { name: 'Sun Peach',    dur: 60, lv: 1, yield: 2, col: '#ff9a3c', leaf: '#4aa838' },
+  grain: { name: 'Star Grain',   dur: 90, lv: 2, yield: 2, col: '#ffd23a', leaf: '#b9a23a' },
+};
+const RECIPES = {
+  juice: { name: 'Berry Juice', dur: 45, need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
+  swim:  { name: 'Swim Snack',  dur: 60, need: { peach: 1, fish: 1 }, stat: 'swim', pts: 14, mood: 10, blurb: 'Swim XP & mood' },
+  speed: { name: 'Speed Shake', dur: 75, need: { grain: 2, berry: 1 }, stat: 'run', pts: 16, mood: 10, blurb: 'Run XP & mood' },
+};
+const GOOD_NAME = { berry: 'Garden Berry', peach: 'Sun Peach', grain: 'Star Grain', fish: 'Fish', juice: 'Berry Juice', swim: 'Swim Snack', speed: 'Speed Shake' };
+const CROP_ICON = { berry: ICON.berry(false), peach: ICON.peach, grain: ICON.grain };
+const TREAT_ICON = { juice: ICON.juice, swim: ICON.swim, speed: ICON.run };
+
+function stockOf(k) {
+  if (k === 'fish') return save.fishStock || 0;
+  if (RECIPES[k]) return save.treats[k] || 0;
+  return save.pantry[k] || 0;
+}
+function takeStock(k, n) {
+  if (k === 'fish') { save.fishStock = Math.max(0, (save.fishStock || 0) - n); return; }
+  if (RECIPES[k]) { save.treats[k] = Math.max(0, (save.treats[k] || 0) - n); return; }
+  save.pantry[k] = Math.max(0, (save.pantry[k] || 0) - n);
+}
+function canCraft(key) {
+  const r = RECIPES[key];
+  if (!r) return false;
+  return Object.entries(r.need).every(([k, n]) => stockOf(k) >= n);
+}
+
+/* ---------- plots ---------- */
+function refreshPlotView(data, force) {
+  const v = buildingViews.get(data.id);
+  if (!v) return;
+  const def = CROPS[data.crop];
+  const ripe = !!(def && data.readyAt && data.readyAt <= Date.now());
+  const state = (data.crop || 'none') + (ripe ? ':r' : ':g');
+  if (!force && v.cropState === state) return;
+  if (v.crop) {
+    v.group.remove(v.crop);
+    v.crop.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+    v.crop = null;
+  }
+  v.cropState = state;
+  if (!def) return;
+  const g = new THREE.Group();
+  for (let i = 0; i < 9; i++) {
+    const cx = ((i % 3) - 1) * 1.55, cz = (Math.floor(i / 3) - 1) * 1.5;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.15, 5), lam(def.leaf));
+    stem.position.set(cx, 1.25, cz); g.add(stem);
+    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), lam(def.leaf));
+    leaf.position.set(cx, 1.85, cz); g.add(leaf);
+    if (ripe) {
+      const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8),
+        new THREE.MeshPhongMaterial({ color: def.col, shininess: 75, specular: '#ffffff' }));
+      fruit.position.set(cx, 1.86, cz + 0.22); g.add(fruit);
+    }
+  }
+  v.crop = g;
+  v.group.add(g);
+}
+function updatePlots() {
+  for (const d of save.buildings) {
+    if (d.type !== 'gardenPlot') continue;
+    const v = buildingViews.get(d.id);
+    if (!v) continue;
+    const def = CROPS[d.crop];
+    if (!def) { if (v.crop) v.crop.visible = false; continue; }
+    const now = Date.now();
+    const k = d.readyAt ? clamp(1 - (d.readyAt - now) / (def.dur * 1000), 0, 1) : 0;
+    refreshPlotView(d, false);
+    if (v.crop) { v.crop.visible = true; v.crop.scale.setScalar(0.4 + k * 0.6); }
+  }
+}
+function plantCrop(data, key) {
+  const cr = CROPS[key];
+  if (!cr || !data) return;
+  if (save.lv < cr.lv) { toast(`Unlocks at LV ${cr.lv}`); return; }
+  if (data.crop) return;
+  data.crop = key; data.plantAt = Date.now(); data.readyAt = Date.now() + cr.dur * 1000;
+  refreshPlotView(data, true);
+  toast(`${cr.name} planted — ripe in ${cr.dur}s`);
+  persist();
+}
+function harvestPlot(data) {
+  const def = CROPS[data.crop];
+  if (!def) { openBoardUI('plot', data); return; }
+  if (!data.readyAt || data.readyAt > Date.now()) { toast(`${def.name} ready in ${fmtTime(data.readyAt - Date.now())}`); return; }
+  const n = def.yield;
+  save.pantry[data.crop] = (save.pantry[data.crop] || 0) + n;
+  const crop = data.crop;
+  data.crop = null; data.readyAt = 0; data.plantAt = 0;
+  refreshPlotView(data, true);
+  popSparkles(data.x, groundY(data.x, data.z) + 2, data.z, 8, '#ffe9a8');
+  gainXP(8); questEvent('harvest');
+  toast(`+${n} ${CROPS[crop].name} to the pantry`);
+  persist();
+}
+
+/* ---------- crafting ---------- */
+function startCraft(data, key) {
+  const r = RECIPES[key];
+  if (!r || !data) return;
+  data.craft = data.craft || [];
+  if (data.craft.length >= 3) { toast('All 3 slots are busy'); return; }
+  if (!canCraft(key)) { toast('Missing ingredients — harvest crops or catch a fish'); return; }
+  for (const [k, n] of Object.entries(r.need)) takeStock(k, n);
+  data.craft.push({ id: 'k' + Date.now().toString(36) + ((Math.random() * 99) | 0), recipe: key, doneAt: Date.now() + r.dur * 1000 });
+  toast(`${r.name} is brewing`);
+  persist();
+}
+function collectCraft(data, id) {
+  if (!data || !data.craft) return;
+  const i = data.craft.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  const slot = data.craft[i];
+  if (slot.doneAt > Date.now()) return;
+  data.craft.splice(i, 1);
+  save.treats[slot.recipe] = (save.treats[slot.recipe] || 0) + 1;
+  gainXP(10);
+  toast(`+1 ${RECIPES[slot.recipe].name}`);
+  persist();
+}
+function feedTreat(chId, key) {
+  const ch = chaos.find((c) => c.id === chId);
+  const r = RECIPES[key];
+  if (!ch || !r || (save.treats[key] || 0) <= 0) return;
+  save.treats[key]--;
+  addStat(ch, r.stat, r.pts);
+  ch.data.happy = clamp(ch.data.happy + r.mood, 0, 100);
+  ch.data.hunger = clamp(ch.data.hunger - 14, 0, 100);
+  ch.happyT = 2.6; happyHop(ch, true);
+  popHearts(ch.root.position.x, ch.root.position.y + 5, ch.root.position.z, 3);
+  popSparkles(ch.root.position.x, ch.root.position.y + 3.4, ch.root.position.z, 8, '#ffe9a8');
+  gainXP(14); questEvent('feed');
+  toast(`${ch.name} loved the ${r.name}! +${r.pts} ${statLabel(r.stat)}`);
+  persist(); updateHUD();
+}
+
+/* ---------- orders ---------- */
+function makeOrder() {
+  const now = Date.now();
+  const pool = Object.keys(GOOD_NAME);
+  const items = [];
+  const count = Math.random() < 0.5 ? 1 : 2;
+  for (let i = 0; i < count; i++) {
+    const k = pool.splice((Math.random() * pool.length) | 0, 1)[0];
+    const cap = k === 'berry' || k === 'peach' ? 3 : 2;
+    items.push({ k, n: 1 + ((Math.random() * cap) | 0) });
+  }
+  const value = items.reduce((a, it) => a + it.n * (it.k === 'berry' || it.k === 'peach' ? 14 : it.k === 'grain' ? 20 : it.k === 'fish' ? 26 : 55), 0);
+  return { id: 'o' + now.toString(36) + ((Math.random() * 99) | 0), items, rings: Math.round(value * (1.1 + Math.random() * 0.5)), xp: Math.round(value * 0.35) };
+}
+function ensureOrders() {
+  if (!Array.isArray(save.orders)) save.orders = [];
+  while (save.orders.length < 3) save.orders.push(makeOrder());
+}
+function fillOrder(i) {
+  ensureOrders();
+  const o = save.orders[i];
+  if (!o) return;
+  if (!o.items.every((it) => stockOf(it.k) >= it.n)) { toast('Not enough in the pantry'); return; }
+  for (const it of o.items) takeStock(it.k, it.n);
+  addRings(o.rings);
+  gainXP(o.xp);
+  save.orders[i] = makeOrder();
+  toast(`Order filled! +${o.rings} rings · +${o.xp} XP`);
+  persist(); updateHUD();
+}
+
+/* ---------- starter farm ---------- */
+function ensureFarmStarter() {
+  if (save.farmInit) return;
+  save.farmInit = true;
+  for (const type of ['gardenPlot', 'gardenPlot', 'juiceStand', 'orderBoard']) {
+    const spot = findBuildingSpot(type);
+    if (!spot) continue;
+    const data = { id: 'b' + Date.now().toString(36) + ((Math.random() * 999) | 0), type, x: spot[0], z: spot[1], rot: Math.random() * 6.28, task: null };
+    if (type === 'gardenPlot') { data.crop = null; data.readyAt = 0; }
+    if (type === 'juiceStand') data.craft = [];
+    save.buildings.push(data);
+    spawnBuilding(data);
+    if (type === 'gardenPlot') refreshPlotView(data, true);
+  }
+  ensureOrders();
+  persist();
+}
+
+/* ---------- board UI ---------- */
+let boardCtx = null;
+function openBoardUI(kind, data) {
+  boardCtx = { kind, data, sel: (selected && chaos.includes(selected) ? selected.id : (chaos[0] && chaos[0].id) || null) };
+  $('board').classList.add('show');
+  renderBoard();
+}
+function closeBoardUI() { $('board').classList.remove('show'); boardCtx = null; }
+function renderBoard() {
+  const c = boardCtx;
+  if (!c) return;
+  const now = Date.now();
+  if (c.kind === 'plot') {
+    const d = c.data, def = CROPS[d.crop];
+    $('boardTitle').textContent = 'Garden Plot';
+    $('boardSub').textContent = def
+      ? (d.readyAt <= now ? `${def.name} is ripe — harvest it!` : `${def.name} ready in ${fmtTime(d.readyAt - now)}`)
+      : 'Plant a crop — it keeps growing while you are away.';
+    const rows = Object.entries(CROPS).map(([k, cr]) => {
+      const locked = save.lv < cr.lv;
+      return `<div class="brow"><span class="ic">${CROP_ICON[k]}</span>
+        <span class="meta"><b>${cr.name}</b><span>${cr.dur}s · +${cr.yield} to pantry · have ${save.pantry[k] || 0}${locked ? ` · LV ${cr.lv}` : ''}</span></span>
+        <button data-plant="${k}" ${locked || def ? 'disabled' : ''}>${locked ? 'Locked' : def ? 'Growing' : 'Plant'}</button></div>`;
+    }).join('');
+    const harvest = def && d.readyAt <= now
+      ? `<div class="brow"><span class="ic">${CROP_ICON[d.crop]}</span>
+         <span class="meta"><b>Ready to harvest</b><span>+${def.yield} ${def.name}</span></span>
+         <button data-harvest="1">Harvest</button></div>` : '';
+    $('boardBody').innerHTML = harvest + rows;
+    return;
+  }
+  if (c.kind === 'stand') {
+    const d = c.data;
+    d.craft = d.craft || [];
+    $('boardTitle').textContent = 'Juice Stand';
+    $('boardSub').textContent = `${d.craft.length}/3 slots busy · treats give far bigger gains than raw fruit`;
+    const stock = `<div class="bstock">Pantry — Berry ${save.pantry.berry} · Peach ${save.pantry.peach} · Grain ${save.pantry.grain} · Fish ${save.fishStock || 0} · Treats ${(save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0)}</div>`;
+    const slots = d.craft.map((sl) => {
+      const r = RECIPES[sl.recipe];
+      const left = Math.max(0, sl.doneAt - now);
+      const pct = clamp(100 - (left / (r.dur * 1000)) * 100, 0, 100);
+      return `<div class="brow"><span class="ic">${TREAT_ICON[sl.recipe]}</span>
+        <span class="meta"><b>${r.name}</b><span>${left > 0 ? fmtTime(left) + ' left' : 'Ready to collect'}</span><span class="bar"><i style="width:${pct.toFixed(0)}%"></i></span></span>
+        <button data-collect="${sl.id}" ${left > 0 ? 'disabled' : ''}>${left > 0 ? 'Brewing' : 'Collect'}</button></div>`;
+    }).join('');
+    const recipes = Object.entries(RECIPES).map(([k, r]) => {
+      const need = Object.entries(r.need).map(([n, q]) => `${q} ${GOOD_NAME[n]}`).join(' + ');
+      const ok = canCraft(k) && d.craft.length < 3;
+      return `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
+        <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span>${need} · ${r.dur}s · ${r.blurb}</span></span>
+        <button data-craft="${k}" ${ok ? '' : 'disabled'}>Make</button></div>`;
+    }).join('');
+    const chaoRow = chaos.length
+      ? `<div class="bstock">Feed a treat to:</div><div class="bchao">${chaos.map((ch) => {
+          const art = chaoPortrait(ch);
+          return `<button data-sel="${ch.id}" class="${c.sel === ch.id ? 'on' : ''}">${art ? `<img src="${art}" alt="">` : ''}<span>${ch.name}</span></button>`;
+        }).join('')}</div>`
+      : '<div class="bstock">Hatch a Chao to feed treats.</div>';
+    const feeds = Object.entries(RECIPES).map(([k, r]) => `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
+      <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span>+${r.pts} ${statLabel(r.stat)} · +${r.mood} mood</span></span>
+      <button data-feed="${k}" ${(save.treats[k] || 0) > 0 && c.sel ? '' : 'disabled'}>Feed</button></div>`).join('');
+    $('boardBody').innerHTML = stock + slots + recipes + chaoRow + feeds;
+    return;
+  }
+  ensureOrders();
+  $('boardTitle').textContent = 'Order Board';
+  $('boardSub').textContent = 'Fill orders from your pantry and treats for rings and XP';
+  const stock = `<div class="bstock">Pantry — Berry ${save.pantry.berry} · Peach ${save.pantry.peach} · Grain ${save.pantry.grain} · Fish ${save.fishStock || 0}</div>`;
+  const rows = save.orders.map((o, i) => {
+    const items = o.items.map((it) => `${it.n}× ${GOOD_NAME[it.k]}`).join(' + ');
+    const ok = o.items.every((it) => stockOf(it.k) >= it.n);
+    return `<div class="brow"><span class="ic">${ICON.board}</span>
+      <span class="meta"><b>${items}</b><span>${o.rings} rings · +${o.xp} XP</span></span>
+      <button data-order="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Fill' : 'Short'}</button></div>`;
+  }).join('');
+  $('boardBody').innerHTML = stock + rows;
+}
+$('boardClose').addEventListener('click', closeBoardUI);
+$('board').addEventListener('click', (e) => { if (e.target === $('board')) closeBoardUI(); });
+$('boardBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || !boardCtx) return;
+  const d = boardCtx.data;
+  if (b.dataset.plant) plantCrop(d, b.dataset.plant);
+  else if (b.dataset.harvest) harvestPlot(d);
+  else if (b.dataset.craft) startCraft(d, b.dataset.craft);
+  else if (b.dataset.collect) collectCraft(d, b.dataset.collect);
+  else if (b.dataset.feed) feedTreat(boardCtx.sel, b.dataset.feed);
+  else if (b.dataset.sel) { boardCtx.sel = b.dataset.sel; }
+  else if (b.dataset.order) fillOrder(+b.dataset.order);
+  renderBoard();
+});
+setInterval(() => {
+  if (!boardCtx) return;
+  const body = $('boardBody'), top = body.scrollTop;
+  renderBoard();
+  body.scrollTop = top;
+}, 1000);
+
 /* =====================================================================
    REAL 3D THUMBNAILS — one offscreen render per egg & building
    ===================================================================== */
@@ -5065,17 +5742,32 @@ function getThumbRig() {
   thumbRig = { r, sc, cam, cvs };
   return thumbRig;
 }
-function shoot(obj, pad) {
+const _tDir = new THREE.Vector3(0.5, 0.62, 0.6).normalize();
+function shoot(obj, fill) {
   const rig = getThumbRig();
   rig.sc.add(obj);
+  obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj);
+  if (box.isEmpty()) { rig.sc.remove(obj); return ''; }
   const c = box.getCenter(new THREE.Vector3());
   const sz = box.getSize(new THREE.Vector3());
-  const rad = Math.max(sz.x, sz.y, sz.z) * 0.5 || 1;
-  const dist = rad / Math.tan(THREE.MathUtils.degToRad(rig.cam.fov) / 2) * (pad || 1.55);
-  rig.cam.position.set(c.x + dist * 0.55, c.y + dist * 0.62, c.z + dist * 0.58);
-  rig.cam.lookAt(c);
-  rig.r.render(rig.sc, rig.cam);
+  const cam = rig.cam;
+  cam.aspect = 1;
+  const vFov = THREE.MathUtils.degToRad(cam.fov);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * cam.aspect);
+  // what the camera actually sees from a 3/4 angle: the diagonal footprint + height
+  const foot = Math.hypot(sz.x, sz.z);
+  const halfW = foot * 0.5;
+  const halfH = Math.max(sz.y, foot * 0.24) * 0.5;
+  const distV = halfH / Math.tan(vFov / 2);
+  const distH = halfW / Math.tan(hFov / 2);
+  const dist = Math.max(distV, distH) / (fill || 0.78);
+  cam.near = Math.max(0.05, dist * 0.04);
+  cam.far = dist * 8 + 80;
+  cam.updateProjectionMatrix();
+  cam.position.copy(c).addScaledVector(_tDir, dist);
+  cam.lookAt(c);
+  rig.r.render(rig.sc, cam);
   const url = rig.cvs.toDataURL('image/png');
   rig.sc.remove(obj);
   return url;
@@ -5113,9 +5805,24 @@ function chaoPortrait(ch) {
     b.model.remove(b.ball); b.model.remove(b.heart);
     b.root.position.set(0, 0, 0); b.root.rotation.y = 0.42;
     b.model.position.set(0, 0, 0); b.pivot.position.y = 0;
-    THUMBS[key] = shoot(b.root, 1.25);
+    THUMBS[key] = shoot(b.root, 0.9);
   } catch (e) { return null; }
   return THUMBS[key];
+}
+function chaoBust() {
+  if (THUMBS.chaoBust) return THUMBS.chaoBust;
+  try {
+    const b = buildChao({ color: CHAO_COLORS.sky });
+    scene.remove(b.root);
+    b.root.remove(b.hit); b.root.remove(b.ring); b.root.remove(b.ripple); b.root.remove(b.shadow);
+    b.model.remove(b.ball); b.model.remove(b.heart);
+    for (const child of b.pivot.children) child.visible = child === b.head;
+    b.pivot.position.y = -1.62;
+    b.head.rotation.set(0, 0.3, 0);
+    b.root.position.set(0, 0, 0);
+    THUMBS.chaoBust = shoot(b.root, 0.86);
+  } catch (e) { return null; }
+  return THUMBS.chaoBust;
 }
 function unlockArt(label) {
   const key = THUMB_KEY[label];
@@ -5123,48 +5830,6 @@ function unlockArt(label) {
   return artFor(label);
 }
 
-/* =====================================================================
-   SHORT INTERACTIVE TUTORIAL (fresh LV 1 saves only)
-   ===================================================================== */
-const TUT_STEPS = [
-  { id: 'pet', title: 'Welcome to the garden', body: 'Tap a Chao to say hello. Petting raises its Mood.' },
-  { id: 'train', title: 'Send a Chao to train', body: 'Tap a building, then Train, and choose a Chao from its portrait.' },
-  { id: 'fish', title: 'Fish off the dock', body: 'Tap the wooden dock and send a Chao out to cast a line.' },
-  { id: 'done', title: 'That is the garden', body: 'Come back when the timers finish to collect rings, fruit and stat gains.' },
-];
-let tutIdx = -1;
-function tutStart() {
-  if (save.tutorialDone || save.lv !== 1) return;
-  tutIdx = 0;
-  renderTut();
-}
-function renderTut() {
-  const st = TUT_STEPS[tutIdx];
-  if (!st) { tutFinish(); return; }
-  $('tutTitle').textContent = st.title;
-  $('tutBody').textContent = st.body;
-  $('tutNext').textContent = tutIdx >= TUT_STEPS.length - 1 ? 'Done' : 'Next';
-  $('tut').classList.add('show');
-}
-function tutAdvance() {
-  if (tutIdx < 0) return;
-  tutIdx++;
-  if (tutIdx >= TUT_STEPS.length) tutFinish(); else renderTut();
-}
-function tutFinish() {
-  tutIdx = -1;
-  save.tutorialDone = true;
-  $('tut').classList.remove('show');
-  persist();
-}
-function tutEvent(kind) {
-  if (tutIdx < 0 || save.tutorialDone) return;
-  const cur = TUT_STEPS[tutIdx];
-  if (!cur) return;
-  if (cur.id === kind) tutAdvance();
-}
-$('tutNext').addEventListener('click', tutAdvance);
-$('tutSkip').addEventListener('click', tutFinish);
 
 /* =====================================================================
    RESIZE + MAIN LOOP
@@ -5186,6 +5851,7 @@ window.addEventListener('pagehide', persist);
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 save.buildings.forEach((d) => spawnBuilding(d));
+ensureFarmStarter();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
 onResize();
@@ -5193,12 +5859,18 @@ rig.d = goal.d = fitDistance();
 rig.d *= 1.25;
 updateHUD();
 renderQuestPanel();
-tutStart();
 
 let firstFrame = true;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
+  if (raceActive) {
+    if (race && !race.over) raceUpdate(dt);
+    updateRace3D(dt, t);
+    renderer.render(raceScene, raceCam);
+    if (firstFrame) { firstFrame = false; setTimeout(() => $('loading').classList.add('hide'), 150); }
+    return;
+  }
   for (const u of updaters) u(t, dt);
   for (const ch of chaos) {
     ch.petCd = Math.max(0, ch.petCd - dt);
@@ -5211,6 +5883,7 @@ renderer.setAnimationLoop(() => {
   updateCollecting(dt);
   updateEggs(dt, t);
   updateTasks();
+  updatePlots();
   updateFishing(dt, t);
   updateBall(dt, t);
   updateParticles(dt);
