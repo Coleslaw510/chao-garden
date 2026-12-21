@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5fb8f0">
 <title>Chao Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --glass: rgba(255,255,255,0.55);
@@ -24,7 +27,7 @@
   html, body {
     margin: 0; padding: 0; width: 100vw; height: 100vh; height: 100dvh;
     overflow: hidden; background: #6cc0f2; overscroll-behavior: none;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", "Nunito", Roboto, sans-serif;
+    font-family: "Fredoka", "Nunito", "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   #game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; outline: none; }
@@ -49,16 +52,6 @@
   .pill .num { min-width: 30px; text-align: right; flex: 1; }
   .pill.bump { animation: bump 0.35s ease; }
   @keyframes bump { 40% { transform: scale(1.12); } }
-
-  /* ---------- Dock fishing timing bar ---------- */
-  #fish { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(10,40,70,.34); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: none; }
-  #fish.show { display: flex; }
-  .fcard { width: min(400px, 88vw); border-radius: 22px; padding: 16px 16px 14px; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(230,245,255,.95)); border: 2px solid #fff; box-shadow: 0 16px 44px rgba(10,40,80,.4); }
-  .fcard h3 { margin: 0 0 10px; font-size: 17px; color: #1f3350; }
-  .ftrack { position: relative; height: 26px; border-radius: 13px; background: linear-gradient(180deg, #bfe9ff, #8fd4f5); overflow: hidden; box-shadow: inset 0 2px 5px rgba(20,60,110,.25); }
-  .fzone { position: absolute; top: 0; bottom: 0; width: 22%; border-radius: 13px; background: linear-gradient(180deg, #7ef0a8, #2fc46a); box-shadow: 0 0 10px rgba(60,220,130,.8); }
-  .fmark { position: absolute; top: -3px; bottom: -3px; width: 5px; margin-left: -2.5px; border-radius: 3px; background: #1f3350; box-shadow: 0 0 6px rgba(0,0,0,.35); }
-  #fishMsg { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #4b5d78; }
 
   /* ---------- HUD pill popovers ---------- */
   .pill { pointer-events: auto; cursor: pointer; transition: transform .12s ease; }
@@ -356,14 +349,435 @@
   #tutNext { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 900; font-size: 11.5px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); cursor: pointer; }
   #tutSkip { flex: none; height: 30px; padding: 0 8px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 11px; color: #5b7292; background: rgba(120,150,185,.14); cursor: pointer; }
 
-  /* ---------- Dock fishing card ---------- */
-  #fishWho { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #5b7292; margin-bottom: 6px; }
-  #fishTap { margin-top: 11px; width: 100%; height: 46px; border: 0; border-radius: 15px; font-family: inherit; font-weight: 900; font-size: 15px; letter-spacing: .4px; color: #fff; background: linear-gradient(180deg, #57b6ff, #2f7fd0); box-shadow: 0 6px 16px rgba(30,110,190,.42); cursor: pointer; }
-  #fishTap:active { transform: scale(.97); }
-  #fishTap.bite { background: linear-gradient(180deg, #ffd24a, #f09000); color: #4a3200; box-shadow: 0 6px 18px rgba(240,150,0,.5); animation: bitePulse .42s ease-in-out infinite alternate; }
-  @keyframes bitePulse { from { transform: scale(1); } to { transform: scale(1.035); } }
-  #fishOut { margin-top: 7px; width: 100%; height: 32px; border: 0; border-radius: 11px; font-family: inherit; font-weight: 800; font-size: 11.5px; color: #5b7292; background: rgba(120,150,185,.14); cursor: pointer; }
-  .ftrack.armed { box-shadow: inset 0 2px 5px rgba(20,60,110,.25), 0 0 0 3px rgba(60,220,130,.55); }
+  /* =====================================================================
+     GLOSSY CONSOLE THEME — royal blue frames, icy trays, gold trim
+     ===================================================================== */
+  :root {
+    --gc-royal-1: #3aa7ee;
+    --gc-royal-2: #2a86d6;
+    --gc-royal-3: #1a5cab;
+    --gc-royal-4: #12417f;
+    --gc-ice-1: #d8f2ff;
+    --gc-ice-2: #eef9ff;
+    --gc-gold-1: #ffe89a;
+    --gc-gold-2: #ffd86b;
+    --gc-gold-3: #f7b733;
+    --gc-gold-4: #f59f00;
+    --gc-gold-lip: #a35f00;
+    --gc-navy: #143563;
+    --gc-navy-2: #1f4a7d;
+    --gc-sh: 0 10px 24px rgba(9, 42, 92, 0.34);
+    --gc-frame: linear-gradient(180deg, #4bb4f2 0%, #2a86d6 44%, #1a5cab 100%);
+    --gc-tray: linear-gradient(180deg, #d8f2ff 0%, #eef9ff 62%, #e2f5ff 100%);
+    --gc-gold: linear-gradient(180deg, #ffe89a 0%, #ffd86b 32%, #f7b733 62%, #f59f00 100%);
+  }
+  button, input, select, textarea { font-family: inherit; }
+
+  .gc-frame {
+    background: var(--gc-frame);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), inset 0 -3px 0 rgba(8, 44, 92, 0.4), var(--gc-sh);
+  }
+  .gc-tray {
+    background: var(--gc-tray);
+    border: 2px solid #ffffff;
+    border-radius: 16px;
+    box-shadow: inset 0 3px 8px rgba(31, 74, 125, 0.24), inset 0 -1px 0 #ffffff;
+  }
+  .gc-gold {
+    background: var(--gc-gold);
+    border: 2px solid #fff3c4;
+    border-bottom: 5px solid var(--gc-gold-lip);
+    color: #5a3200;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 5px 0 var(--gc-gold-lip), 0 10px 18px rgba(120, 70, 0, 0.32);
+  }
+  .gc-gold:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 2px 0 var(--gc-gold-lip); }
+  .gc-blue {
+    background: linear-gradient(180deg, #63c8f6 0%, #2f96e2 46%, #1a5cab 100%);
+    border: 2px solid #b9e8ff;
+    border-bottom: 4px solid #12417f;
+    color: #ffffff;
+    text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #12417f, 0 8px 16px rgba(9, 42, 92, 0.3);
+  }
+  .gc-blue:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #12417f; }
+
+  /* ---------- HUD pills ---------- */
+  #hud .pill, #questBtn, #menuBtn {
+    background: linear-gradient(180deg, #63c8f6 0%, #2f96e2 46%, #1a5cab 100%);
+    border: 2px solid #b9e8ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), inset 0 -3px 0 rgba(8, 44, 92, 0.45), 0 4px 0 #12417f, 0 8px 16px rgba(9, 42, 92, 0.3);
+    color: #ffffff;
+    text-shadow: 0 2px 0 rgba(8, 44, 92, 0.45);
+  }
+  #hud .pill.lv small { color: #cdeaff; }
+  #hud .pill svg, #questBtn svg, #menuBtn svg { filter: drop-shadow(0 2px 1px rgba(6, 32, 68, 0.45)); }
+  #hud .pill .xp { background: rgba(8, 44, 92, 0.5); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+  #hud .pill .xp i { background: linear-gradient(90deg, #ffe89a, #f59f00); }
+  #questBtn { color: #ffffff; }
+  #menuBtn { color: #ffffff; }
+  #menuBtn svg { stroke: #eaf8ff; }
+  #questBtn .cnt { background: linear-gradient(180deg, #ffe89a, #f59f00); color: #5a3200; border: 1.5px solid #fff3c4; text-shadow: none; box-shadow: 0 2px 0 #a35f00; }
+
+  /* ---------- Popovers ---------- */
+  #pop {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1e5fb8 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 14px 32px rgba(9, 42, 92, 0.46);
+    color: #ffffff;
+  }
+  #pop .ph { color: #ffffff; }
+  #pop .ph b { color: #ffffff; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.45); }
+  #pop .ph .lbl { font-size: 12px; font-weight: 600; letter-spacing: 1.4px; color: #cdeaff; }
+  #pop .ph span { color: #ffe89a; text-shadow: none; }
+  #pop .psub { color: #e2f4ff; }
+  #pop .psub b { color: #ffe89a; }
+  #pop .psec { color: #ffe89a; }
+  #pop .pbar { background: rgba(8, 44, 92, 0.5); }
+  #pop .pbar i { background: linear-gradient(90deg, #ffe89a, #f59f00); }
+  #pop .pcell, #pop .ptag { background: linear-gradient(180deg, #ffffff, #e6f5ff); border: 2px solid #ffffff; box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 rgba(8, 44, 92, 0.25); }
+  #pop .pcell b, #pop .ptag { color: #143563; }
+  #pop .pcell span { color: #4a6a90; }
+  #pop .pbtn { background: var(--gc-gold); border: 2px solid #fff3c4; border-bottom: 4px solid var(--gc-gold-lip); color: #5a3200; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 var(--gc-gold-lip); }
+  #pop .pbtn.alt { background: linear-gradient(180deg, #63c8f6, #1a5cab); border: 2px solid #b9e8ff; border-bottom: 4px solid #12417f; color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #12417f; }
+  #pop .pdrive button { background: linear-gradient(180deg, #ffffff, #e2f3ff); border: 2px solid #ffffff; color: #143563; box-shadow: inset 0 2px 0 #fff, 0 2px 0 rgba(8, 44, 92, 0.3); }
+
+  /* ---------- Drawer ---------- */
+  #drawer {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1e5fb8 62%, #12417f 100%);
+    border: 2.5px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 16px 42px rgba(9, 42, 92, 0.5);
+  }
+  .hdrStar { width: 22px; height: 22px; flex: none; margin-right: 8px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.6)); }
+  #drawer header {
+    padding: 10px 10px 10px 16px;
+    background: linear-gradient(180deg, #ffe89a 0%, #ffd86b 34%, #f7b733 72%, #ef9a00 100%);
+    border-bottom: 3px solid #a35f00;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+  }
+  #drawer header h2 {
+    color: #4a2c00;
+    font-size: 18px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  #closeDrawer {
+    width: 34px; height: 34px; border-radius: 12px;
+    background: radial-gradient(circle at 34% 24%, #ff9a8c, #e5372a 58%, #b32418);
+    border: 2px solid #ffd0c8;
+    color: #ffffff; font-size: 21px; font-weight: 700; line-height: 1;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #8d1c12, 0 6px 12px rgba(120, 20, 10, 0.35);
+    text-shadow: 0 1px 1px rgba(90, 10, 5, 0.5);
+  }
+  #closeDrawer:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #8d1c12; }
+  #tabs { padding: 9px 10px 5px; gap: 6px; }
+  .tab {
+    height: 34px; border-radius: 12px;
+    background: linear-gradient(180deg, #4aa8ec, #2278c8);
+    border: 2px solid #a9e2ff;
+    color: #e8f6ff; font-weight: 600; font-size: 11.5px; letter-spacing: 0.7px; text-transform: uppercase;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #0f3f80;
+    text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5);
+  }
+  .tab.active {
+    background: var(--gc-gold);
+    border-color: #fff3c4;
+    color: #4a2c00; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #a35f00, 0 0 14px rgba(255, 200, 60, 0.55);
+  }
+  #panel {
+    margin: 7px 9px 9px; padding: 8px; border-radius: 16px;
+    background: var(--gc-tray);
+    box-shadow: inset 0 3px 8px rgba(31, 74, 125, 0.26), inset 0 -1px 0 #ffffff;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; align-content: start;
+  }
+  #panel > *:not(.act) { grid-column: 1 / -1; }
+  #panel p.hint { margin: 2px 2px 6px; font-size: 11.5px; line-height: 1.35; color: #2c5480; font-weight: 500; }
+  #panel .sec { margin: 6px 2px 2px; color: #1f4a7d; font-size: 10px; letter-spacing: 1.2px; }
+
+  /* item cards */
+  #panel .act {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    margin: 0; padding: 7px 6px 7px; min-height: 138px; text-align: center;
+    border-radius: 14px; border: 2px solid #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #ecf8ff 56%, #d3ecff 100%);
+    box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #b3d9f2, 0 6px 12px rgba(20, 70, 130, 0.16);
+  }
+  #panel .act:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #ffffff, 0 1px 0 #b3d9f2; background: #ffffff; }
+  #panel .act .nm {
+    display: block; width: 100%; min-height: 26px;
+    font-size: 10.5px; font-weight: 600; color: var(--gc-navy); line-height: 1.15;
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  #panel .act .artwrap { height: 58px; width: 100%; display: flex; align-items: center; justify-content: center; }
+  #panel .act .artwrap img.thumb { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(20, 70, 130, 0.2)); }
+  #panel .act .artwrap .art { width: 54px; height: 54px; background: none; border: 0; box-shadow: none; }
+  #panel .act .artwrap .art svg { width: 54px; height: 54px; }
+  #panel .act .artwrap .ic { width: 46px; height: 46px; border-radius: 12px; }
+  #panel .act .sub { display: block; width: 100%; min-height: 24px; font-size: 9px; line-height: 1.2; color: #4a6a90; font-weight: 500; }
+  #panel .act .cost {
+    margin-top: auto; display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 9px 2px 4px; border-radius: 20px;
+    background: var(--gc-gold); border: 1.5px solid #fff3c4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 var(--gc-gold-lip);
+    color: #5a3200; font-size: 11px; font-weight: 600; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  #panel .act .cost svg { width: 15px; height: 15px; }
+  #panel .act .lvbadge {
+    position: absolute; top: -6px; right: -4px;
+    padding: 2px 6px; border-radius: 8px;
+    background: linear-gradient(180deg, #ff9a8c, #e5372a);
+    border: 1.5px solid #ffd0c8; color: #ffffff; font-size: 9px; font-weight: 600;
+    box-shadow: 0 2px 0 #8d1c12;
+  }
+  #panel .act.locked { opacity: 0.6; filter: saturate(0.55); }
+
+  /* ---------- Level up modal ---------- */
+  #lvCard {
+    position: relative; overflow: visible;
+    width: min(440px, 88vw); max-height: 82vh;
+    padding: 30px 14px 14px; border-radius: 26px;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 42%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 20px 54px rgba(6, 30, 66, 0.6);
+    animation: lvPop 0.42s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  #lvRibbon {
+    position: absolute; top: -46px; left: 0; right: 0;
+    display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  }
+  #lvRibbon .rbStar { width: 62px; height: 62px; margin-bottom: -18px; position: relative; z-index: 1; filter: drop-shadow(0 4px 7px rgba(110, 60, 0, 0.45)); }
+  #lvRibbon .rbBanner {
+    position: relative; z-index: 2; padding: 7px 30px 8px; border-radius: 13px;
+    background: linear-gradient(180deg, #ffe89a 0%, #ffd86b 30%, #f7b733 66%, #e08b00 100%);
+    border: 3px solid #fff3c4;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.8), 0 6px 0 #a35f00, 0 12px 22px rgba(90, 50, 0, 0.42);
+  }
+  #lvRibbon .rbBanner:before, #lvRibbon .rbBanner:after {
+    content: ""; position: absolute; bottom: -14px; width: 24px; height: 22px;
+    background: linear-gradient(180deg, #f59f00, #c97a00);
+    border: 3px solid #fff3c4; border-top: 0;
+  }
+  #lvRibbon .rbBanner:before { left: -14px; transform: skewX(-14deg); border-radius: 0 0 0 8px; }
+  #lvRibbon .rbBanner:after { right: -14px; transform: skewX(14deg); border-radius: 0 0 8px 0; }
+  #lvRibbon .rbBanner span {
+    font-size: 21px; font-weight: 700; letter-spacing: 1.6px; color: #ffffff;
+    text-shadow: 0 2px 0 #a35f00, 0 0 12px rgba(255, 245, 200, 0.7);
+  }
+  #lvTray {
+    background: var(--gc-tray); border: 2px solid #ffffff; border-radius: 18px;
+    padding: 11px 10px 10px; box-shadow: inset 0 3px 8px rgba(31, 74, 125, 0.24);
+    max-height: 52vh; overflow-y: auto;
+  }
+  #lvTray .unlocks { margin-bottom: 0; gap: 8px; }
+  #lvCard .unlock {
+    background: linear-gradient(180deg, #ffffff, #e6f5ff);
+    border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #b3d9f2, 0 5px 10px rgba(20, 70, 130, 0.14);
+    border-radius: 14px;
+  }
+  #lvCard .unlock span { color: var(--gc-navy); font-weight: 600; }
+  #lvDone { margin-top: 13px; width: 100%; height: 48px; border-radius: 15px; font-size: 17px; letter-spacing: 1.6px; }
+  #lvConfetti { position: absolute; inset: -30px; overflow: hidden; pointer-events: none; border-radius: 26px; }
+  #lvConfetti i {
+    position: absolute; top: -14px; width: 7px; height: 11px; border-radius: 2px;
+    opacity: 0; animation: confFall 1.9s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  }
+  @keyframes confFall {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+    12% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(320px) rotate(320deg); }
+  }
+
+  /* ---------- Chao stat card ---------- */
+  #bubble {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1e5fb8 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 10px 26px rgba(9, 42, 92, 0.45);
+    color: #ffffff;
+  }
+  #bubble .nm { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45); }
+  #bubble .mood { color: #d8f2ff; }
+  #bubble .row { color: #e2f4ff; }
+  #bubble .row .bar { background: rgba(8, 44, 92, 0.5); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+  #bubble .row .lv { color: #ffe89a; }
+
+  /* ---------- Quests + toast ---------- */
+  #questPanel {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1e5fb8 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 12px 30px rgba(9, 42, 92, 0.42);
+    color: #ffffff;
+  }
+  #questPanel * { color: #eaf7ff; }
+  #questPanel b, #questPanel .qt { color: #ffffff; }
+  #questPanel .qbar { background: rgba(8, 44, 92, 0.5); }
+  #questPanel .qbar i { background: linear-gradient(90deg, #ffe89a, #f59f00); }
+  #questPanel button { background: var(--gc-gold); border: 1.5px solid #fff3c4; color: #5a3200; box-shadow: 0 2px 0 var(--gc-gold-lip); }
+  #toast {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1a5cab 100%);
+    border: 2px solid #a9e2ff; color: #ffffff; font-weight: 600;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(9, 42, 92, 0.4);
+    text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45);
+  }
+
+  /* ---------- Action bar / move bar ---------- */
+  .abTop {
+    background: linear-gradient(180deg, #4bb4f2 0%, #2a86d6 100%);
+    border: 2px solid #a9e2ff; border-bottom: 0;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  }
+  .abTop b { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45); }
+  .abTop span { color: #ffe89a; }
+  .abRow {
+    background: linear-gradient(180deg, #2a86d6 0%, #1a5cab 100%);
+    border: 2px solid #a9e2ff; border-top: 0;
+    box-shadow: 0 10px 24px rgba(9, 42, 92, 0.42);
+  }
+  .ab {
+    background: linear-gradient(180deg, #ffffff, #dff1ff);
+    border: 2px solid #ffffff; color: var(--gc-navy);
+    box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 #12417f;
+  }
+  .ab svg { stroke: var(--gc-navy); }
+  .ab.primary {
+    background: var(--gc-gold); border: 2px solid #fff3c4; color: #5a3200;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 2px 0 var(--gc-gold-lip);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .ab.primary svg { stroke: #5a3200; }
+  #moveBar {
+    background: linear-gradient(180deg, #2f8fe6 0%, #1a5cab 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 12px 28px rgba(9, 42, 92, 0.45);
+  }
+  #moveBar .mbInfo b { color: #ffffff; }
+  #moveBar .mbInfo span { color: #cdeaff; }
+  .mb.ok { background: linear-gradient(180deg, #8ef0a8, #22a854); border: 2px solid #d6ffe2; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 #167a3c; }
+  .mb.no { background: linear-gradient(180deg, #ff9a8c, #dc3f4f); border: 2px solid #ffd0c8; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #8d1c12; }
+
+  /* ---------- Chao picker ---------- */
+  .pkCard {
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 40%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 20px 50px rgba(6, 30, 66, 0.55);
+  }
+  .pkCard header b { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45); }
+  #pkClose {
+    background: radial-gradient(circle at 34% 24%, #ff9a8c, #e5372a 58%, #b32418);
+    border: 2px solid #ffd0c8; color: #ffffff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #8d1c12;
+  }
+  #pkSub { color: #d8f2ff; }
+  #pkLog .fl { background: linear-gradient(180deg, #ffffff, #e6f5ff); border: 2px solid #ffffff; color: var(--gc-navy); box-shadow: 0 2px 0 rgba(8, 44, 92, 0.25); }
+  #pkLog .fl.off { opacity: 0.4; }
+  #pkList { background: linear-gradient(180deg, #d8f2ff, #eef9ff); border-radius: 16px; margin: 0 8px 8px; padding: 8px; }
+  .pkRow {
+    background: linear-gradient(180deg, #ffffff, #eaf7ff);
+    border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #b3d9f2;
+  }
+  .pkRow .pkArt { background: radial-gradient(circle at 50% 34%, #ffffff, #d6efff); border: 2px solid #ffffff; }
+  .pkRow .pkMeta b { color: var(--gc-navy); }
+  .pkRow .pkMeta span { color: #4a6a90; }
+  .pkRow .pkStat { background: linear-gradient(180deg, #ffe89a, #f7b733); border: 1.5px solid #fff3c4; box-shadow: 0 2px 0 var(--gc-gold-lip); }
+  .pkRow .pkStat b { color: #5a3200; }
+  .pkRow .pkStat span { color: #7a4a00; }
+  .pkEmpty { color: #d8f2ff; }
+
+  /* ---------- Tutorial pill ---------- */
+  #tut {
+    background: linear-gradient(180deg, #3aa7ee 0%, #1e5fb8 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 12px 28px rgba(9, 42, 92, 0.42);
+  }
+  #tut b { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.4); }
+  #tut span { color: #d8f2ff; }
+  #tutNext { background: var(--gc-gold); border: 2px solid #fff3c4; color: #5a3200; box-shadow: 0 2px 0 var(--gc-gold-lip); }
+  #tutSkip { background: rgba(255, 255, 255, 0.18); color: #eaf7ff; border: 1.5px solid rgba(255, 255, 255, 0.4); }
+
+  /* ---------- Catch card ---------- */
+  .ccCard {
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 44%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 22px 54px rgba(6, 30, 66, 0.6);
+    padding: 16px 16px 14px;
+  }
+  .ccCard .ccRarity { border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+  .ccRarity.common { background: linear-gradient(180deg, #9dc3e0, #5b86ad); }
+  .ccRarity.uncommon { background: linear-gradient(180deg, #8ef0a8, #22a854); }
+  .ccRarity.rare { background: var(--gc-gold); color: #5a3200; }
+  .ccCard .ccArt {
+    width: 124px; height: 96px; margin: 8px auto 4px;
+    background: linear-gradient(180deg, #d8f2ff, #eef9ff);
+    border: 2px solid #ffffff; border-radius: 16px;
+    box-shadow: inset 0 3px 8px rgba(31, 74, 125, 0.22);
+    padding: 6px;
+  }
+  .ccCard h3 { color: #ffffff; font-size: 20px; letter-spacing: 0.4px; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.45); }
+  .ccCard p { color: #e2f4ff; }
+  #ccOk { background: var(--gc-gold); border: 2px solid #fff3c4; border-bottom: 5px solid var(--gc-gold-lip); color: #5a3200; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--gc-gold-lip); letter-spacing: 1.2px; }
+
+  /* ---------- Race podium ---------- */
+  .rcard {
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 44%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 18px 46px rgba(6, 30, 66, 0.55);
+  }
+  .rcard h3 { color: #ffffff; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.45); }
+  .rcard p { color: #d8f2ff; }
+  .course { background: linear-gradient(180deg, #ffffff, #e6f5ff); border: 2px solid #ffffff; color: var(--gc-navy); box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #b3d9f2; }
+  .course small { color: #4a6a90; }
+  #raceBtn { background: var(--gc-gold); border: 2px solid #fff3c4; border-bottom: 5px solid var(--gc-gold-lip); color: #5a3200; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--gc-gold-lip); letter-spacing: 1.2px; }
+  #raceTop .chip {
+    background: linear-gradient(180deg, #63c8f6, #1a5cab);
+    border: 2px solid #b9e8ff; color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #12417f;
+  }
+  #raceClose {
+    background: radial-gradient(circle at 34% 24%, #ff9a8c, #e5372a 58%, #b32418);
+    border: 2px solid #ffd0c8; color: #ffffff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #8d1c12;
+  }
+  #raceTapHint {
+    background: linear-gradient(180deg, #63c8f6, #1a5cab);
+    border: 2px solid #b9e8ff; color: #ffffff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 4px 12px rgba(9, 42, 92, 0.35);
+  }
+  .rrew .rw { background: linear-gradient(180deg, #ffffff, #e6f5ff); border: 2px solid #ffffff; color: var(--gc-navy); box-shadow: 0 2px 0 rgba(8, 44, 92, 0.2); }
+  .pstep .bar { background: var(--gc-gold); color: #5a3200; }
+  .pstep.you .bar { background: linear-gradient(180deg, #9be8ff, #3fa9ff); color: #063a5c; }
+  .pstep .who { color: #ffffff; }
+
+  /* ---------- Fishing hint chip ---------- */
+  #fishHint {
+    position: fixed; left: 50%; bottom: calc(96px + var(--sb)); transform: translateX(-50%);
+    z-index: 7; display: none; align-items: center; gap: 9px;
+    padding: 8px 8px 8px 14px; border-radius: 20px;
+    background: linear-gradient(180deg, #2f8fe6 0%, #1a5cab 100%);
+    border: 2px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(9, 42, 92, 0.42);
+    pointer-events: none; max-width: 92vw;
+  }
+  #fishHint.show { display: flex; }
+  #fishHint .fhDot {
+    width: 12px; height: 12px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #ff6a5a 62%, #c93a2c);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+    animation: fhPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes fhPulse { 50% { transform: scale(1.22); } }
+  #fishHint.bite { background: var(--gc-gold); border-color: #fff3c4; }
+  #fishHint.bite #fishHintText { color: #5a3200; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+  #fishHint.bite .fhDot { background: radial-gradient(circle at 35% 30%, #ffffff, #ffd24a 60%, #d98a00); animation-duration: 0.35s; }
+  #fishHintText { font-size: 12.5px; font-weight: 600; color: #eaf7ff; letter-spacing: 0.2px; }
+  #fishStop {
+    pointer-events: auto; flex: none; height: 28px; padding: 0 11px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.18); border: 1.5px solid rgba(255, 255, 255, 0.45);
+    color: #eaf7ff; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -435,7 +849,10 @@
 
 <div id="drawerBack"></div>
 <aside id="drawer">
-  <header><h2 id="drawerTitle">Garden</h2><button id="closeDrawer" aria-label="Close">&times;</button></header>
+  <header>
+    <svg class="hdrStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.9-5 4.7 1.2 6.7L12 17.5 6.1 20.7l1.2-6.7-5-4.7 6.8-.9z" fill="#fff6c4" stroke="#a35f00" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <h2 id="drawerTitle">Garden</h2><button id="closeDrawer" aria-label="Close">&times;</button>
+  </header>
   <nav id="tabs">
     <button class="tab active" data-tab="garden">Garden</button>
     <button class="tab" data-tab="build">Build</button>
@@ -448,20 +865,22 @@
 
 <div id="bubble"></div>
 <div id="toast"></div>
-<div id="fish"><div class="fcard">
-  <div id="fishWho">Dock fishing</div>
-  <h3 id="fishTitle">Cast the line</h3>
-  <div class="ftrack" id="fishTrack"><div class="fzone" id="fishZone"></div><div class="fmark" id="fishMark"></div></div>
-  <p id="fishMsg">Tap Cast, then reel in when the bobber dips</p>
-  <button id="fishTap">Cast!</button>
-  <button id="fishOut">Leave the dock</button>
-</div></div>
+<div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
 
 <div id="lvModal"><div id="lvCard">
-  <div class="ringbadge"><small>LEVEL</small><b id="lvNumBig">2</b></div>
-  <h3>New unlocks</h3>
-  <div class="unlocks" id="lvUnlocks"></div>
-  <button id="lvDone">Nice!</button>
+  <div id="lvConfetti"></div>
+  <div id="lvRibbon">
+    <svg class="rbStar" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="rbStarG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff8cf"/><stop offset="42%" stop-color="#ffd24a"/><stop offset="100%" stop-color="#e08b00"/>
+      </linearGradient></defs>
+      <path d="M32 3l8.7 17.9 19.5 2.6-14.2 13.6 3.6 19.3L32 47.4 14.4 56.4l3.6-19.3L3.8 23.5l19.5-2.6z" fill="url(#rbStarG)" stroke="#a35f00" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 9.5l6.2 12.7 13.8 1.8-10 9.6 2.5 13.7L32 41.6" fill="none" stroke="#fffbe0" stroke-width="2.2" opacity="0.75" stroke-linejoin="round"/>
+    </svg>
+    <div class="rbBanner"><span>LEVEL <b id="lvNumBig">2</b>!</span></div>
+  </div>
+  <div id="lvTray"><div class="unlocks" id="lvUnlocks"></div></div>
+  <button id="lvDone" class="gc-gold">NICE!</button>
 </div></div>
 
 <div id="race">
@@ -2187,7 +2606,7 @@ function popHTML(kind) {
     const pct = maxed ? 100 : clamp(save.xp / need * 100, 0, 100);
     const next = maxed ? null : levelRow(Math.min(LEVELS.length, save.lv + 1));
     const tags = (next ? next.unlocks : ['Everything is unlocked']).map((u) => `<span class="ptag">${artFor(u)}${u}</span>`).join('');
-    return `<div class="ph"><small style="font-size:13px;color:#3c4a62">LEVEL</small><b>${save.lv}</b></div>
+    return `<div class="ph"><small class="lbl">LEVEL</small><b>${save.lv}</b></div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <div class="psub">${maxed ? 'Max level — the garden is yours' : `${Math.floor(save.xp)} / ${need} XP to level ${save.lv + 1}`}</div>
       <div class="pgrid" style="margin-top:9px">
@@ -2264,6 +2683,14 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 let levelQueue = [], lvModalOpen = false;
 function levelUpFx() { queueLevel(save.lv); }
 function queueLevel(lv) { levelQueue.push(lv); if (!lvModalOpen) showNextLevel(); }
+function confettiHTML() {
+  const cols = ['#ffd86b', '#ffe89a', '#f7b733', '#9be8ff', '#ffffff'];
+  let out = '';
+  for (let i = 0; i < 18; i++) {
+    out += `<i style="left:${(4 + Math.random() * 92).toFixed(1)}%;background:${cols[i % cols.length]};animation-delay:${(Math.random() * 0.55).toFixed(2)}s;transform:rotate(${(Math.random() * 90) | 0}deg)"></i>`;
+  }
+  return out;
+}
 function showNextLevel() {
   const lv = levelQueue.shift();
   if (lv == null) { lvModalOpen = false; return; }
@@ -2274,6 +2701,7 @@ function showNextLevel() {
   const cards = [{ art: ICON.chao, label: `Chao cap ${row.cap}` }, { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
     .concat(row.unlocks.map((u) => ({ art: unlockArt(u), label: u })));
   $('lvUnlocks').innerHTML = cards.map((c) => `<div class="unlock">${c.art}<span>${c.label}</span></div>`).join('');
+  $('lvConfetti').innerHTML = confettiHTML();
   $('lvModal').classList.add('show');
   bump('pillLv');
 }
@@ -2926,6 +3354,10 @@ function startTaskFx(ch, data) {
     pole.position.y = 1.5; rod.add(pole);
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), lam('#5a3a22'));
     grip.position.y = 0.2; rod.add(grip);
+    const tip = new THREE.Object3D();
+    tip.position.set(0, 3.42, 0);
+    rod.add(tip);
+    rod.userData.rodTip = tip;
     rod.position.set(0.9, 1.95, 0.85);
     rod.rotation.set(0.62, 0, -0.3);
     ch.root.add(rod); props.push(rod);
@@ -3506,6 +3938,7 @@ function positionBubble(dt) {
   if (bubbleRefresh <= 0) { bubbleRefresh = 0.5; renderBubble(); }
 }
 function handleTap(sx, sy) {
+  if (fishGame && !fishGame.over) { fishAudioReady(); fishTapAction(); return; }
   const ch = rayChao(sx, sy);
   if (ch) { selected = ch; happyHop(ch, true); gainXP(1); renderBubble(); return; }
   if (rayDock(sx, sy)) { dockTap(); return; }
@@ -3555,7 +3988,7 @@ function lockCamera() {
 }
 canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if ($('lvModal').classList.contains('show') || raceActive || $('fish').classList.contains('show') || $('pick').classList.contains('show') || $('catch').classList.contains('show')) return;
+  if ($('lvModal').classList.contains('show') || raceActive || $('pick').classList.contains('show') || $('catch').classList.contains('show')) return;
   if (moveMode) {
     moveMode.dragging = true;
     lockCamera();
@@ -3641,9 +4074,13 @@ function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
     : glyph && glyph.slice(0, 4) === '<svg'
       ? `<span class="art">${glyph}</span>`
       : `<span class="ic" style="background:${bg}">${glyph}</span>`;
+  const price = cost
+    ? `<span class="cost">${/rings$/.test(cost) ? ICON.ring + cost.replace(' rings', '') : cost}</span>`
+    : '';
   return `<button class="act ${locked || disabled ? 'locked' : ''}" data-act="${id}" ${locked || disabled ? 'disabled' : ''}>
-    ${lead}
-    <span><b>${title}</b><span class="sub">${sub}</span></span>${badge}${cost ? `<span class="cost">${cost}</span>` : ''}</button>`;
+    <b class="nm">${title}</b>
+    <span class="artwrap">${lead}</span>
+    <span class="sub">${sub}</span>${price}${badge}</button>`;
 }
 const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
@@ -3651,9 +4088,9 @@ const TABS = {
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
     ${actBtn('drop', '#ff5a3a', ICON.fruit, 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
     ${actBtn('pet', '#ff7fb0', ICON.heart, 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
-    ${actBtn('cam', '#3f9be0', '&#8635;', 'Reset camera', 'Frame the whole island')}
+    ${actBtn('cam', '#3f9be0', '<svg viewBox="0 0 32 32" fill="none" stroke="#2a5a8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M25 12a10 10 0 10-1.4 10.6"/><path d="M25 4v8h-8"/><circle cx="16" cy="16" r="3.2" fill="#2a5a8a" stroke="none"/></svg>', 'Reset camera', 'Frame the whole island')}
     <div class="sec">Save</div>
-    ${actBtn('reset', '#c04a4a', '!', resetArmed ? 'Tap again to wipe save' : 'Reset save', resetArmed ? 'This deletes all progress' : 'Start over at LV 1 with a starter egg')}`,
+    ${actBtn('reset', '#c04a4a', '<svg viewBox="0 0 32 32" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l13 23H3z"/><path d="M16 12v7"/><circle cx="16" cy="23" r="1.4" fill="#c0392b" stroke="none"/></svg>', resetArmed ? 'Tap again to wipe save' : 'Reset save', resetArmed ? 'This deletes all progress' : 'Start over at LV 1 with a starter egg')}`,
   build: () => {
     const items = Object.entries(BUILDING_DEFS).filter(([k]) => k !== 'raceCave').map(([k, d]) =>
       actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k));
@@ -3792,10 +4229,6 @@ function syncAllBadges() {
       if (left <= 0) syncBadge(key, '', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
       else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
-  }
-  if (!dockData.task) {
-    active.add('dock');
-    syncBadge('dock', '', 'ready icononly', () => _world.set(DOCK_END.x, DOCK_Y + 4.6, DOCK_END.z).clone(), dockTap, ICON.fish);
   }
   pruneBadges(active);
 }
@@ -4110,23 +4543,114 @@ const FISH = {
   carp: { name: 'Crystal Carp', rarity: 'Rare', p: 0.04, rings: [140, 200], swim: 30, mood: 11, col: '#8fe6ff', belly: '#ffffff', drive: 0.8 },
 };
 const FISH_ORDER = ['minnow', 'perch', 'bass', 'puffer', 'koi', 'carp'];
-const FISH_MARK = {
-  minnow: '<path d="M28 24h36M28 34h36" stroke="#ffe9a0" stroke-width="3" opacity=".8"/>',
-  perch: '<path d="M28 20h34M28 27h34M28 34h34M28 41h34" stroke="#2c6f9e" stroke-width="3" opacity=".55"/>',
-  bass: '<path d="M28 19h36M28 27h36M28 35h36M28 43h36" stroke="#3f5a2e" stroke-width="3.4" opacity=".6"/>',
-  puffer: '<g stroke="#d98a14" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M24 16l-6-5M36 11V4M50 13l5-5M62 19l7-3M66 32h8M62 45l7 4M50 52l4 6M36 53v7M24 46l-6 5M16 32h-7"/></g>',
-  koi: '<path d="M32 21c9-7 20-7 29 0" stroke="#ffd24a" stroke-width="5" fill="none" opacity=".75"/>',
-  carp: '<g stroke="#ffffff" stroke-width="2.2" opacity=".85"><path d="M26 16l12 11-12 11M44 12l13 13-13 13M62 17l10 8-10 8"/></g>',
-};
+function mixHex(a, b, k) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) * (1 - k) + ((pb >> 16) & 255) * k);
+  const g2 = Math.round(((pa >> 8) & 255) * (1 - k) + ((pb >> 8) & 255) * k);
+  const b2 = Math.round((pa & 255) * (1 - k) + (pb & 255) * k);
+  return '#' + ((1 << 24) + (r << 16) + (g2 << 8) + b2).toString(16).slice(1);
+}
+function fishArt(id, c) {
+  return {
+    minnow: {
+      rx: 24.5, ry: 11, cy: 33,
+      tail: `<path d="M28 33C22 26.5 14 20 6 16.5c2.5 11 2.5 22 0 33C14 46 22 39.5 28 33Z" fill="url(#${c.u}t)"/>`,
+      back: `<path d="M43 23.5c6.5-6 14.5-5.5 16.5 1.5-6 1.6-11.8 1-16.5-1.5Z" fill="${c.fin}"/>`,
+      deco: `<path d="M28 33h40" stroke="${c.dark}" stroke-width="2.2" stroke-linecap="round" opacity=".32"/>
+        <path d="M34 26.5c9-4.5 20-4.5 28 1" stroke="#ffffff" stroke-width="2.6" fill="none" opacity=".5" stroke-linecap="round"/>`,
+      front: `<path d="M44 37c6 4.2 12 3.4 15-.6-5-1.6-11-1-15 .6Z" fill="${c.fin}" opacity=".92"/>`,
+    },
+    perch: {
+      rx: 23, ry: 13.5, cy: 33,
+      tail: `<path d="M28 33C22 27 14 21 6 18c3 10 3 20 0 30 8-3 16-9 22-15Z" fill="url(#${c.u}t)"/>`,
+      back: `<path d="M36 24.5 39.5 13 43.5 22 46.5 11 50.5 21 54 12.5 57.5 21.5 60.5 15 63 24.5Z" fill="${c.fin}" stroke="${c.dark}" stroke-width=".9" stroke-opacity=".35" stroke-linejoin="round"/>`,
+      deco: `<g fill="${c.dark}" opacity=".26">
+          <path d="M36 21.5c-2.4 8-2.2 16 .8 23.5l3.4-1.4c-2.8-7-3-14.6-.8-21.6Z"/>
+          <path d="M45 20c-2.4 8.6-2.2 17.4.8 25.5l3.4-1.5c-2.8-7.6-3-15.8-.8-23.4Z"/>
+          <path d="M54 20.5c-2.2 8.2-2 16.6.8 24.4l3.2-1.5c-2.6-7.2-2.8-15-.8-22.2Z"/>
+        </g>
+        <path d="M34 27c10-4 21-3.5 29 1.5" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>`,
+      front: `<path d="M42 38c6.5 4.6 13 3.6 16-.8-5.4-1.6-11.6-1-16 .8Z" fill="${c.fin}"/>`,
+    },
+    bass: {
+      rx: 25, ry: 14.5, cy: 33,
+      tail: `<path d="M27 33C21 27 12 21 4 18.5c3.5 9.5 3.5 19.5 0 29C12 45 21 39 27 33Z" fill="url(#${c.u}t)"/>`,
+      back: `<path d="M34 23c1-8 3.5-11 6-3 2-8 4.5-9.5 6.5-1.5 2-7 4.5-7.5 6.5 0 2-6 4.5-5.5 6.5 1.5 2-4 4-3 5.5 3.5Z" fill="${c.fin}" stroke="${c.dark}" stroke-width=".9" stroke-opacity=".3" stroke-linejoin="round"/>`,
+      deco: `<g stroke="${c.dark}" stroke-width="3.4" stroke-linecap="round" opacity=".34">
+          <path d="M37 20.5c-2 8-2 17 .5 24.5M46 19c-2 9-2 19 .5 27M55 19.5c-2 8.6-2 18 .5 26"/>
+        </g>
+        <path d="M32 26.5c11-4.5 23-4 31 2" stroke="#ffffff" stroke-width="2.6" fill="none" opacity=".4" stroke-linecap="round"/>`,
+      front: `<path d="M42 38.5c7 5 14 4 17-.8-5.6-1.8-12-1-17 .8Z" fill="${c.fin}"/>`,
+    },
+    puffer: {
+      rx: 18, ry: 17.5, cy: 33,
+      tail: `<path d="M33 33c-4-6-9-11-14-13 2 8 2 18 0 26 5-2 10-7 14-13Z" fill="url(#${c.u}t)"/>`,
+      back: `<g stroke="${c.fin}" stroke-width="3" stroke-linecap="round">
+          <path d="M38 19l-4-7M48 16V8M58 18l4-7M66 26l7-4M66 40l7 4M58 48l4 7M48 50v8M38 47l-4 7"/>
+        </g>`,
+      deco: `<circle cx="47" cy="30" r="10" fill="#ffffff" opacity=".18"/>
+        <g fill="${c.dark}" opacity=".3"><circle cx="56" cy="24" r="1.5"/><circle cx="60" cy="30" r="1.2"/><circle cx="55" cy="36" r="1.3"/><circle cx="60" cy="40" r="1.1"/></g>`,
+      front: `<path d="M44 38c5 4 10 3.4 12.5-.4-4.4-1.4-9-1-12.5.4Z" fill="${c.fin}"/>`,
+    },
+    koi: {
+      rx: 23, ry: 13.5, cy: 33,
+      tail: `<path d="M28 33C21 24 11 15 2 11c4 8 6 15 6 22 0 7-2 14-6 22 9-4 19-13 26-22Z" fill="url(#${c.u}t)" opacity=".92"/>`,
+      back: `<path d="M36 22c4-8 12-11 19-8-4 5-10 8-19 8Z" fill="${c.fin}" opacity=".9"/>`,
+      deco: `<g fill="${c.dark}" opacity=".3">
+          <path d="M46 21c5 1 8 5 8 10-4-1-7-4-8-10Z"/>
+          <path d="M38 30c4 3 5 8 3 13-4-3-5-8-3-13Z"/>
+        </g>
+        <g stroke="${c.dark}" stroke-width="1.6" stroke-linecap="round" opacity=".5">
+          <path d="M70 34c4-2 8-1 10 2"/><path d="M70 37c4 2 7 4 8 7"/>
+        </g>`,
+      front: `<path d="M42 38c6 5 13 4 16-1-5.4-1.8-11.6-1-16 1Z" fill="${c.fin}" opacity=".95"/>`,
+    },
+    carp: {
+      rx: 24, ry: 13, cy: 33,
+      tail: `<path d="M28 33C22 26 13 20 4 17c3.5 10 3.5 22 0 32 9-3 18-9 24-16Z" fill="url(#${c.u}t)" opacity=".9"/>`,
+      back: `<path d="M36 23c5-7 13-8 19-4-4 5-11 6-19 4Z" fill="${c.fin}" opacity=".85"/>`,
+      deco: `<g fill="#ffffff" opacity=".42">
+          <path d="M34 28l10-5 4 8-9 5Z"/><path d="M50 24l9 2-3 8-8-3Z"/>
+          <path d="M40 38l9 4-4 6-8-5Z"/><path d="M58 34l8 4-4 6-7-5Z"/>
+        </g>
+        <g fill="${c.dark}" opacity=".2"><circle cx="45" cy="31" r="1.6"/><circle cx="55" cy="29" r="1.3"/><circle cx="52" cy="40" r="1.5"/></g>`,
+      front: `<path d="M43 38c6 4.6 12 3.6 15-.8-5-1.6-11-1-15 .8Z" fill="${c.fin}" opacity=".9"/>`,
+    },
+  }[id] || {};
+}
 function fishSVG(id) {
   const f = FISH[id] || FISH.minnow;
+  const u = 'fi' + id;
+  const c = { u, mid: f.col,
+    top: mixHex(f.col, '#0c2440', 0.42),
+    low: mixHex(f.col, f.belly, 0.9),
+    fin: mixHex(f.col, '#12305a', 0.18),
+    dark: mixHex(f.col, '#08182c', 0.6) };
+  const A = fishArt(id, c);
+  const rx = A.rx || 24, ry = A.ry || 13, cy = A.cy || 33;
+  const ex = 50 + rx * 0.58, ey = cy - ry * 0.3;
   return `<svg viewBox="0 0 100 64" aria-hidden="true">
-    <path d="M22 32L4 17v30z" fill="${f.col}"/>
-    <ellipse cx="46" cy="32" rx="26" ry="17" fill="${f.col}"/>
-    <ellipse cx="48" cy="39" rx="19" ry="9" fill="${f.belly}" opacity=".9"/>
-    ${FISH_MARK[id] || ''}
-    <circle cx="61" cy="27" r="3.6" fill="#20304a"/><circle cx="62.2" cy="25.8" r="1.2" fill="#fff"/>
-    <path d="M44 15c6-6 13-5 15 2" stroke="${f.col}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <defs>
+      <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${c.top}"/><stop offset=".46" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.low}"/>
+      </linearGradient>
+      <linearGradient id="${u}t" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="${c.fin}" stop-opacity=".45"/><stop offset="1" stop-color="${c.fin}"/>
+      </linearGradient>
+      <radialGradient id="${u}h" cx=".34" cy=".2" r=".68">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    ${A.tail || ''}${A.back || ''}
+    <ellipse cx="50" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}b)"/>
+    ${A.deco || ''}
+    <ellipse cx="50" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}h)"/>
+    ${A.front || ''}
+    <path d="M${(50 + rx * 0.22).toFixed(1)} ${(cy - ry * 0.58).toFixed(1)}c-3 4.2-3 9.6 0 14" stroke="${c.dark}" stroke-width="2" fill="none" opacity=".28" stroke-linecap="round"/>
+    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.9" fill="#ffffff"/>
+    <circle cx="${(ex + 0.4).toFixed(1)}" cy="${ey.toFixed(1)}" r="2.3" fill="#132238"/>
+    <circle cx="${(ex + 1).toFixed(1)}" cy="${(ey - 1).toFixed(1)}" r=".95" fill="#ffffff"/>
+    <path d="M${(50 + rx * 0.94).toFixed(1)} ${(cy + ry * 0.2).toFixed(1)}q2.6 2.2 5 .2" stroke="${c.dark}" stroke-width="1.7" fill="none" opacity=".45" stroke-linecap="round"/>
   </svg>`;
 }
 function rollFish() {
@@ -4159,6 +4683,20 @@ const dockRipple = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.7, 30).rotateX(-
   new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.6, depthWrite: false }));
 dockRipple.position.set(DOCK_END.castX, POND_Y + 0.06, DOCK_END.castZ);
 dockRipple.visible = false; dockRipple.renderOrder = 2; scene.add(dockRipple);
+const dockRipple2 = dockRipple.clone();
+dockRipple2.material = dockRipple.material.clone();
+dockRipple2.visible = false; dockRipple2.renderOrder = 2; scene.add(dockRipple2);
+const dockSplash = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.8, 28).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
+dockSplash.position.set(DOCK_END.castX, POND_Y + 0.09, DOCK_END.castZ);
+dockSplash.visible = false; dockSplash.renderOrder = 3; scene.add(dockSplash);
+const dockLineN = 16;
+const dockLinePos = new Float32Array(dockLineN * 3);
+const dockLineGeo = new THREE.BufferGeometry();
+dockLineGeo.setAttribute('position', new THREE.BufferAttribute(dockLinePos, 3));
+const dockLine = new THREE.Line(dockLineGeo, new THREE.LineBasicMaterial({ color: '#f2f8ff', transparent: true, opacity: 0.85 }));
+dockLine.frustumCulled = false; dockLine.visible = false; scene.add(dockLine);
+const dockTip = new THREE.Vector3();
 const dockHit = new THREE.Mesh(new THREE.SphereGeometry(5.4, 8, 6), hitMat);
 dockHit.position.set((DOCK.x + DOCK_END.x) / 2, DOCK_Y + 0.8, (DOCK.z + DOCK_END.z) / 2);
 dockHit.userData.dock = true;
@@ -4168,6 +4706,7 @@ function rayDock(sx, sy) {
   return raycaster.intersectObject(dockHit, false).length > 0;
 }
 function dockTap() {
+  fishAudioReady();
   if (fishGame) return;
   if (dockData.task) {
     const ch = chaos.find((c) => c.id === dockData.task.chaoId);
@@ -4193,63 +4732,64 @@ function assignDock(ch) {
   toast(`${ch.name} is off to the dock`);
   persist();
 }
-let fishGame = null, fishRAF = 0, fishLast = 0, catchTimer = null;
+let fishGame = null, catchTimer = null, fishAC = null;
+function fishAudioReady() {
+  try {
+    if (!fishAC) fishAC = new (window.AudioContext || window.webkitAudioContext)();
+    if (fishAC.state === 'suspended') fishAC.resume();
+  } catch (e) { fishAC = null; }
+}
+function fishSound(kind) {
+  if (!fishAC || fishAC.state !== 'running') return;
+  try {
+    const ac = fishAC, t0 = ac.currentTime;
+    const o = ac.createOscillator(), g2 = ac.createGain();
+    const plunk = kind === 'plunk';
+    o.type = plunk ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(plunk ? 640 : 330, t0);
+    o.frequency.exponentialRampToValueAtTime(plunk ? 110 : 80, t0 + 0.24);
+    g2.gain.setValueAtTime(0.0001, t0);
+    g2.gain.exponentialRampToValueAtTime(plunk ? 0.17 : 0.09, t0 + 0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+    o.connect(g2); g2.connect(ac.destination);
+    o.start(t0); o.stop(t0 + 0.34);
+  } catch (e) {}
+}
+function fishHintSet(text, bite) {
+  const el = $('fishHint');
+  $('fishHintText').textContent = text;
+  el.classList.toggle('bite', !!bite);
+  el.classList.add('show');
+}
 function startDockFish(ch) {
   if (fishGame || !ch) return;
-  fishGame = { ch, phase: 'ready', t: 0, wait: 0, window: 1.7, over: false, bobT: 0 };
-  $('fishWho').textContent = `${ch.name} · Wooden dock`;
-  $('fishTitle').textContent = 'Cast the line';
-  $('fishMsg').textContent = 'Tap Cast, then reel in the moment the bobber dips';
-  $('fishTap').textContent = 'Cast!';
-  $('fishTap').classList.remove('bite');
-  $('fishTrack').classList.remove('armed');
-  $('fishZone').style.opacity = '0';
-  $('fish').classList.add('show');
+  fishGame = { ch, phase: 'cast', t: 0, wait: 0, nibs: [], over: false, splashT: 0,
+    bobV: new THREE.Vector3(DOCK_END.castX, POND_Y + 0.16, DOCK_END.castZ) };
+  fishHintSet('Watch the bobber', false);
   closePop();
-  fishLast = 0;
-  if (!fishRAF) fishRAF = requestAnimationFrame(fishTick);
 }
 function fishTapAction() {
-  if (!fishGame || fishGame.over) return;
-  if (fishGame.phase === 'ready') {
-    fishGame.phase = 'cast'; fishGame.t = 0;
-    $('fishTap').textContent = '…';
-    $('fishMsg').textContent = 'The line arcs out over the pond';
-    return;
-  }
-  if (fishGame.phase === 'wait') { finishDock(false, 'Too early — the splash spooked it'); return; }
-  if (fishGame.phase === 'bite') { finishDock(true); return; }
-}
-function fishTick(ts) {
-  const dt = fishLast ? Math.min((ts - fishLast) / 1000, 0.05) : 0.016;
-  fishLast = ts;
   const g = fishGame;
-  if (g && !g.over) {
-    g.t += dt;
-    if (g.phase === 'cast' && g.t > 0.6) {
-      g.phase = 'wait'; g.t = 0; g.wait = 1.4 + Math.random() * 2.1;
-      $('fishTitle').textContent = 'Watch the bobber…';
-      $('fishMsg').textContent = 'Any second now — do not tap yet';
-      $('fishTap').textContent = 'Wait…';
-    } else if (g.phase === 'wait' && g.t > g.wait) {
-      g.phase = 'bite'; g.t = 0;
-      $('fishTitle').textContent = 'Bite!';
-      $('fishMsg').textContent = 'Tap now while the green window is open';
-      $('fishTap').textContent = 'Reel in!';
-      $('fishTap').classList.add('bite');
-      $('fishTrack').classList.add('armed');
-      $('fishZone').style.opacity = '1';
-      popSparkles(DOCK_END.castX, POND_Y + 0.6, DOCK_END.castZ, 8, '#bfeaff');
-      if (g.ch) g.ch.happyT = 1.2;
-    } else if (g.phase === 'bite') {
-      const k = clamp(g.t / g.window, 0, 1);
-      $('fishZone').style.width = (30 - k * 24) + '%';
-      $('fishZone').style.left = (35 + k * 12) + '%';
-      if (g.t > g.window) finishDock(false, 'It slipped away — try again');
-    }
-  }
-  if ($('fish').classList.contains('show')) fishRAF = requestAnimationFrame(fishTick);
-  else fishRAF = 0;
+  if (!g || g.over) return;
+  if (g.phase === 'plunk') { finishDock(true); return; }
+  if (g.phase === 'miss') { g.t = 99; return; }
+  if (g.phase === 'cast') return;
+  finishDock(false, 'Too early — it darted away');
+}
+function fishPlunk(g) {
+  g.phase = 'plunk'; g.t = 0; g.splashT = 0.5;
+  popSparkles(DOCK_END.castX, POND_Y + 0.5, DOCK_END.castZ, 12, '#eaf9ff');
+  fishSound('plunk');
+  fishHintSet('Now! Tap to reel in', true);
+  if (g.ch) g.ch.happyT = 1.2;
+}
+function fishMiss() {
+  const g = fishGame;
+  if (!g || g.over) return;
+  g.phase = 'miss'; g.t = 0; g.splashT = 0.35;
+  popSparkles(DOCK_END.castX, POND_Y + 0.4, DOCK_END.castZ, 7, '#dff4ff');
+  fishSound('splash');
+  fishHintSet('It got away — casting again', false);
 }
 function finishDock(hit, msg) {
   const g = fishGame;
@@ -4259,10 +4799,11 @@ function finishDock(hit, msg) {
   if (g) g.over = true;
   dockBob.visible = false;
   dockRipple.visible = false;
-  $('fishTrack').classList.remove('armed');
-  $('fishZone').style.opacity = '0';
-  $('fishTap').classList.remove('bite');
-  setTimeout(() => { $('fish').classList.remove('show'); fishGame = null; }, 650);
+  dockRipple2.visible = false;
+  dockSplash.visible = false;
+  dockLine.visible = false;
+  $('fishHint').classList.remove('show', 'bite');
+  setTimeout(() => { fishGame = null; }, 220);
   dockData.task = null;
   if (ch) {
     ch.busy = false; ch.task = null; ch.dockStarted = false;
@@ -4315,34 +4856,85 @@ function showCatchCard(id, rings, drive) {
 }
 function hideCatch() { clearTimeout(catchTimer); $('catch').classList.remove('show'); }
 $('ccOk').addEventListener('click', hideCatch);
-$('fishTap').addEventListener('click', fishTapAction);
-$('fishOut').addEventListener('click', () => {
+$('fishStop').addEventListener('click', (e) => {
+  e.stopPropagation();
   const ch = fishGame ? fishGame.ch : null;
   finishDock(false, 'You packed up the rod');
   if (ch) ch.wait = 0.5;
 });
-$('fish').addEventListener('click', (e) => { if (e.target === $('fish')) finishDock(false, 'You packed up the rod'); });
 function updateFishing(dt, t) {
   const g = fishGame;
-  if (!g || g.over) { dockBob.visible = false; dockRipple.visible = false; return; }
-  dockBob.visible = g.phase !== 'ready';
-  dockRipple.visible = g.phase === 'bite';
-  if (g.phase === 'cast') {
-    const k = clamp(g.t / 0.6, 0, 1);
-    dockBob.position.set(
-      lerp(DOCK_END.x, DOCK_END.castX, k),
-      POND_Y + 1.6 + Math.sin(k * Math.PI) * 3.4,
-      lerp(DOCK_END.z, DOCK_END.castZ, k));
-  } else if (g.phase === 'wait') {
-    dockBob.position.set(DOCK_END.castX, POND_Y + 0.16 + Math.sin(t * 2.4) * 0.07, DOCK_END.castZ);
-  } else if (g.phase === 'bite') {
-    const dip = Math.abs(Math.sin(t * 9));
-    dockBob.position.set(DOCK_END.castX, POND_Y + 0.16 - dip * 0.26, DOCK_END.castZ);
-    if (Math.random() < dt * 6) popSparkles(DOCK_END.castX, POND_Y + 0.4, DOCK_END.castZ, 1, '#dff4ff');
+  if (!g || g.over) {
+    dockBob.visible = false; dockRipple.visible = false; dockRipple2.visible = false;
+    dockSplash.visible = false; dockLine.visible = false; return;
   }
-  const k2 = (t * 0.8) % 1;
-  dockRipple.scale.setScalar(1 + k2 * 0.8);
-  dockRipple.material.opacity = 0.55 * (1 - k2);
+  const CX = DOCK_END.castX, CZ = DOCK_END.castZ;
+  g.t += dt;
+  if (g.phase === 'cast' && g.t > 0.7) {
+    g.phase = 'float'; g.t = 0;
+    g.wait = 1.2 + Math.random() * 2.4;
+    g.nibs = [g.wait * (0.34 + Math.random() * 0.18), g.wait * (0.62 + Math.random() * 0.2)];
+  } else if (g.phase === 'float' && g.t > g.wait) {
+    fishPlunk(g);
+  } else if (g.phase === 'plunk' && g.t > 0.62) {
+    fishMiss();
+  } else if (g.phase === 'miss' && g.t > 1.15) {
+    g.phase = 'cast'; g.t = 0; g.splashT = 0;
+    fishHintSet('Watch the bobber', false);
+  }
+  let bx = CX, by = POND_Y + 0.16, bz = CZ;
+  if (g.phase === 'cast') {
+    const k = clamp(g.t / 0.7, 0, 1);
+    bx = lerp(DOCK_END.x, CX, k);
+    bz = lerp(DOCK_END.z, CZ, k);
+    by = POND_Y + 1.25 + Math.sin(k * Math.PI) * 3.2;
+  } else if (g.phase === 'float') {
+    let dip = 0;
+    for (const n of g.nibs) {
+      const d = g.t - n;
+      if (d > -0.16 && d < 0.22) dip = Math.max(dip, Math.cos(clamp(d / 0.22, -1, 1) * Math.PI * 0.5) * 0.13);
+    }
+    by = POND_Y + 0.16 + Math.sin(t * 2.2) * 0.055 - dip;
+    bx += Math.sin(t * 1.3) * 0.05; bz += Math.cos(t * 1.1) * 0.05;
+    if (dip > 0.03 && Math.random() < dt * 5) popSparkles(bx, POND_Y + 0.3, bz, 1, '#dff4ff');
+  } else if (g.phase === 'plunk') {
+    const k = clamp(g.t / 0.15, 0, 1);
+    by = POND_Y + 0.16 - k * 0.52 + Math.sin(t * 22) * 0.03 * (1 - k);
+    bx += Math.sin(t * 26) * 0.05; bz += Math.cos(t * 24) * 0.05;
+  } else {
+    by = POND_Y + 0.16 + clamp(g.t, 0, 0.22) * 0.55;
+  }
+  g.bobV.set(bx, by, bz);
+  dockBob.position.copy(g.bobV);
+  dockBob.rotation.z = Math.sin(t * 3) * 0.09;
+  dockBob.visible = g.phase !== 'miss' || g.t < 0.3;
+  const showR = g.phase === 'float' || g.phase === 'plunk';
+  const k2 = (t * 0.7) % 1, k3 = (t * 0.7 + 0.5) % 1;
+  dockRipple.visible = showR; dockRipple2.visible = showR;
+  const rOp = g.phase === 'plunk' ? 0.8 : 0.5;
+  dockRipple.scale.setScalar(1 + k2 * 0.9);
+  dockRipple.material.opacity = rOp * (1 - k2);
+  dockRipple2.scale.setScalar(1 + k3 * 0.9);
+  dockRipple2.material.opacity = rOp * 0.8 * (1 - k3);
+  if (g.splashT > 0) {
+    g.splashT = Math.max(0, g.splashT - dt);
+    const sk = 1 - g.splashT / 0.5;
+    dockSplash.visible = true;
+    dockSplash.scale.setScalar(0.5 + sk * 2.8);
+    dockSplash.material.opacity = 0.85 * (1 - sk);
+  } else dockSplash.visible = false;
+  const rod = g.ch && g.ch.fxProps ? g.ch.fxProps.find((p) => p.userData && p.userData.rodTip) : null;
+  if (rod) rod.userData.rodTip.getWorldPosition(dockTip);
+  else dockTip.set(DOCK_END.x, DOCK_Y + 2.4, DOCK_END.z);
+  const sag = g.phase === 'cast' ? 0.25 : (g.phase === 'plunk' ? 0.04 : 0.45);
+  for (let i = 0; i < dockLineN; i++) {
+    const k = i / (dockLineN - 1);
+    dockLinePos[i * 3] = lerp(dockTip.x, bx, k);
+    dockLinePos[i * 3 + 1] = lerp(dockTip.y, by + 0.34, k) - Math.sin(k * Math.PI) * sag;
+    dockLinePos[i * 3 + 2] = lerp(dockTip.z, bz, k);
+  }
+  dockLineGeo.attributes.position.needsUpdate = true;
+  dockLine.visible = true;
   if (dockData.task) {
     const ch = chaos.find((c) => c.id === dockData.task.chaoId);
     if (!ch) dockData.task = null;
