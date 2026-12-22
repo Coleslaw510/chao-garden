@@ -5703,8 +5703,8 @@ function actPrimary(data) {
     else openCropBar(data);
     refreshActBar(data); return;
   }
-  if (def.bake) { openBoardUI('bakery', data); return; }
-  if (def.craft) { openBoardUI('stand', data); return; }
+  if (def.bake) { openCraftPanel('bakery', data); return; }
+  if (def.craft) { openCraftPanel('juice', data); return; }
   if (def.orders) { openBoardUI('board', data); return; }
   if (def.farm) {
     if ((data.fruitReadyAt || 0) > now) { harvestPatch(data); return; }
