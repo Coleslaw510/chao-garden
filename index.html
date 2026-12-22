@@ -1951,6 +1951,23 @@ function toonMat(params) {
 
 /* Inverted-hull outlines: one dark back-face shell so heroes pop off the grass */
 const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0x33200f, side: THREE.BackSide });
+/* Push hull vertices out along their own normals. Scaling a hull about the group origin
+   only works when the model is centred there; trees and buildings bake world-ish offsets
+   into their merged geometry, so scaling slid the shell off to one side (the dark ghosts). */
+function expandHull(geo, thickness) {
+  const g = geo;
+  g.computeVertexNormals();
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  const amt = thickness * Math.max(0.001, g.boundingSphere ? g.boundingSphere.radius : 1);
+  const p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    p.setXYZ(i, p.getX(i) + n.getX(i) * amt, p.getY(i) + n.getY(i) * amt, p.getZ(i) + n.getZ(i) * amt);
+  }
+  p.needsUpdate = true;
+  g.computeBoundingSphere();
+  g.computeBoundingBox();
+  return g;
+}
 function addOutline(root, thickness = 0.032, mode = 'merged', cap = 10) {
   if (!root || root.userData.outlineDone) return;
   root.userData.outlineDone = true;
@@ -1986,10 +2003,9 @@ function addOutline(root, thickness = 0.032, mode = 'merged', cap = 10) {
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
     geos.push(g);
   }
-  const merged = geos.length > 1 ? mergeGeometries(geos) : geos[0];
+  const merged = geos.length > 1 ? (mergeGeometries(geos) || geos[0]) : geos[0];
   if (!merged) return;
-  const hull = new THREE.Mesh(merged, OUTLINE_MAT);
-  hull.scale.setScalar(1 + thickness);
+  const hull = new THREE.Mesh(expandHull(merged, thickness), OUTLINE_MAT);
   hull.userData.outline = true;
   root.add(hull);
 }
@@ -2755,8 +2771,10 @@ const tint = (r, g, b) => ({ r, g, b });
 const grey = (v) => ({ r: v, g: v, b: v });
 
 const barkMat = toonMat({ map: barkTex, vertexColors: true });
-const frondMat = toonMat({ map: frondTex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-const fernMat = toonMat({ map: fernTex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+/* Alpha-tested foliage stays on Lambert: the toon program dropped these cut-out fronds
+   entirely (bare palm trunks), and banding is invisible on leaves anyway. */
+const frondMat = new THREE.MeshLambertMaterial({ map: frondTex, vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide });
+const fernMat = new THREE.MeshLambertMaterial({ map: fernTex, vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide });
 const leafMat = toonMat({ map: grassTex, vertexColors: true, flatShading: true });
 const flowerMat = toonMat({ vertexColors: true, flatShading: true });
 const woodMat = toonMat({ map: woodTex, vertexColors: true });
@@ -2786,13 +2804,9 @@ function palm(x, z, h = 17, y = null, leanA = null, leanAmt = null) {
   y = y ?? groundY(x, z);
   leanA = leanA ?? rand() * Math.PI * 2;
   leanAmt = leanAmt ?? rr(1.5, 4.5);
-  // palms on the island lawn stay clearable, so each one gets its own merged meshes
-  const clearable = Math.abs(x) <= 140 && Math.abs(z) <= 88;
-  const parts = clearable ? { bark: [], coco: [], frond: [] } : null;
-  const put = (mat, geo, m, col) => {
-    if (parts) parts[mat === barkMat ? 'bark' : mat === coconutMat ? 'coco' : 'frond'].push(propGeo(mat, geo, m, col));
-    else batchAdd(mat, geo, m, col);
-  };
+  // every palm can be cleared, so each one gets its own merged meshes (never a shared batch)
+  const parts = { bark: [], coco: [], frond: [] };
+  const put = (mat, geo, m, col) => parts[mat === barkMat ? 'bark' : mat === coconutMat ? 'coco' : 'frond'].push(propGeo(mat, geo, m, col));
   const pts = [];
   const S = 7;
   for (let i = 0; i <= S; i++) {
@@ -2822,15 +2836,15 @@ function palm(x, z, h = 17, y = null, leanA = null, leanAmt = null) {
   }
   const ob = { x, z, r: 1.8 };
   obstacles.push(ob);
-  if (!parts) return;
+  const mergeOr = (list) => (list.length > 1 ? (mergeGeometries(list) || list[0]) : list[0]);
   const group = new THREE.Group();
-  if (parts.bark.length) group.add(new THREE.Mesh(mergeGeometries(parts.bark), barkMat));
-  if (parts.coco.length) group.add(new THREE.Mesh(mergeGeometries(parts.coco), coconutMat));
-  if (parts.frond.length) group.add(new THREE.Mesh(mergeGeometries(parts.frond), frondMat));
+  if (parts.bark.length) group.add(new THREE.Mesh(mergeOr(parts.bark), barkMat));
+  if (parts.coco.length) group.add(new THREE.Mesh(mergeOr(parts.coco), coconutMat));
+  if (parts.frond.length) group.add(new THREE.Mesh(mergeOr(parts.frond), frondMat));
   const id = 'palm' + (palmSeq++);
   group.traverse((o) => { o.userData.removablePropId = id; });
   propMeshRoot.add(group);
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 1.7, h, 10).translate(0, h / 2, 0), PROP_HIT_MAT);
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 2.2, h, 10).translate(0, h / 2, 0), PROP_HIT_MAT);
   hit.position.set(x, y, z);
   hit.userData.removablePropId = id;
   propMeshRoot.add(hit);
@@ -2994,17 +3008,14 @@ function fruitTree(x, z, s = 1) {
   // generous invisible trunk box so a wild tree is easy to tap
   const hitT = new THREE.Mesh(new THREE.CylinderGeometry(4.2 * s, 3.4 * s, 10.4 * s, 8), PROP_HIT_MAT);
   hitT.position.y = 5.0 * s; g.add(hitT);
-  addOutline(g, 0.028);
+  // no inverted-hull outline here: on a multi-blob canopy the shell shows through the gaps
+  // between blobs as dark patches, which read as dirty shadows on the apples
   scene.add(g);
   const tree = { group: g, canopy, fruits, x, z, shake: 0, cooldown: 0 };
-  const treeId = 'tree' + fruitTrees.length;
-  g.traverse((o) => { o.userData.tree = tree; o.userData.removablePropId = treeId; });
-  hitT.userData.removablePropId = treeId;
+  // orchard trees are permanent scenery: they shake and drop apples but never offer a remove card
+  g.traverse((o) => { o.userData.tree = tree; });
   fruitTrees.push(tree);
-  const treeOb = { x, z, r: 2.6 * s };
-  obstacles.push(treeOb);
-  registerProp({ id: treeId, kind: 'tree', label: 'Remove Tree', price: PROP_PRICE.tree,
-    tree, x, z, y: y + 3.4, obstacle: treeOb });
+  obstacles.push({ x, z, r: 2.6 * s });
   return tree;
 }
 
@@ -6730,8 +6741,9 @@ function rayPropKind(sx, sy, kind) {
   const list = [];
   for (const rec of removableProps) {
     if (rec.gone || rec.kind !== kind) continue;
-    if (kind === 'tree') { if (!rec.tree || rec.tree.gone) continue; list.push(rec.tree.group); }
-    else if (rec.hit) list.push(rec.hit);
+    // the visible mesh is raycast too, so a tap anywhere on the prop always resolves
+    if (rec.hit) list.push(rec.hit);
+    if (rec.mesh) list.push(rec.mesh);
   }
   if (!list.length) return null;
   setRay(sx, sy);
@@ -6743,6 +6755,19 @@ function rayPropKind(sx, sy, kind) {
       const rec = propById.get(o.userData.removablePropId);
       if (rec && !rec.gone) return rec;
     }
+  }
+  return null;
+}
+function rayFruitTree(sx, sy) {
+  const list = [];
+  for (const t of fruitTrees) if (!t.gone && t.group.visible) list.push(t.group);
+  if (!list.length) return null;
+  setRay(sx, sy);
+  const hits = raycaster.intersectObjects(list, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !o.userData.tree) o = o.parent;
+    if (o && o.userData.tree) return o.userData.tree;
   }
   return null;
 }
@@ -7127,16 +7152,6 @@ function handleTap(sx, sy) {
   if (egg) { eggTap(egg); return; }
   const b = rayBuilding(sx, sy);
   if (b) { buildingTap(b.data); return; }
-  const lm = rayLandmark(sx, sy);
-  if (lm) {
-    if (lm.onTap) { lm.onTap(); return; }
-    showLandmarkBadge(lm);
-    return;
-  }
-  const zn = rayZone(sx, sy);
-  if (zn && !save.zones[zn.id]) { openZoneUI(zn); return; }
-  const rk = rayPropKind(sx, sy, 'boulder') || rayPropKind(sx, sy, 'rock');
-  if (rk) { showPropPill(rk); return; }
   setRay(sx, sy);
   const gf = raycaster.intersectObjects(groundFruits, true);
   if (gf.length) {
@@ -7145,16 +7160,22 @@ function handleTap(sx, sy) {
     collectGroundFruit(o);
     return;
   }
-  const tr = rayPropKind(sx, sy, 'tree');
-  if (tr) {
-    shakeTree(fruitTrees.indexOf(tr.tree));
-    showPropPill(tr);
-    return;
-  }
+  const rk = rayPropKind(sx, sy, 'boulder') || rayPropKind(sx, sy, 'rock');
+  if (rk) { showPropPill(rk); return; }
   const pl = rayPropKind(sx, sy, 'palm');
   if (pl) { showPropPill(pl); return; }
   const wt = rayPropKind(sx, sy, 'wildtree');
   if (wt) { showPropPill(wt); return; }
+  const tr = rayFruitTree(sx, sy);
+  if (tr) { shakeTree(fruitTrees.indexOf(tr)); return; }
+  const lm = rayLandmark(sx, sy);
+  if (lm) {
+    if (lm.onTap) { lm.onTap(); return; }
+    showLandmarkBadge(lm);
+    return;
+  }
+  const zn = rayZone(sx, sy);
+  if (zn && !save.zones[zn.id]) { openZoneUI(zn); return; }
   selected = null;
   deselectBuilding();
   renderBubble();
