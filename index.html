@@ -1308,6 +1308,57 @@
     .shopFoot { height: 34px; gap: 12px; }
     .sfItem { font-size: 12px; }
   }
+  /* ---------- Floating crop bar (tap or drag to plant) ---------- */
+  #cropBarBack { position: fixed; inset: 0; z-index: 27; display: none; background: transparent; }
+  #cropBarBack.show { display: block; }
+  #cropBar {
+    position: fixed; left: 50%; bottom: calc(14px + var(--sb)); z-index: 28;
+    display: block; visibility: hidden; pointer-events: none; opacity: 0; transform: translateX(-50%) translateY(14px);
+    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(.2,.9,.25,1), visibility 0s linear 0.2s;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+  }
+  #cropBar.show { visibility: visible; pointer-events: auto; opacity: 1; transform: translateX(-50%) translateY(0); transition: opacity 0.16s ease, transform 0.2s cubic-bezier(.2,.9,.25,1), visibility 0s; }
+  .cbShell {
+    position: relative; display: flex; align-items: center; gap: 5px;
+    padding: 7px 30px 7px 7px; border-radius: 18px; max-width: min(520px, calc(100vw - 220px));
+    background: linear-gradient(180deg, rgba(24,48,78,0.8), rgba(7,22,40,0.86));
+    border: 2px solid rgba(150,220,255,0.45);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 10px 26px rgba(2,14,30,0.52);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  }
+  .cbTrack { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: none; }
+  .cbTrack::-webkit-scrollbar { display: none; }
+  .cbCrop {
+    flex: none; width: 82px; padding: 4px 4px 5px; border-radius: 13px; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(110,185,240,0.1));
+    border: 1.5px solid rgba(180,230,255,0.3); color: #eaf8ff;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .cbCrop:active { transform: translateY(2px) scale(0.97); background: rgba(255,255,255,0.26); }
+  .cbCrop .cbArt { width: 46px; height: 42px; display: flex; align-items: center; justify-content: center; }
+  .cbCrop .cbArt img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0,10,20,0.5)); }
+  .cbCrop .cbArt svg { width: 32px; height: 32px; }
+  .cbCrop b { max-width: 100%; font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cbCrop em { font-size: 8.5px; font-style: normal; font-weight: 700; color: #8fd8ff; }
+  .cbCrop.locked { opacity: 0.5; }
+  .cbArrow {
+    flex: none; width: 24px; height: 50px; border-radius: 9px; border: none; cursor: pointer; font-family: inherit;
+    font-size: 19px; font-weight: 800; line-height: 1; color: #dff4ff; background: rgba(255,255,255,0.12);
+  }
+  .cbArrow:active { background: rgba(255,255,255,0.24); }
+  .cbArrow[hidden] { display: none; }
+  .cbClose {
+    position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 7px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 800; line-height: 1; color: #dff4ff; background: rgba(255,255,255,0.14);
+  }
+  .cbClose:active { background: rgba(255,255,255,0.28); }
+  #cropGhost {
+    position: fixed; left: 0; top: 0; width: 74px; height: 74px; margin: -37px 0 0 -37px;
+    z-index: 40; display: none; pointer-events: none;
+  }
+  #cropGhost img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,20,40,0.45)); }
+  #cropGhost svg { width: 46px; height: 46px; }
 </style>
 </head>
 <body>
@@ -1425,6 +1476,15 @@
   <p class="rosSub" id="rosSub">Tap a Chao to inspect it</p>
   <div class="rosList" id="rosList"></div>
 </div></div>
+
+<div id="cropBarBack"></div>
+<div id="cropBar" aria-label="Plant a crop"><div class="cbShell">
+  <button class="cbArrow" id="cbLeft" aria-label="Previous crops" hidden>&#8249;</button>
+  <div class="cbTrack" id="cbTrack"></div>
+  <button class="cbArrow" id="cbRight" aria-label="More crops" hidden>&#8250;</button>
+  <button class="cbClose" id="cbClose" aria-label="Close">&times;</button>
+</div></div>
+<div id="cropGhost"></div>
 
 <div id="settings"><div class="setCard">
   <h3>Settings</h3>
@@ -4930,19 +4990,28 @@ function makeBuildingModel(type) {
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), new THREE.MeshLambertMaterial({ color: '#ff4d5e', side: THREE.DoubleSide }));
     flag.position.set(-2.9, 2.6, 0); g.add(flag);
   } else if (type === 'gardenPlot') {
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.55, 6.4), lam('#7a5230'));
-    bed.position.y = 0.28; g.add(bed);
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 5.8), lam('#5b3a20'));
-    soil.position.y = 0.6; g.add(soil);
-    for (let i = 0; i < 3; i++) {
-      const furrow = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.1, 0.45), lam('#452c17'));
-      furrow.position.set(0, 0.71, (i - 1) * 1.5); g.add(furrow);
+    // flush tilled soil patch: low earthen slab with raised furrow ridges, no fences or signs
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.3, 6.5), lam('#6b4425'));
+    slab.position.y = 0.15; g.add(slab);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.22, 5.9), lam('#8a5a32'));
+    bed.position.y = 0.33; g.add(bed);
+    // four long furrow ridges running front to back with darker valleys between
+    for (let i = 0; i < 4; i++) {
+      const z = -1.95 + i * 1.3;
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.17, 0.66), lam('#9c6a3c'));
+      ridge.position.set(0, 0.48, z); g.add(ridge);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.07, 0.3), lam('#ad7a46'));
+      crest.position.set(0, 0.56, z); g.add(crest);
+      const valley = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.1, 0.3), lam('#6f4526'));
+      valley.position.set(0, 0.46, z + 0.66); g.add(valley);
     }
-    // clean soil bed on the grass — no fence, just a small painted marker
-    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 1.5, 6), lam('#c8a06a'));
-    stake.position.set(0, 0.75, 3.15); g.add(stake);
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 0.12), lam('#e8c48a'));
-    sign.position.set(0, 1.72, 3.15); g.add(sign);
+    // soft earthen rim so neighbouring plots read as one cohesive farm patch
+    for (const sd of [-1, 1]) {
+      const rimZ = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.36, 0.36), lam('#5c3a1e'));
+      rimZ.position.set(0, 0.26, sd * 3.22); g.add(rimZ);
+      const rimX = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 6.6), lam('#5c3a1e'));
+      rimX.position.set(sd * 3.32, 0.26, 0); g.add(rimX);
+    }
   } else if (type === 'juiceStand') {
     const counter = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 3.0), lam('#f0d9a8'));
     counter.position.y = 0.75; g.add(counter);
@@ -5059,14 +5128,33 @@ function spawnBuilding(data) {
     new THREE.MeshBasicMaterial({ color: '#54ff9a', transparent: true, opacity: 0.6, depthWrite: false }));
   ring.position.y = 0.14; ring.visible = false; ring.renderOrder = 3;
   g.add(ring);
+  let outline = null;
+  if (def.plot) {
+    ring.visible = false;
+    outline = new THREE.Mesh(
+      new THREE.RingGeometry(4.42, 4.72, 4).rotateX(-Math.PI / 2).rotateY(Math.PI / 4),
+      new THREE.MeshBasicMaterial({ color: '#fff6c4', transparent: true, opacity: 0.95, depthWrite: false }));
+    outline.position.y = 0.62; outline.visible = false; outline.renderOrder = 4;
+    g.add(outline);
+  }
   const sh = blobShadow(def.r * 2.5); sh.position.y = 0.05; g.add(sh);
   g.position.set(data.x, groundY(data.x, data.z), data.z);
   g.rotation.y = data.rot || 0;
   g.traverse((o) => { o.userData.building = data; });
   buildingGroup.add(g);
-  const view = { group: g, ring, data };
+  const view = { group: g, ring, outline, data, hlUntil: 0, bounce: 0 };
   buildingViews.set(data.id, view);
   return view;
+}
+function showViewHighlight(v, on, color) {
+  if (!v) return;
+  if (v.outline) {
+    v.outline.visible = !!on;
+    if (color) v.outline.material.color.set(color);
+  } else if (v.ring) {
+    v.ring.visible = !!on;
+    if (color) v.ring.material.color.set(color);
+  }
 }
 function removeBuildingView(id) {
   const v = buildingViews.get(id);
@@ -5152,17 +5240,17 @@ let selectedBuilding = null, petState = null;
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const _hit = new THREE.Vector3();
 function selectBuilding(data) {
-  if (selectedBuilding && buildingViews.has(selectedBuilding.id)) buildingViews.get(selectedBuilding.id).ring.visible = false;
+  if (selectedBuilding && buildingViews.has(selectedBuilding.id)) showViewHighlight(buildingViews.get(selectedBuilding.id), false);
   selectedBuilding = data;
   const v = buildingViews.get(data.id);
-  if (v) { v.ring.visible = true; v.ring.material.color.set('#54ff9a'); v.ring.material.opacity = 0.6; }
+  showViewHighlight(v, true, '#fff6c4');
   actBuilding = data;
   refreshActBar(data);
   $('actBar').classList.add('show');
   $('moveBar').classList.remove('show');
 }
 function deselectBuilding() {
-  if (selectedBuilding && buildingViews.has(selectedBuilding.id)) buildingViews.get(selectedBuilding.id).ring.visible = false;
+  if (selectedBuilding && buildingViews.has(selectedBuilding.id)) showViewHighlight(buildingViews.get(selectedBuilding.id), false);
   selectedBuilding = null;
   actBuilding = null;
   $('actBar').classList.remove('show');
@@ -5450,7 +5538,7 @@ function actPrimary(data) {
   const def = BUILDING_DEFS[data.type], now = Date.now();
   if (def.plot) {
     if (data.crop && (data.readyAt || 0) <= now) harvestPlot(data);
-    else openBoardUI('plot', data);
+    else openCropBar(data);
     refreshActBar(data); return;
   }
   if (def.bake) { openBoardUI('bakery', data); return; }
@@ -5572,8 +5660,7 @@ function startMove(data, opts) {
     fresh: !!(opts && opts.fresh), refund: (opts && opts.refund) || 0 };
   data.x = snapGrid(data.x); data.z = snapGrid(data.z);
   v.group.position.set(data.x, groundY(data.x, data.z), data.z);
-  v.ring.visible = true;
-  v.ring.material.color.set('#7cffb0');
+  showViewHighlight(v, true, '#7cffb0');
   paintGrid(data.x, data.z);
   $('actBar').classList.remove('show');
   $('moveBar').classList.add('show');
@@ -5631,7 +5718,7 @@ $('mbNo').addEventListener('click', () => endMove(false));
 function buildingTap(data) {
   selectBuilding(data);
   const def = BUILDING_DEFS[data.type] || {};
-  if (def.plot) openBoardUI('plot', data);
+  if (def.plot) openCropBar(data);
   else if (def.bake) openBoardUI('bakery', data);
   else if (def.craft) openBoardUI('stand', data);
   else if (def.orders) openBoardUI('board', data);
@@ -6412,6 +6499,143 @@ $('roster').addEventListener('click', (e) => {
 });
 $('chaoOpen').addEventListener('click', () => openRoster('chao'));
 $('moveOpen').addEventListener('click', () => openRoster('move'));
+
+/* =====================================================================
+   FLOATING CROP BAR — tap a crop, or drag it across the field to plant
+   ===================================================================== */
+let cropBarPlot = null, cropDrag = null, cropThumbsBuilt = false, cropHintShown = false;
+function buildCropThumbs() {
+  if (cropThumbsBuilt) return;
+  cropThumbsBuilt = true;
+  for (const k of Object.keys(CROPS)) {
+    try {
+      const plant = cropPlant(k, 2);
+      THUMBS['crop:' + k] = shoot(plant);
+      plant.traverse((o) => {
+        if (!o.isMesh) return;
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
+    } catch (e) {}
+  }
+}
+function updateCropArrows() {
+  const track = $('cbTrack');
+  if (!track) return;
+  const over = track.scrollWidth > track.clientWidth + 4;
+  $('cbLeft').hidden = !over;
+  $('cbRight').hidden = !over;
+}
+function renderCropBar() {
+  $('cbTrack').innerHTML = Object.entries(CROPS).map(([k, cr]) => {
+    const locked = save.lv < cr.lv;
+    const art = THUMBS['crop:' + k];
+    return `<button class="cbCrop${locked ? ' locked' : ''}" data-crop="${k}"${locked ? ' disabled' : ''}>
+      <span class="cbArt">${art ? `<img src="${art}" alt="">` : CROP_ICON[k]}</span>
+      <b>${cr.name}</b><em>${locked ? 'LV ' + cr.lv : cr.dur + 's · +' + cr.yield}</em></button>`;
+  }).join('');
+  requestAnimationFrame(updateCropArrows);
+}
+function openCropBar(data) {
+  if (!data) return;
+  if (data.crop) {
+    const def = CROPS[data.crop];
+    if (def) toast(`${def.name} ready in ${fmtTime(Math.max(0, (data.readyAt || 0) - Date.now()))}`);
+    return;
+  }
+  if (moveMode) { toast('Finish placing this building first'); return; }
+  cropBarPlot = data;
+  buildCropThumbs();
+  renderCropBar();
+  $('actBar').classList.remove('show');
+  $('cropBar').classList.add('show');
+  $('cropBarBack').classList.add('show');
+  if (!cropHintShown) { cropHintShown = true; toast('Drag a crop straight onto your plots to plant a whole field'); }
+}
+function closeCropBar() {
+  $('cropBar').classList.remove('show');
+  $('cropBarBack').classList.remove('show');
+  cropBarPlot = null;
+}
+function moveCropGhost(x, y) {
+  const gh = $('cropGhost');
+  gh.style.left = x + 'px';
+  gh.style.top = y + 'px';
+}
+function plantAtPoint(sx, sy) {
+  if (!cropDrag) return;
+  const bar = $('cropBar');
+  if (bar && bar.classList.contains('show') && sy >= bar.getBoundingClientRect().top - 6) return;
+  const b = rayBuilding(sx, sy);
+  if (!b || !b.data) return;
+  const def = BUILDING_DEFS[b.data.type] || {};
+  if (!def.plot) return;
+  const d = b.data;
+  if (d.crop || cropDrag.planted.has(d.id)) return;
+  if (plantCrop(d, cropDrag.key, true)) {
+    cropDrag.planted.add(d.id);
+    cropDrag.n++;
+    const v = buildingViews.get(d.id);
+    if (v) v.hlUntil = performance.now() + 520;
+  }
+}
+function beginCropDrag(e, key) {
+  const cr = CROPS[key];
+  if (!cr) return;
+  if (save.lv < cr.lv) { toast(`Unlocks at LV ${cr.lv}`); return; }
+  cropDrag = { key, id: e.pointerId, moved: false, planted: new Set(), n: 0, sx: e.clientX, sy: e.clientY };
+  lockCamera();
+  const gh = $('cropGhost');
+  const art = THUMBS['crop:' + key];
+  gh.innerHTML = art ? `<img src="${art}" alt="">` : CROP_ICON[key];
+  gh.style.display = 'none';
+  moveCropGhost(e.clientX, e.clientY);
+  window.addEventListener('pointermove', cropDragMove, true);
+  window.addEventListener('pointerup', cropDragEnd, true);
+  window.addEventListener('pointercancel', cropDragEnd, true);
+  try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function cropDragMove(e) {
+  if (!cropDrag) return;
+  if (cropDrag.id !== undefined && e.pointerId !== undefined && e.pointerId !== cropDrag.id) return;
+  if (!cropDrag.moved && Math.hypot(e.clientX - cropDrag.sx, e.clientY - cropDrag.sy) > 6) {
+    cropDrag.moved = true;
+    $('cropGhost').style.display = 'block';
+  }
+  moveCropGhost(e.clientX, e.clientY);
+  plantAtPoint(e.clientX, e.clientY);
+}
+function cropDragEnd() {
+  if (!cropDrag) return;
+  const d = cropDrag;
+  cropDrag = null;
+  window.removeEventListener('pointermove', cropDragMove, true);
+  window.removeEventListener('pointerup', cropDragEnd, true);
+  window.removeEventListener('pointercancel', cropDragEnd, true);
+  $('cropGhost').style.display = 'none';
+  cameraLocked = false;
+  if (d.n > 0) {
+    persist(); updateHUD();
+    toast(d.n === 1 ? 'Planted — it grows while you are away' : `${d.n} plots planted`);
+    closeCropBar();
+    return;
+  }
+  if (!d.moved && cropBarPlot) {
+    if (plantCrop(cropBarPlot, d.key, false)) closeCropBar();
+  }
+}
+$('cropBar').addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('[data-crop]');
+  if (!btn || btn.disabled) return;
+  e.preventDefault();
+  beginCropDrag(e, btn.dataset.crop);
+});
+$('cropBarBack').addEventListener('pointerdown', () => closeCropBar());
+$('cropBarBack').addEventListener('click', () => closeCropBar());
+$('cbClose').addEventListener('click', () => closeCropBar());
+$('cbLeft').addEventListener('click', () => { $('cbTrack').scrollBy({ left: -180, behavior: 'smooth' }); });
+$('cbRight').addEventListener('click', () => { $('cbTrack').scrollBy({ left: 180, behavior: 'smooth' }); });
+window.addEventListener('resize', () => { if ($('cropBar').classList.contains('show')) updateCropArrows(); });
 
 function openDrawer(tab = 'home') {
   closePop();
@@ -7754,7 +7978,6 @@ function canCraft(key) {
 }
 
 /* ---------- plots ---------- */
-const CROP_SPOTS = [[-1.5, -1.4], [1.5, -1.4], [-1.5, 1.4], [1.5, 1.4]];
 function cropStage(d) {
   const def = CROPS[d.crop];
   if (!def) return -1;
@@ -7762,76 +7985,153 @@ function cropStage(d) {
   const p = clamp(1 - (d.readyAt - Date.now()) / (def.dur * 1000), 0, 1);
   return p < 0.34 ? 0 : 1;
 }
-/* one chunky plant, base sitting on y = 0 so it can be dropped on the soil */
-function cropArt(kind, stage) {
+/* ---------- lush Township-style crop plants (base sits on y = 0) ---------- */
+const cropMat = (col, shiny) => shiny
+  ? new THREE.MeshPhongMaterial({ color: col, shininess: 85, specular: '#ffffff', flatShading: true })
+  : new THREE.MeshLambertMaterial({ color: col, flatShading: true });
+function cropAdd(g, geo, col, x, y, z, sx, sy, sz, rz, shiny) {
+  const m = new THREE.Mesh(geo, cropMat(col, shiny));
+  m.position.set(x, y, z);
+  if (sx !== undefined) m.scale.set(sx, sy, sz);
+  if (rz) m.rotation.z = rz;
+  g.add(m);
+  return m;
+}
+/* one plant, base sitting on y = 0 */
+function cropPlant(kind, stage) {
   const g = new THREE.Group();
-  const leaf = (r, col, x, y, z, rz) => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lam(col));
-    m.position.set(x, y, z); m.rotation.z = rz || 0;
-    m.scale.set(1.15, 0.6, 1);
-    g.add(m);
-  };
-  const ball = (r, col, x, y, z, shiny, squash) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), shiny
-      ? new THREE.MeshPhongMaterial({ color: col, shininess: 85, specular: '#ffffff' })
-      : lam(col));
-    m.position.set(x, y, z);
-    if (squash) m.scale.set(1, squash, 1);
-    g.add(m);
-    return m;
-  };
+  const ripe = stage === 2;
+  const moundGeo = new THREE.SphereGeometry(0.42, 7, 5);
+  cropAdd(g, moundGeo, '#6b4425', 0, 0.1, 0, 1.25, 0.42, 1.25);
   if (kind === 'berry') {
     if (stage === 0) {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 5), lam('#4aa838'));
-      st.position.y = 0.4; g.add(st);
-      leaf(0.38, '#67c451', -0.32, 0.86, 0, 0.42);
-      leaf(0.38, '#67c451', 0.32, 0.86, 0, -0.42);
+      const shoot = new THREE.ConeGeometry(0.1, 0.34, 5);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * 6.28;
+        cropAdd(g, shoot, '#7cc45c', Math.cos(a) * 0.16, 0.28, Math.sin(a) * 0.16, 1, 1, 1, Math.cos(a) * 0.2);
+      }
     } else {
-      const ripe = stage === 2;
-      ball(0.8, ripe ? '#3f9c30' : '#57b842', 0, 1.02, 0);
-      ball(0.62, ripe ? '#48a838' : '#63c34c', -0.66, 0.84, 0.14);
-      ball(0.62, ripe ? '#48a838' : '#63c34c', 0.66, 0.88, -0.14);
-      ball(0.52, ripe ? '#3f9c30' : '#57b842', 0, 1.56, 0.1);
-      const cols = ripe ? ['#e0332a', '#d62b26', '#e8392f', '#c8231f'] : ['#8fd06a', '#7cc45c'];
-      const pts = ripe
-        ? [[-0.55, 1.52, 0.52], [0.52, 1.44, 0.44], [-0.06, 1.98, 0.32], [0.7, 1.9, -0.12], [-0.64, 1.2, -0.42]]
-        : [[-0.36, 1.54, 0.52], [0.42, 1.64, 0.36]];
-      pts.forEach((q, i) => ball(ripe ? 0.35 : 0.23, cols[i % cols.length], q[0], q[1], q[2], true));
+      const bush = new THREE.SphereGeometry(0.52, 8, 6);
+      const leafGeo = new THREE.IcosahedronGeometry(0.3, 0);
+      const base = ripe ? 0.62 : 0.42;
+      cropAdd(g, bush, ripe ? '#3f8f2c' : '#57b842', 0, base, 0, 1.1, 0.86, 1.05);
+      cropAdd(g, bush, ripe ? '#4a9c34' : '#63c34c', -0.4, base * 0.92, 0.16, 0.86, 0.72, 0.86);
+      cropAdd(g, bush, ripe ? '#4a9c34' : '#63c34c', 0.42, base * 0.95, -0.14, 0.82, 0.7, 0.82);
+      cropAdd(g, leafGeo, ripe ? '#2f7a22' : '#4aa838', 0.06, base + 0.36, 0.04, 1.15, 0.55, 1.15, 0.3);
+      if (ripe) {
+        const berryGeo = new THREE.SphereGeometry(0.16, 7, 5);
+        const spots = [[-0.42, 0.62, 0.42], [0.1, 0.86, 0.44], [0.46, 0.6, 0.3], [-0.2, 0.44, 0.5], [0.3, 0.92, -0.18], [-0.44, 0.8, -0.2], [0.02, 0.5, -0.46], [0.5, 0.42, -0.3]];
+        for (let i = 0; i < spots.length; i++) {
+          const q = spots[i];
+          cropAdd(g, berryGeo, i % 2 ? '#e0332a' : '#d12a22', q[0], q[1], q[2], 1, 1, 1, 0, true);
+        }
+      } else {
+        const budGeo = new THREE.SphereGeometry(0.12, 6, 4);
+        cropAdd(g, budGeo, '#9fd06a', -0.3, 0.72, 0.34);
+        cropAdd(g, budGeo, '#9fd06a', 0.34, 0.66, 0.12);
+      }
     }
   } else if (kind === 'peach') {
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, stage === 0 ? 0.72 : 1.15, 5), lam('#8a5f2c'));
-    st.position.y = stage === 0 ? 0.36 : 0.58; g.add(st);
+    const trunkGeo = new THREE.CylinderGeometry(0.09, 0.12, 0.9, 6);
     if (stage === 0) {
-      leaf(0.36, '#67c451', -0.28, 0.74, 0, 0.45);
-      leaf(0.36, '#67c451', 0.28, 0.74, 0, -0.45);
+      cropAdd(g, trunkGeo, '#8a5f2c', 0, 0.45, 0, 1, 0.5, 1);
+      const leafGeo = new THREE.IcosahedronGeometry(0.26, 0);
+      cropAdd(g, leafGeo, '#7cc45c', -0.16, 0.62, 0.02, 1.2, 0.5, 1, 0.5);
+      cropAdd(g, leafGeo, '#7cc45c', 0.18, 0.64, -0.02, 1.2, 0.5, 1, -0.5);
     } else {
-      const ripe = stage === 2, r = ripe ? 0.9 : 0.62;
-      leaf(r, '#4aa838', 0, ripe ? 1.62 : 1.18, 0);
-      leaf(r * 0.78, '#57b842', -0.66, ripe ? 1.4 : 1.02, 0.22, 0.4);
-      leaf(r * 0.78, '#57b842', 0.64, ripe ? 1.44 : 1.06, -0.22, -0.4);
-      const pc = ripe ? ['#ff9a3c', '#ff8a5a', '#ffb05a'] : ['#9bd06a', '#8ac25c'];
-      const pr = ripe ? 0.52 : 0.25;
-      const pts = ripe ? [[-0.46, 1.55, 0.44], [0.5, 1.66, 0.2], [0.02, 1.3, 0.66]] : [[-0.32, 1.24, 0.44], [0.36, 1.34, 0.26]];
-      pts.forEach((q, i) => ball(pr, pc[i % pc.length], q[0], q[1], q[2], true));
+      cropAdd(g, trunkGeo, '#8a5f2c', 0, 0.62, 0, 1.1, ripe ? 1.5 : 1.15, 1.1);
+      const canopy = new THREE.SphereGeometry(0.5, 8, 6);
+      const leafGeo = new THREE.IcosahedronGeometry(0.34, 0);
+      const cy = ripe ? 1.5 : 1.12;
+      cropAdd(g, canopy, ripe ? '#3f8f2c' : '#57b842', 0, cy, 0, 1.3, 0.95, 1.25);
+      cropAdd(g, canopy, ripe ? '#4a9c34' : '#63c34c', -0.42, cy - 0.12, 0.14, 0.95, 0.78, 0.95);
+      cropAdd(g, canopy, ripe ? '#4a9c34' : '#63c34c', 0.44, cy - 0.08, -0.12, 0.95, 0.78, 0.95);
+      cropAdd(g, leafGeo, ripe ? '#2f7a22' : '#4aa838', 0, cy + 0.42, 0.04, 1.25, 0.6, 1.25, 0.4);
+      if (ripe) {
+        const peachGeo = new THREE.SphereGeometry(0.2, 8, 6);
+        cropAdd(g, peachGeo, '#ff9a3c', -0.36, cy - 0.16, 0.42, 1, 1.1, 1, 0, true);
+        cropAdd(g, peachGeo, '#ffb05a', 0.4, cy - 0.22, 0.24, 1, 1.1, 1, 0, true);
+        cropAdd(g, peachGeo, '#ff8a5a', 0.06, cy + 0.16, -0.44, 1, 1.1, 1, 0, true);
+      } else {
+        const budGeo = new THREE.SphereGeometry(0.11, 6, 4);
+        cropAdd(g, budGeo, '#9fd06a', -0.3, cy - 0.1, 0.36);
+        cropAdd(g, budGeo, '#9fd06a', 0.34, cy + 0.06, -0.3);
+      }
     }
   } else {
-    const n = 5, h = stage === 0 ? 0.9 : stage === 1 ? 1.85 : 2.95;
+    // star grain: a clump of stalks
+    const n = stage === 0 ? 4 : 5;
+    const h = stage === 0 ? 0.6 : ripe ? 2 : 1.35;
+    const stalkGeo = new THREE.CylinderGeometry(0.055, 0.075, h, 5);
+    const headGeo = new THREE.SphereGeometry(0.17, 7, 5);
+    const bladeGeo = new THREE.ConeGeometry(0.11, 0.75, 4);
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.28 + 0.4, rad = stage === 0 ? 0.3 : 0.44;
+      const a = (i / n) * 6.28 + 0.4, rad = stage === 0 ? 0.22 : 0.3;
       const bx = Math.cos(a) * rad, bz = Math.sin(a) * rad;
-      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, h, 5), lam(stage === 2 ? '#c9a23a' : '#8fbf4a'));
-      stalk.position.set(bx, h / 2, bz);
-      stalk.rotation.z = Math.cos(a) * 0.12; stalk.rotation.x = -Math.sin(a) * 0.12;
-      g.add(stalk);
-      if (stage === 0) continue;
-      const headCol = stage === 2 ? '#ffd23a' : '#9ccf5e';
-      const hr = stage === 2 ? 0.27 : 0.16;
+      cropAdd(g, stalkGeo, stage === 0 ? '#8fbf4a' : ripe ? '#d8b23c' : '#7fb43e', bx, h / 2, bz, 1, 1, 1, Math.cos(a) * 0.14);
+      if (stage === 0) {
+        cropAdd(g, bladeGeo, '#8fbf4a', bx + Math.cos(a) * 0.12, 0.5, bz + Math.sin(a) * 0.12, 0.8, 0.8, 0.8, Math.cos(a) * 0.5);
+        continue;
+      }
+      cropAdd(g, bladeGeo, ripe ? '#c9a23a' : '#6fae36', bx + Math.cos(a) * 0.2, h * 0.5, bz + Math.sin(a) * 0.2, 0.75, 0.9, 0.75, Math.cos(a) * 0.75);
+      const hc = ripe ? '#ffd23a' : '#9ccf5e';
       for (let k = 0; k < 3; k++) {
-        ball(hr, headCol, bx + Math.cos(a) * 0.1, h - k * (stage === 2 ? 0.36 : 0.24), bz + Math.sin(a) * 0.1, stage === 2, 1.7);
+        cropAdd(g, headGeo, hc, bx + Math.cos(a) * 0.06, h - k * (ripe ? 0.24 : 0.17), bz + Math.sin(a) * 0.06, ripe ? 1.05 : 0.8, ripe ? 1.5 : 1.1, ripe ? 1.05 : 0.8, 0, ripe);
       }
     }
   }
-  g.scale.setScalar(stage === 0 ? 0.78 : stage === 1 ? 0.76 : 1);
+  return g;
+}
+/* merge every plant of a bed into one vertex-coloured geometry (one draw call per plot) */
+function mergePlantMeshes(root) {
+  root.updateMatrixWorld(true);
+  const pos = [], nor = [], col = [];
+  const c = new THREE.Color();
+  const trash = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    const src = o.geometry;
+    const g = src.index ? src.toNonIndexed() : src.clone();
+    g.applyMatrix4(o.matrixWorld);
+    const p = g.attributes.position, n = g.attributes.normal;
+    if (o.material && o.material.color) c.copy(o.material.color); else c.setRGB(1, 1, 1);
+    for (let i = 0; i < p.count; i++) {
+      pos.push(p.getX(i), p.getY(i), p.getZ(i));
+      if (n) nor.push(n.getX(i), n.getY(i), n.getZ(i));
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+    if (trash.indexOf(src) < 0) trash.push(src);
+    if (o.material) o.material.dispose();
+  });
+  for (const g of trash) g.dispose();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  if (nor.length === pos.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  else geo.computeVertexNormals();
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return geo;
+}
+const CROP_FIELD_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+function cropField(kind, stage) {
+  const tmp = new THREE.Group();
+  const rows = kind === 'peach' ? 3 : 4;
+  const cols = kind === 'berry' ? 4 : kind === 'peach' ? 3 : 5;
+  const spanX = kind === 'peach' ? 3.5 : 4.5;
+  const spanZ = kind === 'peach' ? 3.1 : 3.9;
+  for (let r = 0; r < rows; r++) {
+    for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const x = cols === 1 ? 0 : -spanX / 2 + (cIdx / (cols - 1)) * spanX;
+      const z = rows === 1 ? 0 : -spanZ / 2 + (r / (rows - 1)) * spanZ;
+      const plant = cropPlant(kind, stage);
+      plant.scale.setScalar(0.92 + ((r * 7 + cIdx * 3) % 5) * 0.035);
+      plant.position.set(x + (((r + cIdx) % 3) - 1) * 0.14, 0.52, z + (((r * 2 + cIdx) % 3) - 1) * 0.14);
+      plant.rotation.y = ((r * 5 + cIdx * 7) % 12) * 0.52;
+      tmp.add(plant);
+    }
+  }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(mergePlantMeshes(tmp), CROP_FIELD_MAT));
   return g;
 }
 function refreshPlotView(data, force) {
@@ -7847,35 +8147,51 @@ function refreshPlotView(data, force) {
   }
   v.cropState = state;
   if (stage < 0) return;
-  const g = new THREE.Group();
-  for (const [x, z] of CROP_SPOTS) {
-    const plant = cropArt(data.crop, stage);
-    plant.position.set(x, 0.7, z);
-    g.add(plant);
-  }
+  const g = cropField(data.crop, stage);
   v.crop = g;
   v.group.add(g);
 }
 function updatePlots() {
+  const now = performance.now();
   for (const d of save.buildings) {
     if (d.type !== 'gardenPlot') continue;
-    if (!buildingViews.has(d.id)) continue;
+    const v = buildingViews.get(d.id);
+    if (!v) continue;
     refreshPlotView(d, false);
+    if (v.outline) {
+      const keep = (selectedBuilding && selectedBuilding.id === d.id)
+        || (moveMode && moveMode.data && moveMode.data.id === d.id)
+        || (v.hlUntil && now < v.hlUntil);
+      v.outline.visible = !!keep;
+      if (keep) v.outline.material.opacity = 0.55 + 0.4 * Math.abs(Math.sin(now * 0.005));
+    }
+    if (v.bounce) {
+      const k = (now - v.bounce) / 340;
+      if (k >= 1) { v.bounce = 0; v.group.scale.set(1, 1, 1); }
+      else {
+        const amp = Math.sin(k * Math.PI) * 0.07;
+        v.group.scale.set(1 + amp, 1 + amp * 0.55, 1 + amp);
+      }
+    }
   }
 }
-function plantCrop(data, key) {
+function plantCrop(data, key, quiet) {
   const cr = CROPS[key];
-  if (!cr || !data) return;
-  if (save.lv < cr.lv) { toast(`Unlocks at LV ${cr.lv}`); return; }
-  if (data.crop) return;
+  if (!cr || !data) return false;
+  if (save.lv < cr.lv) { if (!quiet) toast(`Unlocks at LV ${cr.lv}`); return false; }
+  if (data.crop) return false;
   data.crop = key; data.plantAt = Date.now(); data.readyAt = Date.now() + cr.dur * 1000;
   refreshPlotView(data, true);
-  toast(`${cr.name} planted — ripe in ${cr.dur}s`);
-  persist();
+  const v = buildingViews.get(data.id);
+  if (v) { v.bounce = performance.now(); v.hlUntil = performance.now() + 420; }
+  popSparkles(data.x, groundY(data.x, data.z) + 1.2, data.z, 5, '#8a5a32');
+  popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 3, '#9ad06a');
+  if (!quiet) { toast(`${cr.name} planted — ripe in ${cr.dur}s`); persist(); }
+  return true;
 }
 function harvestPlot(data) {
   const def = CROPS[data.crop];
-  if (!def) { openBoardUI('plot', data); return; }
+  if (!def) { openCropBar(data); return; }
   if (!data.readyAt || data.readyAt > Date.now()) { toast(`${def.name} ready in ${fmtTime(data.readyAt - Date.now())}`); return; }
   const n = def.yield;
   save.pantry[data.crop] = (save.pantry[data.crop] || 0) + n;
