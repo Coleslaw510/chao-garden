@@ -2801,8 +2801,8 @@ function fruitTree(x, z, s = 1) {
   }
   const sh = blobShadow(9 * s); sh.position.y = 0.08; g.add(sh);
   // generous invisible trunk box so a wild tree is easy to tap
-  const hitT = new THREE.Mesh(new THREE.CylinderGeometry(2.7 * s, 3.0 * s, 9.5 * s, 8), PROP_HIT_MAT);
-  hitT.position.y = 4.7 * s; g.add(hitT);
+  const hitT = new THREE.Mesh(new THREE.CylinderGeometry(4.2 * s, 3.4 * s, 10.4 * s, 8), PROP_HIT_MAT);
+  hitT.position.y = 5.0 * s; g.add(hitT);
   scene.add(g);
   const tree = { group: g, canopy, fruits, x, z, shake: 0, cooldown: 0 };
   const treeId = 'tree' + fruitTrees.length;
