@@ -967,6 +967,70 @@
     background: rgba(255, 255, 255, 0.18); border: 1.5px solid rgba(255, 255, 255, 0.45);
     color: #eaf7ff; font-size: 11px; font-weight: 600; cursor: pointer;
   }
+  /* ---------- Expansion zones ---------- */
+  .badge.zone {
+    background: linear-gradient(180deg, #4bb4f2 0%, #1a5cab 100%);
+    color: #ffffff; border-color: rgba(169, 226, 255, 0.85);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(6, 30, 60, 0.35);
+  }
+  .badge.zone svg { width: 15px; height: 15px; }
+  .lmbadge {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 6px 12px 7px; border-radius: 13px; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(38, 92, 150, 0.96), rgba(16, 54, 100, 0.96));
+    border: 2px solid var(--glow, #ffd86b);
+    box-shadow: 0 8px 18px rgba(4, 20, 40, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+    animation: lmIn 2.6s ease-out forwards; pointer-events: none;
+  }
+  .lmbadge b { font-size: 12px; letter-spacing: 0.2px; color: #ffffff; text-shadow: 0 1px 0 rgba(6, 26, 50, 0.6); }
+  .lmbadge span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--glow, #ffd86b); }
+  @keyframes lmIn {
+    0% { opacity: 0; transform: translate(-50%, -40%) scale(0.85); }
+    12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    78% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -78%) scale(0.96); }
+  }
+  #zoneModal {
+    position: fixed; inset: 0; z-index: 19; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8, 30, 58, 0.5);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #zoneModal.show { display: flex; }
+  .zoneCard {
+    width: min(360px, 92vw); padding: 15px 15px 13px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 34%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 18px 40px rgba(4, 20, 40, 0.5);
+    animation: zoneIn 0.22s ease both;
+  }
+  @keyframes zoneIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+  .zoneCard h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 0 rgba(8, 44, 92, 0.5); }
+  .zoneCard .zSub { margin: 0 0 11px; font-size: 12px; font-weight: 600; line-height: 1.42; color: #d9f2ff; }
+  .zoneCard .zReq { display: grid; gap: 7px; margin-bottom: 12px; }
+  .zoneRow {
+    display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 12px;
+    background: rgba(6, 32, 64, 0.32); border: 1.5px solid rgba(169, 226, 255, 0.4);
+  }
+  .zoneRow svg { width: 22px; height: 22px; flex: none; }
+  .zoneRow b { font-size: 12px; font-weight: 700; color: #ffffff; }
+  .zoneRow span { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #ffb3ae; font-variant-numeric: tabular-nums; }
+  .zoneRow.ok { border-color: rgba(155, 240, 166, 0.55); }
+  .zoneRow.ok span { color: #9bf0a6; }
+  .zBtn {
+    width: 100%; height: 42px; border-radius: 13px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 13px; letter-spacing: 0.4px;
+    color: #5a3200; border: 2px solid #fff3c4; background: var(--gc-gold);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 var(--gc-gold-lip);
+  }
+  .zBtn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
+  .zBtn:disabled { cursor: default; filter: grayscale(0.45) brightness(0.86); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+  .zClose {
+    width: 100%; height: 34px; margin-top: 8px; border-radius: 11px; cursor: pointer;
+    font-family: inherit; font-weight: 700; font-size: 12px; letter-spacing: 0.3px;
+    color: #eaf7ff; background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .zClose:active { transform: translateY(1px); }
 </style>
 </head>
 <body>
@@ -985,6 +1049,10 @@
   <div class="pill" id="pillFruit" data-pop="fruit" role="button" tabindex="0">
     <svg viewBox="0 0 32 32"><defs><radialGradient id="fg" cx="0.35" cy="0.35" r="0.75"><stop offset="0" stop-color="#ffb27a"/><stop offset="0.5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#c8260e"/></radialGradient></defs><circle cx="15" cy="18" r="11" fill="url(#fg)"/><path d="M15 8 Q16 4 18 3" stroke="#6b3d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7 Q23 2 28 6 Q22 10 17 7Z" fill="#43b02a"/><ellipse cx="11" cy="13" rx="3" ry="2" fill="#ffe0c8" opacity="0.7"/></svg>
     <span class="num" id="fruitNum">3</span>
+  </div>
+  <div class="pill" id="pillTools" data-pop="tools" role="button" tabindex="0">
+    <svg viewBox="0 0 32 32"><path d="M7.5 26.5L19 15" stroke="#8a5a30" stroke-width="4.4" stroke-linecap="round"/><path d="M7.5 26.5L19 15" stroke="#c08a4e" stroke-width="2" stroke-linecap="round"/><path d="M18.6 8.2c1.6-2.9 4.6-4.4 7.6-4.1 1 .1 1.6 1.3 1.1 2.2-1 1.8-2.6 3.1-4.6 3.9l2.4 3.2c2.1-.2 4.1.4 5.7 1.7.8.6.6 1.9-.4 2.2-3 .9-6.3.2-8.7-1.8l-3.1-4.1z" fill="#dfe9f2" stroke="#8fa6bb" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <span class="num" id="toolNum">0</span>
   </div>
 </div>
 
@@ -1065,6 +1133,14 @@
   <p>Reset your garden or jump back into free play.</p>
   <button id="setReset" class="setDanger">Reset save</button>
   <button id="setClose" class="setOk">Close</button>
+</div></div>
+
+<div id="zoneModal"><div class="zoneCard">
+  <h3 id="zName">Locked zone</h3>
+  <p class="zSub" id="zSub"></p>
+  <div class="zReq" id="zReq"></div>
+  <button id="zGo" class="zBtn">Unlock zone</button>
+  <button id="zClose" class="zClose">Close</button>
 </div></div>
 
 <div id="lvModal"><div id="lvCard">
@@ -1450,7 +1526,7 @@ function makeLand(o) {
 /* =====================================================================
    ISLAND LAYOUT
    ===================================================================== */
-const ISLE = { cx: 0, cz: -4, rx: 100, rz: 62 };
+const ISLE = { cx: 0, cz: -4, rx: 110, rz: 70 };
 
 // Winding dirt path network
 const PATHS = [
@@ -1499,7 +1575,7 @@ function mainTint(x, z) {
   return p > 0 ? lerp(1, 0.75, smooth(0, 0.5, p)) : 1;
 }
 
-const island = makeLand({ ...ISLE, nAmp: 0.06, nSeed: 3.1, rings: 62, segs: 260, rows: 6, bottom: -9, flare: 1.1, bulge: 2.2, lip: 0.9,
+const island = makeLand({ ...ISLE, nAmp: 0.06, nSeed: 3.1, rings: 70, segs: 280, rows: 6, bottom: -9, flare: 1.1, bulge: 2.2, lip: 0.9,
   top: mainTop, splat: mainSplat, tint: mainTint });
 
 // Upper-left waterfall plateau (two tiers) + connecting rocky ridge + race-cave hill
@@ -2348,12 +2424,15 @@ function pickTarget(ch) {
 
 /* ---------- Save schema, level ladder & quests ---------- */
 const SAVE_KEY = 'chaoGarden.v2';
+const TOOL_KEYS = ['axe', 'shovel', 'bolt'];
 const LEVELS = [
   { lv: 1, xpNext: 100, cap: 2, nest: 1, unlocks: ['Starter Egg', 'Berry Patch', 'Toy Box'] },
   { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Hammock', 'Yellow & Pink Eggs'] },
-  { lv: 3, xpNext: 480, cap: 4, nest: 2, unlocks: ['Fly Hoop', 'Run Hurdle', 'Mint Egg', '+1 Nest Slot'] },
+  { lv: 3, xpNext: 480, cap: 4, nest: 2, tools: { axe: 2, shovel: 2, bolt: 2 }, unlocks: ['Fly Hoop', 'Run Hurdle', 'Mint Egg', 'Expansion Tools'] },
   { lv: 4, xpNext: 760, cap: 5, nest: 2, unlocks: ['Power Weight Bench', 'Lavender Egg', 'Stat Fruit Tree'] },
-  { lv: 5, xpNext: Infinity, cap: 6, nest: 2, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Tougher Races'] },
+  { lv: 5, xpNext: 1100, cap: 6, nest: 2, tools: { axe: 2, shovel: 2, bolt: 1 }, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Tougher Races', 'Expansion Tools'] },
+  { lv: 6, xpNext: 1500, cap: 7, nest: 3, unlocks: ['Bigger Chao Garden', '+1 Nest Slot'] },
+  { lv: 7, xpNext: Infinity, cap: 8, nest: 3, tools: { axe: 3, shovel: 3, bolt: 3 }, unlocks: ['Master Gardener', 'Expansion Tools', 'Golden Garden Badge'] },
 ];
 function levelRow(lv) { return LEVELS[clamp(lv, 1, LEVELS.length) - 1]; }
 function chaoCap() { return levelRow(save.lv).cap; }
@@ -2381,6 +2460,9 @@ function defaultSave() {
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
     eggs: [],
+    tools: { axe: 0, shovel: 0, bolt: 0 },
+    zones: { cove: false, terrace: false, beach: false },
+    toolGrants: [],
     trees: [0, 1, 2, 3].map((i) => ({ apples: [4, 3, 3, 2][i], growAt: now + TREE_GROW_MS, autoAt: now + 150000 + i * 45000 })),
     quests: { active: ['hatch1', 'harvest3', 'buildBerry'], prog: { hatch1: 0, harvest3: 0, buildBerry: 0 }, claimed: [] },
   };
@@ -2414,6 +2496,12 @@ if (!Array.isArray(save.orders)) save.orders = [];
   const mins = clamp((Date.now() - (save.last || Date.now())) / 60000, 0, 60 * 24 * 7);
   for (const c of save.chao) { c.hunger = clamp(c.hunger + mins / 4, 0, 100); if (c.hunger > 70) c.happy = clamp(c.happy - mins / 12, 5, 100); }
 }
+if (!save.tools || typeof save.tools !== 'object') save.tools = { axe: 0, shovel: 0, bolt: 0 };
+for (const k of ['axe', 'shovel', 'bolt']) if (typeof save.tools[k] !== 'number' || !isFinite(save.tools[k]) || save.tools[k] < 0) save.tools[k] = 0;
+if (!save.zones || typeof save.zones !== 'object') save.zones = { cove: false, terrace: false, beach: false };
+for (const k of ['cove', 'terrace', 'beach']) save.zones[k] = !!save.zones[k];
+if (!Array.isArray(save.toolGrants)) save.toolGrants = [];
+grantToolsUpTo(save.lv);
 let saveTimer = 0;
 function persist() { save.last = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -2704,15 +2792,443 @@ function updateChao(ch, t, dt) {
 }
 
 /* =====================================================================
+   ISLAND EXPANSION — locked outer zones, expansion tools, future landmarks
+   ===================================================================== */
+const TOOL_ICONS = {
+  axe: '<svg viewBox="0 0 32 32"><path d="M7.5 26.5L19 15" stroke="#8a5a30" stroke-width="4.4" stroke-linecap="round"/><path d="M7.5 26.5L19 15" stroke="#c08a4e" stroke-width="2" stroke-linecap="round"/><path d="M18.6 8.2c1.6-2.9 4.6-4.4 7.6-4.1 1 .1 1.6 1.3 1.1 2.2-1 1.8-2.6 3.1-4.6 3.9l2.4 3.2c2.1-.2 4.1.4 5.7 1.7.8.6.6 1.9-.4 2.2-3 .9-6.3.2-8.7-1.8l-3.1-4.1z" fill="#dfe9f2" stroke="#8fa6bb" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  shovel: '<svg viewBox="0 0 32 32"><path d="M10 5.5h12l-1.6 4H11.6z" fill="#8fa6bb"/><path d="M16 9.5v9" stroke="#a8814f" stroke-width="3.4" stroke-linecap="round"/><path d="M16 3.2v3.4" stroke="#a8814f" stroke-width="3.4" stroke-linecap="round"/><path d="M16 18.5c3.6 0 6 2.4 6 5.2S19.2 29 16 29s-6-2.5-6-5.3 2.4-5.2 6-5.2z" fill="#dfe9f2" stroke="#8fa6bb" stroke-width="1.5"/><path d="M16 21v5" stroke="#b7c6d4" stroke-width="1.4"/></svg>',
+  bolt: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.4" fill="#c9d4e0" stroke="#8fa6bb" stroke-width="1.6"/><circle cx="16" cy="16" r="8.6" fill="#eef4fa"/><path d="M16 8.6l3.6 6.4h-3l2.2 3.6-5.8 4.8 1.8-6.2h-3.2z" fill="#5a7fa6"/></svg>',
+};
+const LOCK_ICON = '<svg viewBox="0 0 32 32"><rect x="8" y="14" width="16" height="13" rx="3.4" fill="#ffd86b" stroke="#c98a00" stroke-width="1.6"/><path d="M11.6 14v-3.6a4.4 4.4 0 0 1 8.8 0V14" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="20.2" r="2.2" fill="#8a5a00"/></svg>';
+
+const ZONE_DEFS = [
+  { id: 'cove', name: 'Waterfall Cove', x: -80, z: -10, r: 15, lv: 3, need: { axe: 1, shovel: 1, bolt: 1 },
+    decal: '#63d6c4', glow: '#bff4ff',
+    blurb: 'A misty inlet tucked under the falls. Clear the boulders and the cove becomes solid ground you can build on.' },
+  { id: 'terrace', name: 'Flower Terrace', x: 84, z: 2, r: 15, lv: 5, need: { axe: 2, shovel: 2, bolt: 1 },
+    decal: '#a8e070', glow: '#e8ffb4',
+    blurb: 'A sun-warmed meadow full of wildflowers. Tidy the brambles and the terrace opens up for a second row of buildings.' },
+  { id: 'beach', name: 'Sunny Beach', x: 28, z: 46, r: 16, lv: 7, need: { axe: 2, shovel: 2, bolt: 2 },
+    decal: '#ffdf9a', glow: '#fff3c0',
+    blurb: 'A bright sandy corner of the shore. Sweep the driftwood aside and you get a beachfront plot for the garden.' },
+];
+const zoneViews = new Map();
+let zoneOpen = null;
+
+function grantToolsUpTo(lv) {
+  if (!Array.isArray(save.toolGrants)) save.toolGrants = [];
+  let got = false;
+  for (let i = 1; i <= lv; i++) {
+    if (save.toolGrants.indexOf(i) >= 0) continue;
+    save.toolGrants.push(i);
+    const row = LEVELS[i - 1];
+    if (row && row.tools) for (const k of ['axe', 'shovel', 'bolt']) {
+      save.tools[k] = (save.tools[k] || 0) + (row.tools[k] || 0);
+      got = true;
+    }
+  }
+  return got;
+}
+function zoneReady(zn) {
+  if (!zn) return false;
+  if (save.lv < zn.lv) return false;
+  for (const k of TOOL_KEYS) if ((zn.need[k] || 0) > (save.tools[k] || 0)) return false;
+  return true;
+}
+function rgbaOf(hex, a) {
+  const c = new THREE.Color(hex);
+  return 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + a + ')';
+}
+function zoneDiscTexture(color) {
+  const c = makeCanvas(128, 128), g = c.getContext('2d');
+  const rg = g.createRadialGradient(64, 64, 6, 64, 64, 63);
+  rg.addColorStop(0, rgbaOf(color, 0.9));
+  rg.addColorStop(0.5, rgbaOf(color, 0.52));
+  rg.addColorStop(0.82, rgbaOf(color, 0.2));
+  rg.addColorStop(1, rgbaOf(color, 0));
+  g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+  return toTex(c, false);
+}
+function zoneDecalMesh(zn) {
+  const RINGS = 4, SEG = 64;
+  const pos = [], uv = [], idx = [];
+  for (let ri = 0; ri < RINGS; ri++) {
+    const sc = ri / (RINGS - 1);
+    for (let i = 0; i <= SEG; i++) {
+      const a = i / SEG * Math.PI * 2;
+      const px = zn.x + Math.cos(a) * zn.r * sc, pz = zn.z + Math.sin(a) * zn.r * sc;
+      pos.push(px, groundY(px, pz) + 0.22, pz);
+      uv.push(0.5 + Math.cos(a) * 0.5 * sc, 0.5 + Math.sin(a) * 0.5 * sc);
+    }
+  }
+  const W = SEG + 1;
+  for (let ri = 0; ri < RINGS - 1; ri++) {
+    for (let i = 0; i < SEG; i++) {
+      const a = ri * W + i, b = ri * W + i + 1, c = (ri + 1) * W + i, d = (ri + 1) * W + i + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    map: zoneDiscTexture(zn.decal), transparent: true, opacity: 0.72,
+    depthWrite: false, side: THREE.DoubleSide,
+  }));
+  mesh.renderOrder = 2;
+  return mesh;
+}
+function zoneDecor(zn, g) {
+  const gy = (x, z) => groundY(x, z);
+  if (zn.id === 'terrace') {
+    const cols = ['#ff9ad0', '#ffe98a', '#ffffff', '#ffb3e6'];
+    for (let i = 0; i < 26; i++) {
+      const a = rr(0, 6.28), d = rr(2, zn.r * 0.94);
+      const x = zn.x + Math.cos(a) * d, z = zn.z + Math.sin(a) * d;
+      const cl = new THREE.Group();
+      for (let k = 0; k < 3; k++) {
+        const petal = new THREE.Mesh(new THREE.SphereGeometry(rr(0.16, 0.26), 6, 5), lam(cols[(i + k) % cols.length]));
+        petal.position.set(rr(-0.25, 0.25), rr(0.1, 0.3), rr(-0.25, 0.25));
+        cl.add(petal);
+      }
+      cl.position.set(x, gy(x, z) + 0.1, z);
+      g.add(cl);
+    }
+  } else if (zn.id === 'beach') {
+    for (let i = 0; i < 10; i++) {
+      const a = rr(0, 6.28), d = rr(3, zn.r * 0.9);
+      const x = zn.x + Math.cos(a) * d, z = zn.z + Math.sin(a) * d;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(rr(0.16, 0.26), rr(0.2, 0.3), rr(1.6, 3.4), 6), lam(i % 2 ? '#c9a978' : '#b3906a'));
+      log.position.set(x, gy(x, z) + 0.28, z);
+      log.rotation.set(Math.PI / 2, 0, rr(0, 3.14));
+      g.add(log);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = rr(0, 6.28), d = rr(2, zn.r * 0.9);
+      const x = zn.x + Math.cos(a) * d, z = zn.z + Math.sin(a) * d;
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(rr(0.16, 0.26), 7, 5), lam(i % 3 ? '#fff4dc' : '#ffd9c0'));
+      shell.scale.y = 0.5;
+      shell.position.set(x, gy(x, z) + 0.16, z);
+      g.add(shell);
+    }
+  } else {
+    for (let i = 0; i < 8; i++) {
+      const a = rr(0, 6.28), d = rr(3, zn.r * 0.85);
+      const x = zn.x + Math.cos(a) * d, z = zn.z + Math.sin(a) * d;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rr(0.4, 0.9), 0), lam(i % 2 ? '#9fb3ae' : '#8fa5a2'));
+      rock.position.set(x, gy(x, z) + 0.2, z);
+      rock.rotation.set(rr(0, 3), rr(0, 3), rr(0, 3));
+      g.add(rock);
+    }
+    const sheen = new THREE.Mesh(new THREE.CircleGeometry(zn.r * 0.34, 32), new THREE.MeshBasicMaterial({ color: '#bff4ff', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+    sheen.rotation.x = -Math.PI / 2;
+    sheen.position.set(zn.x + 3, gy(zn.x, zn.z) + 0.18, zn.z + 2);
+    g.add(sheen);
+  }
+}
+function buildZone(zn) {
+  const g = new THREE.Group();
+  const decal = zoneDecalMesh(zn);
+  decal.userData.zone = zn;
+  g.add(decal);
+  zoneDecor(zn, g);
+
+  const items = [];
+  const toward = Math.atan2(-4 - zn.z, 0 - zn.x);
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  const bushGeo = new THREE.IcosahedronGeometry(1, 0);
+  for (let i = 0; i < 15; i++) {
+    const t = i / 14;
+    const a = toward + (-1.5 + t * 3.0) + rr(-0.06, 0.06);
+    const rad = zn.r * rr(0.84, 0.97);
+    const bx = zn.x + Math.cos(a) * rad, bz = zn.z + Math.sin(a) * rad;
+    const m = new THREE.Mesh(rockGeo, lam(i % 3 === 0 ? '#c6b9a4' : '#b2a68f'));
+    m.position.set(bx, groundY(bx, bz) + rr(0.28, 0.5), bz);
+    m.scale.set(rr(0.8, 1.5), rr(0.6, 1.1), rr(0.8, 1.5));
+    m.rotation.set(rr(0, 3), rr(0, 6), rr(0, 3));
+    m.userData.zone = zn;
+    g.add(m); items.push(m);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = toward + (-1.4 + i / 8 * 2.8) + rr(-0.1, 0.1);
+    const rad = zn.r * rr(0.88, 1.0);
+    const bx = zn.x + Math.cos(a) * rad, bz = zn.z + Math.sin(a) * rad;
+    const clump = new THREE.Group();
+    for (let k = 0; k < 3; k++) {
+      const b = new THREE.Mesh(bushGeo, lam(k === 0 ? '#3d6b32' : '#4d7f3c'));
+      b.position.set(rr(-0.6, 0.6), rr(0.2, 0.7), rr(-0.6, 0.6));
+      b.scale.setScalar(rr(0.5, 0.9));
+      clump.add(b);
+    }
+    clump.position.set(bx, groundY(bx, bz), bz);
+    clump.userData.zone = zn;
+    g.add(clump); items.push(clump);
+  }
+  const posts = [];
+  for (let i = 0; i < 5; i++) {
+    const a = toward + (-1.1 + i / 4 * 2.2);
+    const rad = zn.r * 0.98;
+    const px = zn.x + Math.cos(a) * rad, pz = zn.z + Math.sin(a) * rad;
+    const py = groundY(px, pz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.9, 6), lam('#a8814f'));
+    post.position.set(px, py + 0.95, pz);
+    post.rotation.z = rr(-0.05, 0.05);
+    post.userData.zone = zn;
+    g.add(post); items.push(post);
+    posts.push([px, py + 1.42, pz]);
+  }
+  for (let i = 0; i < posts.length - 1; i++) {
+    const a1 = posts[i], b1 = posts[i + 1];
+    const len = Math.hypot(b1[0] - a1[0], b1[2] - a1[2]);
+    if (len < 0.4) continue;
+    const rope = new THREE.Mesh(new THREE.BoxGeometry(len, 0.1, 0.1), lam('#ecd9ac'));
+    rope.position.set((a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2 - 0.1, (a1[2] + b1[2]) / 2);
+    rope.rotation.y = -Math.atan2(b1[2] - a1[2], b1[0] - a1[0]);
+    rope.userData.zone = zn;
+    g.add(rope); items.push(rope);
+  }
+  for (let i = 0; i < 5; i++) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(rr(2.2, 3.6), 12, 8), new THREE.MeshBasicMaterial({ color: zn.glow, transparent: true, opacity: 0.12, depthWrite: false }));
+    puff.position.set(zn.x + rr(-7, 7), groundY(zn.x, zn.z) + rr(0.9, 2.6), zn.z + rr(-7, 7));
+    puff.scale.y = 0.4;
+    puff.userData.zone = zn;
+    puff.userData.mist = true;
+    g.add(puff); items.push(puff);
+  }
+
+  const view = { group: g, decal, items, zone: zn, unlockT: null, burst: null };
+  g.traverse((o) => { if (!o.userData.zone) o.userData.zone = zn; });
+  scene.add(g);
+  zoneViews.set(zn.id, view);
+  if (save.zones[zn.id]) {
+    for (const it of items) it.visible = false;
+    decal.material.opacity = 0.4;
+  } else {
+    zn.obstacle = { x: zn.x, z: zn.z, r: zn.r * 0.8 };
+    obstacles.push(zn.obstacle);
+  }
+  return view;
+}
+for (const zn of ZONE_DEFS) buildZone(zn);
+
+function openZoneUI(zn) {
+  if (!zn) return;
+  zoneOpen = zn;
+  $('zName').textContent = zn.name;
+  $('zSub').textContent = zn.blurb;
+  const unlocked = !!save.zones[zn.id];
+  const lvOk = save.lv >= zn.lv;
+  let rows = `<div class="zoneRow ${lvOk ? 'ok' : ''}">${ICON.star}<b>Required level</b><span>${lvOk ? 'LV ' + zn.lv + ' met' : 'LV ' + save.lv + ' / ' + zn.lv}</span></div>`;
+  for (const k of TOOL_KEYS) {
+    const need = zn.need[k] || 0;
+    if (!need) continue;
+    const have = save.tools[k] || 0;
+    const nm = k === 'axe' ? 'Axes' : k === 'shovel' ? 'Shovels' : 'Bolts';
+    rows += `<div class="zoneRow ${have >= need ? 'ok' : ''}">${TOOL_ICONS[k]}<b>${nm}</b><span>${have} / ${need}</span></div>`;
+  }
+  $('zReq').innerHTML = rows;
+  const go = $('zGo');
+  if (unlocked) { go.textContent = 'Zone unlocked'; go.disabled = true; }
+  else if (zoneReady(zn)) { go.textContent = 'Unlock zone'; go.disabled = false; }
+  else if (save.lv < zn.lv) { go.textContent = 'Reach LV ' + zn.lv; go.disabled = true; }
+  else { go.textContent = 'Need more tools'; go.disabled = true; }
+  $('zoneModal').classList.add('show');
+}
+function closeZoneUI() {
+  zoneOpen = null;
+  $('zoneModal').classList.remove('show');
+}
+function unlockZone(zn) {
+  if (!zn || save.zones[zn.id] || !zoneReady(zn)) return;
+  for (const k of TOOL_KEYS) if (zn.need[k]) save.tools[k] = Math.max(0, (save.tools[k] || 0) - zn.need[k]);
+  save.zones[zn.id] = true;
+  if (zn.obstacle) {
+    const i = obstacles.indexOf(zn.obstacle);
+    if (i >= 0) obstacles.splice(i, 1);
+    zn.obstacle = null;
+  }
+  const v = zoneViews.get(zn.id);
+  if (v) {
+    v.unlockT = 0;
+    v.items.forEach((it, i) => { it.userData.delay = i * 0.035; });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(zn.r * 0.24, zn.r * 0.31, 64), new THREE.MeshBasicMaterial({ color: zn.glow, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(zn.x, groundY(zn.x, zn.z) + 0.5, zn.z);
+    scene.add(ring);
+    v.burst = { mesh: ring, t: 0 };
+  }
+  const gy = groundY(zn.x, zn.z);
+  popSparkles(zn.x, gy + 2.2, zn.z, 30, zn.glow);
+  popSparkles(zn.x, gy + 5.4, zn.z, 16, '#ffffff');
+  gainXP(70);
+  addRings(60);
+  bump('pillTools'); bump('pillRings');
+  updateHUD(); persist(); closeZoneUI();
+  toast(`${zn.name} cleared — you can build here now`);
+}
+function updateZones(dt) {
+  for (const [, v] of zoneViews) {
+    if (v.unlockT == null) continue;
+    v.unlockT += dt;
+    const t = v.unlockT;
+    for (const it of v.items) {
+      const k = clamp((t - (it.userData.delay || 0)) / 0.6, 0, 1);
+      if (k <= 0) continue;
+      if (it.userData.mist) { it.material.opacity = 0.12 * (1 - k); continue; }
+      if (it.userData.baseY == null) { it.userData.baseY = it.position.y; it.userData.baseS = it.scale.x; }
+      it.position.y = it.userData.baseY - k * 1.7;
+      it.scale.setScalar(Math.max(0.001, it.userData.baseS * (1 - k)));
+      it.rotation.y += dt * 2.2;
+      if (k >= 1) it.visible = false;
+    }
+    const rest = zn.id === 'beach' ? 0.6 : 0.34;
+    v.decal.material.opacity = lerp(0.72, rest, clamp(t / 1.4, 0, 1));
+    if (v.burst) {
+      v.burst.t += dt;
+      const bt = v.burst.t / 1.1;
+      v.burst.mesh.scale.setScalar(1 + bt * 3.6);
+      v.burst.mesh.material.opacity = Math.max(0, 0.9 * (1 - bt));
+      if (bt >= 1) {
+        scene.remove(v.burst.mesh);
+        v.burst.mesh.geometry.dispose();
+        v.burst.mesh.material.dispose();
+        v.burst = null;
+      }
+    }
+    if (t > 2.8) v.unlockT = null;
+  }
+}
+function rayZone(sx, sy) {
+  setRay(sx, sy);
+  const groups = [...zoneViews.values()].map((v) => v.group);
+  const hits = raycaster.intersectObjects(groups, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !o.userData.zone) o = o.parent;
+    if (o && o.userData.zone) return o.userData.zone;
+  }
+  return null;
+}
+
+/* ---------- Future-pass landmarks ---------- */
+const landmarks = [];
+function addLandmark(group, data) {
+  group.traverse((o) => { o.userData.landmark = data; });
+  group.userData.landmark = data;
+  scene.add(group);
+  landmarks.push(group);
+  return group;
+}
+function rayLandmark(sx, sy) {
+  setRay(sx, sy);
+  const hits = raycaster.intersectObjects(landmarks, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !o.userData.landmark) o = o.parent;
+    if (o && o.userData.landmark) return o.userData.landmark;
+  }
+  return null;
+}
+function showLandmarkBadge(lm) {
+  const layer = $('labels');
+  if (!layer || !lm) return;
+  const v = new THREE.Vector3(lm.x, lm.y, lm.z).project(camera);
+  const el = document.createElement('div');
+  el.className = 'lmbadge';
+  el.style.setProperty('--glow', lm.glow || '#ffd86b');
+  el.innerHTML = `<b>${lm.title}</b><span>${typeof lm.sub === 'function' ? lm.sub() : lm.sub}</span>`;
+  el.style.left = Math.round((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+  el.style.top = Math.round((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+  popSparkles(lm.x, lm.y - 2.6, lm.z, 9, lm.glow || '#ffd86b');
+}
+{
+  // Tails' airstrip pier on the south shore
+  const g = new THREE.Group();
+  const px = -2, z0 = 51, z1 = 74, w = 5.8;
+  const y0 = groundY(px, z0) + 0.16;
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13, z = lerp(z0, z1, t), y = y0 - t * 1.5;
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(w, 0.26, 1.4), lam(i % 2 ? '#bb8b52' : '#a97a46'));
+    plank.position.set(px + rr(-0.07, 0.07), y, z);
+    plank.rotation.y = rr(-0.02, 0.02);
+    g.add(plank);
+  }
+  for (let i = 0; i < 4; i++) {
+    const t = i / 3, z = lerp(z0 + 3, z1 - 2, t), y = y0 - t * 1.5;
+    for (const sdx of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 8.4, 6), lam('#8f6738'));
+      post.position.set(px + sdx * (w / 2 - 0.35), y - 4.1, z);
+      g.add(post);
+    }
+  }
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 6.6, 6), lam('#e6eef7'));
+  mast.position.set(px + w / 2 - 0.4, y0 - 1.5 + 3.3, z1 - 1.2);
+  g.add(mast);
+  const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.85, 2.1, 8, 1, true), new THREE.MeshLambertMaterial({ color: '#ff8a3c', side: THREE.DoubleSide }));
+  sock.rotation.z = Math.PI / 2;
+  sock.position.set(px + w / 2 - 0.4 + 1.4, y0 - 1.5 + 6.4, z1 - 1.2);
+  g.add(sock);
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5, z = lerp(z0 + 4, z1 - 4, t);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.05, 1.2), lam('#f4f8fc'));
+    stripe.position.set(px, y0 - t * 1.5 + 0.16, z);
+    g.add(stripe);
+  }
+  addLandmark(g, { title: "Tails' Plane Pad", glow: '#ffd86b', x: px, y: y0 + 4.2, z: lerp(z0, z1, 0.55),
+    sub: () => (save.lv >= 7 ? 'Arriving in the next update' : 'Coming at LV 7') });
+  obstacles.push({ x: px, z: lerp(z0, z1, 0.55), r: 5 });
+}
+{
+  // carved crystal cave archway tucked into the ridge
+  const g = new THREE.Group();
+  const [ex, ez] = ridge.edgeToward(-24, -34);
+  const [nx, nz] = ridge.outward(ridge.angleOf(-24, -34));
+  const ax = ex + nx * 2.8, az = ez + nz * 2.8;
+  const ay = groundY(ax, az);
+  g.position.set(ax, ay - 0.2, az);
+  g.rotation.y = Math.atan2(nx, nz);
+  for (const sgn of [-1, 1]) {
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(1.5, 6.6, 1.5), lam('#8b8378'));
+    pil.position.set(sgn * 2.2, 3.3, 0); g.add(pil);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.6, 1.95), lam('#a49a8c'));
+    cap.position.set(sgn * 2.2, 6.9, 0); g.add(cap);
+  }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(6.3, 1.35, 1.75), lam('#9a9184'));
+  lintel.position.set(0, 7.5, 0); g.add(lintel);
+  const keystone = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.85), lam('#b0a695'));
+  keystone.position.set(0, 8.35, 0); g.add(keystone);
+  const dark = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 6.4), new THREE.MeshBasicMaterial({ color: '#141b26' }));
+  dark.position.set(0, 3.3, -0.8); g.add(dark);
+  const cols = ['#8fe8ff', '#b58cff', '#6fd8ff'];
+  for (let i = 0; i < 10; i++) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(rr(0.26, 0.5), rr(1.2, 2.8), 5),
+      new THREE.MeshLambertMaterial({ color: cols[i % 3], emissive: cols[i % 3], emissiveIntensity: 0.4, flatShading: true }));
+    const sgn = i % 2 ? 1 : -1;
+    c.position.set(sgn * rr(1.3, 3.0), rr(0.4, 2.4), rr(0.5, 1.2));
+    c.rotation.set(rr(-0.5, 0.5), rr(0, 3), rr(-0.5, 0.5));
+    g.add(c);
+  }
+  for (let i = 0; i < 4; i++) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(3.6 - i * 0.35, 0.32, 1.15), lam('#8f887c'));
+    st.position.set(0, 0.16 + i * 0.32, 1.7 + i * 0.95); g.add(st);
+  }
+  addLandmark(g, { title: "Knuckles' Crystal Cave", glow: '#b58cff', x: ax, y: ay + 9, z: az, sub: () => 'Unlocks soon' });
+  obstacles.push({ x: ax, z: az, r: 5.4 });
+}
+
+/* =====================================================================
    CAMERA RIG — Dragon City style pan / pinch-zoom / twist-rotate
    ===================================================================== */
-const MIN_D = 42, MAX_D = 250, MIN_P = 0.42, MAX_P = 1.12;
+const MIN_D = 44, MAX_D = 300, MIN_P = 0.42, MAX_P = 1.12;
 const HOME = { x: 0, z: 1, yaw: 0, pitch: 0.66 };
 function fitDistance() {
   const aspect = window.innerWidth / window.innerHeight;
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
   const hf = Math.atan(Math.tan(vf) * aspect);
-  const dW = 104 / Math.tan(hf), dH = 70 / Math.tan(vf);
+  const dW = 118 / Math.tan(hf), dH = 80 / Math.tan(vf);
   return clamp(Math.max(dW * 0.92, dH * 0.85), MIN_D, MAX_D);
 }
 const rig = { x: HOME.x, z: HOME.z, d: 180, yaw: HOME.yaw, pitch: HOME.pitch };
@@ -2722,7 +3238,7 @@ let flying = null;
 function resetCamera() { Object.assign(goal, { x: HOME.x, z: HOME.z, d: fitDistance(), yaw: HOME.yaw, pitch: HOME.pitch }); vel.x = vel.z = 0; }
 function flyTo(x, z, d, yaw = goal.yaw) { Object.assign(goal, { x, z, d, yaw }); vel.x = vel.z = 0; }
 function clampGoal() {
-  const ex = goal.x / 88, ez = (goal.z + 4) / 58, k = Math.hypot(ex, ez);
+  const ex = goal.x / 100, ez = (goal.z + 4) / 68, k = Math.hypot(ex, ez);
   if (k > 1) { goal.x /= k; goal.z = (goal.z + 4) / k - 4; }
   goal.d = clamp(goal.d, MIN_D, MAX_D);
   goal.pitch = clamp(goal.pitch, MIN_P, MAX_P);
@@ -2857,6 +3373,8 @@ function updateHUD() {
   $('ringNum').textContent = save.rings;
   $('driveNum').textContent = save.drives;
   $('fruitNum').textContent = save.fruit;
+  const tn = $('toolNum');
+  if (tn) tn.textContent = (save.tools.axe || 0) + (save.tools.shovel || 0) + (save.tools.bolt || 0);
   const row = levelRow(save.lv);
   const pct = row.xpNext === Infinity ? 100 : clamp(save.xp / row.xpNext * 100, 0, 100);
   const bar = $('xpFill'); if (bar) bar.style.width = pct + '%';
@@ -2987,6 +3505,19 @@ function popHTML(kind) {
         <button data-drive="power">${ICON.power}Power</button>
       </div>`;
   }
+  if (kind === 'tools') {
+    const t = save.tools;
+    const row = (ic, nm, n, tip) => `<div class="pcell">${ic}<b>${n}</b><span>${nm}</span></div>`;
+    return `<div class="ph">${TOOL_ICONS.axe}<b>${(t.axe || 0) + (t.shovel || 0) + (t.bolt || 0)}</b><span style="font-weight:800">tools</span></div>
+      <div class="psub">Expansion tools clear the locked zones around the island. Level up to earn more.</div>
+      <div class="pgrid">
+        ${row(TOOL_ICONS.axe, 'Axes', t.axe || 0)}
+        ${row(TOOL_ICONS.shovel, 'Shovels', t.shovel || 0)}
+        ${row(TOOL_ICONS.bolt, 'Bolts', t.bolt || 0)}
+      </div>
+      <div class="psec">Locked zones</div>
+      <div class="plist">${ZONE_DEFS.map((z) => `<span class="ptag">${save.zones[z.id] ? ICON.star : LOCK_ICON}${z.name}</span>`).join('')}</div>`;
+  }
   return `<div class="ph">${ICON.fruit}<b>${save.fruit}</b><span style="font-weight:800">fruit</span></div>
     <div class="psec">In the basket</div>
     <div class="pgrid">
@@ -3074,6 +3605,7 @@ function gainXP(n) {
     bump('pillLv');
   }
   if (save.lv >= LEVELS.length) save.xp = Math.min(save.xp, 999);
+  if (ups.length) grantToolsUpTo(save.lv);
   updateHUD();
   if (ups.length) { ups.forEach(queueLevel); persist(); }
 }
@@ -3563,10 +4095,17 @@ function removeBuildingView(id) {
   buildingGroup.remove(v.group);
   buildingViews.delete(id);
 }
+function inOpenZone(x, z) {
+  for (const zn of ZONE_DEFS) {
+    if (!save.zones[zn.id]) continue;
+    if (Math.hypot(x - zn.x, z - zn.z) <= zn.r * 1.02) return true;
+  }
+  return false;
+}
 function buildingValid(x, z, ignoreId, type) {
   const def = BUILDING_DEFS[type];
   if (!def) return false;
-  if (island.normDist(x, z) > 0.86) return false;
+  if (island.normDist(x, z) > 0.86 && !inOpenZone(x, z)) return false;
   if (pondField(x, z) > -0.06) return false;
   if (terrace.normDist(x, z) < 1.16) return false;
   for (const b of blockers) if (b.normDist(x, z) < 1.15) return false;
@@ -4045,7 +4584,7 @@ function moveDragTo(sx, sy) {
   setRay(sx, sy);
   dragPlane.constant = -groundY(moveMode.data.x, moveMode.data.z);
   if (!raycaster.ray.intersectPlane(dragPlane, _hit)) return;
-  const nx = snapGrid(clamp(_hit.x, -92, 92)), nz = snapGrid(clamp(_hit.z, -54, 50));
+  const nx = snapGrid(clamp(_hit.x, -100, 100)), nz = snapGrid(clamp(_hit.z, -60, 56));
   if (nx === moveMode.data.x && nz === moveMode.data.z) return;
   moveMode.data.x = nx; moveMode.data.z = nz; moveMode.moved = true;
   moveMode.view.group.position.set(nx, groundY(nx, nz), nz);
@@ -4412,6 +4951,10 @@ function handleTap(sx, sy) {
   if (egg) { eggTap(egg); return; }
   const b = rayBuilding(sx, sy);
   if (b) { buildingTap(b.data); return; }
+  const lm = rayLandmark(sx, sy);
+  if (lm) { showLandmarkBadge(lm); return; }
+  const zn = rayZone(sx, sy);
+  if (zn && !save.zones[zn.id]) { openZoneUI(zn); return; }
   setRay(sx, sy);
   const gf = raycaster.intersectObjects(groundFruits, true);
   if (gf.length) {
@@ -4769,6 +5312,13 @@ function syncAllBadges() {
       if (left <= 0) syncBadge(key, '', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
       else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
+  }
+  // locked expansion zones keep a name plate with a padlock
+  for (const zn of ZONE_DEFS) {
+    if (save.zones[zn.id]) continue;
+    const key = 'zone:' + zn.id;
+    active.add(key);
+    syncBadge(key, zn.name, 'zone', () => _world.set(zn.x, groundY(zn.x, zn.z) + 5.6, zn.z).clone(), () => openZoneUI(zn), LOCK_ICON);
   }
   pruneBadges(active);
 }
@@ -6481,6 +7031,8 @@ function chaoBust() {
   return THUMBS.chaoBust;
 }
 function unlockArt(label) {
+  if (/Tool/.test(label)) return TOOL_ICONS.axe;
+  if (/Golden Garden/.test(label)) return ICON.star;
   const key = THUMB_KEY[label];
   if (key && THUMBS[key]) return `<img src="${THUMBS[key]}" alt="">`;
   return artFor(label);
@@ -6511,6 +7063,10 @@ save.buildings.forEach((d) => spawnBuilding(d));
 ensureOrderBoard();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
+$('zGo').addEventListener('click', () => { if (zoneOpen) unlockZone(zoneOpen); });
+$('zClose').addEventListener('click', closeZoneUI);
+$('zoneModal').addEventListener('click', (e) => { if (e.target === $('zoneModal')) closeZoneUI(); });
+
 onResize();
 rig.d = goal.d = fitDistance();
 rig.d *= 1.25;
@@ -6537,6 +7093,7 @@ renderer.setAnimationLoop(() => {
   }
   updateFeedFruits(dt, t);
   updateTrees(dt, t);
+  updateZones(dt);
   updateCollecting(dt);
   updateEggs(dt, t);
   updateTasks();
