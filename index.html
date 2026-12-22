@@ -330,6 +330,13 @@
   .mb.ok { background: linear-gradient(180deg, #63e08a, #22a854); box-shadow: 0 4px 12px rgba(30,160,80,.45); }
   .mb.no { background: linear-gradient(180deg, #ff8a8a, #dc3f4f); box-shadow: 0 4px 12px rgba(190,50,60,.4); }
   .mb:active { transform: scale(.93); }
+  #placeCtl { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 7; display: none; gap: 13px; }
+  #placeCtl.show { display: flex; }
+  .pc { width: 54px; height: 54px; flex: none; border: 2.5px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 18px rgba(10, 40, 80, 0.4); }
+  .pc svg { width: 27px; height: 27px; }
+  .pc.ok { background: linear-gradient(180deg, #6ff09a, #1fa552); }
+  .pc.no { background: linear-gradient(180deg, #ff9a9a, #d93b4b); }
+  .pc:active { transform: scale(0.92); }
 
   /* ---------- Chao picker sheet ---------- */
   #pick { position: fixed; inset: 0; z-index: 13; display: none; align-items: flex-end; justify-content: center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(8,30,60,.42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
@@ -1556,9 +1563,12 @@
 </div>
 
 <div id="moveBar">
-  <div class="mbInfo"><b id="mbName">Toy Box</b><span id="mbHint">Drag to a green tile, then confirm</span></div>
-  <button class="mb ok" id="mbOk" aria-label="Confirm move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></button>
-  <button class="mb no" id="mbNo" aria-label="Cancel move"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="mbInfo"><b id="mbName">Toy Box</b><span id="mbHint">Drag the object or its pad</span></div>
+</div>
+
+<div id="placeCtl">
+  <button class="pc no" id="pcNo" aria-label="Cancel placement"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="pc ok" id="pcOk" aria-label="Confirm placement"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></button>
 </div>
 
 <div id="pick"><div class="pkCard">
@@ -3930,6 +3940,8 @@ function unlockZone(zn) {
   if (!zn || save.zones[zn.id] || !zoneReady(zn)) return;
   for (const k of TOOL_KEYS) if (zn.need[k]) save.tools[k] = Math.max(0, (save.tools[k] || 0) - zn.need[k]);
   save.zones[zn.id] = true;
+  clearTileCache();
+  if (gridLines) buildGridLines();
   if (zn.obstacle) {
     const i = obstacles.indexOf(zn.obstacle);
     if (i >= 0) obstacles.splice(i, 1);
@@ -4289,6 +4301,7 @@ function applyCamera(dt) {
 
 const activePointers = new Map();
 let cameraLocked = false;
+let objDrag = false, holdPick = null;
 let gesture = null, tapCandidate = null;
 function worldPerPixel() { return 2 * rig.d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / window.innerHeight; }
 function panBy(dx, dy) {
@@ -4319,7 +4332,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (cameraLocked) return;
+  if (cameraLocked || (objDrag && activePointers.size < 2)) return;
   const p = activePointers.get(e.pointerId); if (!p) return;
   p.x = e.clientX; p.y = e.clientY;
   if (tapCandidate && Math.hypot(e.clientX - tapCandidate.x, e.clientY - tapCandidate.y) > 9) tapCandidate = null;
@@ -5390,10 +5403,18 @@ function buyBuilding(type) {
   }
   if (save.rings < def.cost) { toast('Not enough rings'); return; }
   if (save.buildings.length >= 80) { toast('The garden is full — no room for more buildings'); return; }
-  const spot = findBuildingSpot(type);
-  if (!spot) { toast('No open lawn left — drag a building to free some space'); return; }
+  const view = groundAtScreenCenter();
+  let anchor = nearestFreeAnchor(type, view.x, view.z);
+  if (!anchor) {
+    const spot = findBuildingSpot(type);
+    if (spot) anchor = nearestFreeAnchor(type, spot[0], spot[1]);
+  }
+  if (!anchor) { toast('No open lawn left — drag a building to free some space'); return; }
+  const fpNew = fpOf(type);
   save.rings -= def.cost;
-  const data = { id: 'b' + Date.now().toString(36) + ((Math.random() * 99) | 0), type, x: spot[0], z: spot[1], rot: 0, task: null, fruitReadyAt: def.farm ? Date.now() + 90000 : 0 };
+  const data = { id: 'b' + Date.now().toString(36) + ((Math.random() * 99) | 0), type,
+    gx: anchor.gx, gz: anchor.gz, x: anchorX(anchor.gx, fpNew.w), z: anchorZ(anchor.gz, fpNew.h),
+    rot: 0, task: null, fruitReadyAt: def.farm ? Date.now() + 90000 : 0 };
   if (def.plot) { data.crop = null; data.plantAt = 0; data.readyAt = 0; }
   if (def.craft) data.craft = [];
   save.buildings.push(data);
@@ -5403,7 +5424,7 @@ function buyBuilding(type) {
   persist(); renderTab();
   closeDrawer();
   startMove(data, { fresh: true, refund: def.cost });
-  toast(`${def.name} — drag it where you want, then tap the gold tick`);
+  toast(`${def.name} — drag it onto a green pad, then tap the tick`);
 }
 
 /* ---------- Selection, rotate, drag ---------- */
@@ -5790,78 +5811,256 @@ $('pick').addEventListener('click', (e) => {
 $('pkClose').addEventListener('click', closePicker);
 
 /* ---------- Explicit Move mode with tile snapping ---------- */
-const GRID = 1.2, GRID_HALF = 5;
-let moveMode = null, gridGroup = null;
-const gridTiles = [];
-function snapGrid(v) { return Math.round(v / GRID) * GRID; }
-function ensureGrid() {
-  if (gridGroup) return;
-  gridGroup = new THREE.Group();
-  gridGroup.visible = false;
-  gridGroup.renderOrder = 2;
-  const geo = new THREE.PlaneGeometry(GRID * 0.88, GRID * 0.88).rotateX(-Math.PI / 2);
-  for (let gx = -GRID_HALF; gx <= GRID_HALF; gx++) {
-    for (let gz = -GRID_HALF; gz <= GRID_HALF; gz++) {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#5cff96', transparent: true, opacity: 0.2, depthWrite: false }));
-      m.renderOrder = 2;
-      m.userData.gx = gx; m.userData.gz = gz;
-      gridGroup.add(m);
-      gridTiles.push(m);
+/* =====================================================================
+   TILE GRID — strict rectangular footprints, snapping, pads and lines
+   ===================================================================== */
+const TILE = 3.4;                                 // world units per grid tile
+const GX0 = -32, GX1 = 32, GZ0 = -22, GZ1 = 22;   // tile index bounds
+/* every placeable item owns a rectangular footprint in tiles */
+const FOOTPRINTS = {
+  gardenPlot: [2, 2], berryPatch: [2, 2], goldBerryPatch: [2, 2],
+  toybox: [2, 2], hammock: [2, 2], swimFloat: [2, 2], flyHoop: [2, 2], runHurdle: [2, 2], powerBench: [2, 2],
+  juiceStand: [2, 2], chaoBakery: [3, 2], chaoCottage: [3, 3], orderBoard: [2, 1],
+  flowerBed: [1, 1], lantern: [1, 1], bench: [1, 1], rockGarden: [1, 1], raceCave: [3, 3],
+};
+function fpOf(type) { const f = FOOTPRINTS[type] || [2, 2]; return { w: f[0], h: f[1] }; }
+const tileCenterX = (gx) => (gx + 0.5) * TILE;
+const tileCenterZ = (gz) => (gz + 0.5) * TILE;
+const anchorX = (gx, w) => (gx + w / 2) * TILE;
+const anchorZ = (gz, h) => (gz + h / 2) * TILE;
+const snapGrid = (v) => Math.round(v / TILE) * TILE;
+
+/* terrain-only test for a single tile (cached, zones invalidate it) */
+const tileCache = new Map();
+function tileOpen(gx, gz) {
+  if (gx < GX0 || gx > GX1 || gz < GZ0 || gz > GZ1) return false;
+  const key = gx + ',' + gz;
+  const hit = tileCache.get(key);
+  if (hit !== undefined) return hit;
+  const x = tileCenterX(gx), z = tileCenterZ(gz);
+  let ok = true;
+  if (island.normDist(x, z) > 0.86 && !inOpenZone(x, z)) ok = false;
+  if (ok && pondField(x, z) > -0.06) ok = false;
+  if (ok && terrace.normDist(x, z) < 1.16) ok = false;
+  if (ok) for (const b of blockers) if (b.normDist(x, z) < 1.15) { ok = false; break; }
+  if (ok && Math.hypot(x - CAVE.x, z - CAVE.z) < 14) ok = false;
+  if (ok && Math.hypot(x - NEST.x, z - NEST.z) < 12) ok = false;
+  if (ok && pathDist(x, z) < 2.6) ok = false;
+  if (ok) for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + 0.8) { ok = false; break; }
+  tileCache.set(key, ok);
+  return ok;
+}
+function clearTileCache() { tileCache.clear(); }
+
+/* which tiles are already claimed by another placed object */
+function occupiedMap(ignoreId, list) {
+  const m = new Map();
+  for (const b of (list || save.buildings)) {
+    if (!b || b.id === ignoreId) continue;
+    if (typeof b.gx !== 'number' || typeof b.gz !== 'number') continue;
+    const f = fpOf(b.type);
+    for (let i = 0; i < f.w; i++) for (let j = 0; j < f.h; j++) m.set((b.gx + i) + ',' + (b.gz + j), b.id);
+  }
+  return m;
+}
+function footprintFree(gx, gz, w, h, ignoreId, occ) {
+  if (gx < GX0 || gz < GZ0 || gx + w - 1 > GX1 || gz + h - 1 > GZ1) return false;
+  const used = occ || occupiedMap(ignoreId);
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
+    if (!tileOpen(gx + i, gz + j)) return false;
+    if (used.has((gx + i) + ',' + (gz + j))) return false;
+  }
+  return true;
+}
+function anchorFor(type, x, z) {
+  const f = fpOf(type);
+  return {
+    gx: clamp(Math.round(x / TILE - f.w / 2), GX0, GX1 - f.w + 1),
+    gz: clamp(Math.round(z / TILE - f.h / 2), GZ0, GZ1 - f.h + 1),
+  };
+}
+function nearestFreeAnchor(type, x, z, ignoreId, occ) {
+  const f = fpOf(type), a = anchorFor(type, x, z), used = occ || occupiedMap(ignoreId);
+  if (footprintFree(a.gx, a.gz, f.w, f.h, ignoreId, used)) return a;
+  for (let r = 1; r <= 18; r++) {
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      const gx = a.gx + dx, gz = a.gz + dz;
+      if (footprintFree(gx, gz, f.w, f.h, ignoreId, used)) return { gx, gz };
     }
   }
-  scene.add(gridGroup);
+  return null;
 }
-function paintGrid(cx, cz) {
-  ensureGrid();
-  const d = moveMode.data;
-  for (const m of gridTiles) {
-    const x = cx + m.userData.gx * GRID, z = cz + m.userData.gz * GRID;
-    m.position.set(x, groundY(x, z) + 0.12, z);
-    const ok = buildingValid(x, z, d.id, d.type);
-    m.material.color.set(ok ? '#5cff96' : '#ff5a5a');
-    m.material.opacity = (m.userData.gx === 0 && m.userData.gz === 0) ? 0.4 : 0.18;
+/* the single source of truth: world position always derives from the anchor */
+function placeAt(data) {
+  const f = fpOf(data.type);
+  if (typeof data.gx !== 'number' || typeof data.gz !== 'number') {
+    const a = anchorFor(data.type, data.x || 0, data.z || 0);
+    data.gx = a.gx; data.gz = a.gz;
   }
-  gridGroup.visible = true;
+  data.x = anchorX(data.gx, f.w);
+  data.z = anchorZ(data.gz, f.h);
+  const v = buildingViews.get(data.id);
+  if (v) v.group.position.set(data.x, groundY(data.x, data.z), data.z);
+  return data;
 }
+/* ground point under the middle of the screen — where new buys appear */
+function groundAtScreenCenter() {
+  setRay(window.innerWidth / 2, window.innerHeight / 2);
+  dragPlane.constant = 0;
+  if (raycaster.ray.intersectPlane(dragPlane, _hit)) return { x: _hit.x, z: _hit.z };
+  return { x: rig.x, z: rig.z };
+}
+
+/* ---------- placement visuals: grid lattice + footprint pad ---------- */
+let moveMode = null, gridLines = null, padGroup = null, padMesh = null, padEdge = null;
+function buildGridLines() {
+  if (gridLines) { scene.remove(gridLines); gridLines.geometry.dispose(); gridLines = null; }
+  const pos = [];
+  for (let gx = GX0; gx <= GX1; gx++) {
+    for (let gz = GZ0; gz <= GZ1; gz++) {
+      if (!tileOpen(gx, gz)) continue;
+      const x0 = gx * TILE, x1 = x0 + TILE, z0 = gz * TILE, z1 = z0 + TILE;
+      const y00 = groundY(x0, z0) + 0.13, y10 = groundY(x1, z0) + 0.13;
+      const y11 = groundY(x1, z1) + 0.13, y01 = groundY(x0, z1) + 0.13;
+      pos.push(x0, y00, z0, x1, y10, z0);
+      pos.push(x1, y10, z0, x1, y11, z1);
+      pos.push(x1, y11, z1, x0, y01, z1);
+      pos.push(x0, y01, z1, x0, y00, z0);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  gridLines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+    color: '#e8f8ff', transparent: true, opacity: 0.26, depthWrite: false }));
+  gridLines.renderOrder = 2;
+  gridLines.visible = false;
+  scene.add(gridLines);
+}
+function showGrid(on) {
+  if (on) { if (!gridLines) buildGridLines(); gridLines.visible = true; }
+  else if (gridLines) gridLines.visible = false;
+}
+function ensurePad() {
+  if (padGroup) return;
+  padGroup = new THREE.Group();
+  padGroup.visible = false;
+  padMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: '#54ff9a', transparent: true, opacity: 0.34, depthWrite: false }));
+  padMesh.renderOrder = 3;
+  padGroup.add(padMesh);
+  const eg = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 0, -0.5),
+    new THREE.Vector3(0.5, 0, -0.5), new THREE.Vector3(0.5, 0, 0.5),
+    new THREE.Vector3(0.5, 0, 0.5), new THREE.Vector3(-0.5, 0, 0.5),
+    new THREE.Vector3(-0.5, 0, 0.5), new THREE.Vector3(-0.5, 0, -0.5),
+  ]);
+  padEdge = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({
+    color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false }));
+  padEdge.renderOrder = 4;
+  padGroup.add(padEdge);
+  scene.add(padGroup);
+}
+function updatePad(data) {
+  ensurePad();
+  if (!data) { padGroup.visible = false; return false; }
+  const f = fpOf(data.type);
+  const ok = footprintFree(data.gx, data.gz, f.w, f.h, data.id);
+  const w = f.w * TILE, h = f.h * TILE;
+  const cx = anchorX(data.gx, f.w), cz = anchorZ(data.gz, f.h);
+  padMesh.scale.set(w * 0.96, 1, h * 0.96);
+  padEdge.scale.set(w, 1, h);
+  padGroup.position.set(cx, groundY(cx, cz) + 0.2, cz);
+  padMesh.material.color.set(ok ? '#54ff9a' : '#ff5a5a');
+  padMesh.material.opacity = ok ? 0.34 : 0.42;
+  padEdge.material.color.set(ok ? '#eafff2' : '#ffdede');
+  padGroup.visible = true;
+  return ok;
+}
+/* snap saved objects onto the grid without losing anything */
+function migrateBuildingGrid() {
+  const used = new Map();
+  let changed = false;
+  for (const d of save.buildings) {
+    if (!d || !BUILDING_DEFS[d.type]) continue;
+    const f = fpOf(d.type);
+    let gx = typeof d.gx === 'number' ? d.gx : Math.round((d.x || 0) / TILE - f.w / 2);
+    let gz = typeof d.gz === 'number' ? d.gz : Math.round((d.z || 0) / TILE - f.h / 2);
+    if (!footprintFree(gx, gz, f.w, f.h, d.id, used)) {
+      const a = nearestFreeAnchor(d.type, tileCenterX(gx), tileCenterZ(gz), d.id, used);
+      if (a) { if (a.gx !== gx || a.gz !== gz) changed = true; gx = a.gx; gz = a.gz; }
+      else changed = true;
+    }
+    d.gx = gx; d.gz = gz;
+    placeAt(d);
+    for (let i = 0; i < f.w; i++) for (let j = 0; j < f.h; j++) used.set((gx + i) + ',' + (gz + j), d.id);
+  }
+  if (changed) persist();
+}
+
 function startMove(data, opts) {
   const v = data && buildingViews.get(data.id);
   if (!v) { toast('That cannot be moved'); return; }
   closePicker();
-  moveMode = { data, view: v, ox: data.x, oz: data.z, dragging: false, moved: false,
+  closeCropBar();
+  if (typeof data.gx !== 'number' || typeof data.gz !== 'number') {
+    const a = nearestFreeAnchor(data.type, data.x, data.z, data.id);
+    const b = a || anchorFor(data.type, data.x, data.z);
+    data.gx = b.gx; data.gz = b.gz;
+  }
+  moveMode = { data, view: v, ox: data.gx, oz: data.gz, gdx: 0, gdz: 0, dragging: false, moved: false,
     fresh: !!(opts && opts.fresh), refund: (opts && opts.refund) || 0 };
-  data.x = snapGrid(data.x); data.z = snapGrid(data.z);
-  v.group.position.set(data.x, groundY(data.x, data.z), data.z);
-  showViewHighlight(v, true, '#7cffb0');
-  paintGrid(data.x, data.z);
+  placeAt(data);
+  showViewHighlight(v, false);
+  showGrid(true);
+  updatePad(data);
   $('actBar').classList.remove('show');
   $('moveBar').classList.add('show');
+  $('placeCtl').classList.add('show');
   $('mbName').textContent = BUILDING_DEFS[data.type].name;
   const hint = $('mbHint');
   if (hint) hint.textContent = moveMode.fresh
-    ? 'New buy — drag to a green tile · Cancel refunds the rings'
-    : 'Drag to a green tile, then confirm';
-  lockCamera();
+    ? 'New buy — drag it onto a green pad · Cancel refunds the rings'
+    : 'Drag the object or its pad · pinch to zoom';
+  updatePlaceCtl();
+}
+function grabOffset(sx, sy) {
+  if (!moveMode) return { dx: 0, dz: 0 };
+  const d = moveMode.data;
+  setRay(sx, sy);
+  dragPlane.constant = -groundY(d.x, d.z);
+  if (raycaster.ray.intersectPlane(dragPlane, _hit)) return { dx: d.x - _hit.x, dz: d.z - _hit.z };
+  return { dx: 0, dz: 0 };
 }
 function moveDragTo(sx, sy) {
   if (!moveMode) return;
+  const d = moveMode.data, f = fpOf(d.type);
   setRay(sx, sy);
-  dragPlane.constant = -groundY(moveMode.data.x, moveMode.data.z);
+  dragPlane.constant = -groundY(d.x, d.z);
   if (!raycaster.ray.intersectPlane(dragPlane, _hit)) return;
-  const nx = snapGrid(clamp(_hit.x, -108, 108)), nz = snapGrid(clamp(_hit.z, -64, 62));
-  if (nx === moveMode.data.x && nz === moveMode.data.z) return;
-  moveMode.data.x = nx; moveMode.data.z = nz; moveMode.moved = true;
-  moveMode.view.group.position.set(nx, groundY(nx, nz), nz);
-  paintGrid(nx, nz);
+  const tx = _hit.x + moveMode.gdx, tz = _hit.z + moveMode.gdz;
+  const gx = clamp(Math.round(tx / TILE - f.w / 2), GX0, GX1 - f.w + 1);
+  const gz = clamp(Math.round(tz / TILE - f.h / 2), GZ0, GZ1 - f.h + 1);
+  if (gx === d.gx && gz === d.gz) return;
+  d.gx = gx; d.gz = gz; moveMode.moved = true;
+  placeAt(d);
+  updatePad(d);
+  updatePlaceCtl();
 }
 function endMove(ok) {
   if (!moveMode) return;
-  const m = moveMode, d = m.data;
-  if (gridGroup) gridGroup.visible = false;
+  const m = moveMode, d = m.data, f = fpOf(d.type);
+  if (ok && !footprintFree(d.gx, d.gz, f.w, f.h, d.id)) {
+    toast('That spot is blocked — drag to a green pad');
+    updatePad(d);
+    return;
+  }
+  showGrid(false);
+  updatePad(null);
+  $('placeCtl').classList.remove('show');
   $('moveBar').classList.remove('show');
   if (ok) {
-    d.gx = Math.round(d.x / GRID); d.gz = Math.round(d.z / GRID);
-    d.x = d.gx * GRID; d.z = d.gz * GRID;
-    m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
+    placeAt(d);
     persist();
   } else if (m.fresh) {
     const i = save.buildings.findIndex((b) => b.id === d.id);
@@ -5869,22 +6068,34 @@ function endMove(ok) {
     removeBuildingView(d.id);
     save.rings += m.refund;
     moveMode = null;
-    cameraLocked = false;
+    objDrag = false;
     deselectBuilding();
     updateHUD(); bump('pillRings'); persist(); renderTab();
     toast(`Cancelled — ${m.refund} rings refunded`);
     return;
   } else {
-    d.x = m.ox; d.z = m.oz;
-    m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
+    d.gx = m.ox; d.gz = m.oz;
+    placeAt(d);
   }
   moveMode = null;
-  cameraLocked = false;
+  objDrag = false;
   if (ok) { selectBuilding(d); toast(m.fresh ? `${BUILDING_DEFS[d.type].name} placed` : `${BUILDING_DEFS[d.type].name} moved`); }
   else { deselectBuilding(); toast('Move cancelled'); }
 }
-$('mbOk').addEventListener('click', () => endMove(true));
-$('mbNo').addEventListener('click', () => endMove(false));
+/* floating confirm / cancel that rides just above the object being placed */
+function updatePlaceCtl() {
+  const el = $('placeCtl');
+  if (!el) return;
+  if (!moveMode) { if (el.classList.contains('show')) el.classList.remove('show'); return; }
+  const d = moveMode.data;
+  const p = new THREE.Vector3(d.x, groundY(d.x, d.z) + 3.6, d.z).project(camera);
+  const sx = (p.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-p.y * 0.5 + 0.5) * window.innerHeight;
+  el.style.left = clamp(sx, 68, window.innerWidth - 68) + 'px';
+  el.style.top = Math.max(104, sy) + 'px';
+}
+$('pcOk').addEventListener('click', () => endMove(true));
+$('pcNo').addEventListener('click', () => endMove(false));
 
 function buildingTap(data) {
   selectBuilding(data);
@@ -6207,6 +6418,7 @@ function positionBubble(dt) {
   if (bubbleRefresh <= 0) { bubbleRefresh = 0.5; renderBubble(); }
 }
 function handleTap(sx, sy) {
+  if (moveMode) return;
   if (fishGame && !fishGame.over) { fishAudioReady(); fishTapAction(); return; }
   const ch = rayChao(sx, sy);
   if (ch) { selected = ch; happyHop(ch, true); gainXP(1); renderBubble(); return; }
@@ -6267,11 +6479,35 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if ($('lvModal').classList.contains('show') || raceActive || $('pick').classList.contains('show') || $('catch').classList.contains('show')) return;
   if (moveMode) {
-    moveMode.dragging = true;
-    lockCamera();
+    if (activePointers.size >= 2) { moveMode.dragging = false; objDrag = false; return; }
+    const hit = rayBuilding(e.clientX, e.clientY);
+    if (!hit || !hit.data || hit.data.id !== moveMode.data.id) return;   // let the camera pan
+    objDrag = true; moveMode.dragging = true;
+    gesture = null; tapCandidate = null;
+    const off = grabOffset(e.clientX, e.clientY);
+    moveMode.gdx = off.dx; moveMode.gdz = off.dz;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     moveDragTo(e.clientX, e.clientY);
     return;
+  }
+  const hb = rayBuilding(e.clientX, e.clientY);
+  if (hb && hb.data && hb.data.id !== 'cave') {
+    const bd = hb.data;
+    const hp = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
+    hp.timer = setTimeout(() => {
+      if (holdPick !== hp) return;
+      holdPick = null;
+      if (moveMode || scythe || chaoTouch || cropDrag) return;
+      const off = (() => { setRay(hp.sx, hp.sy); dragPlane.constant = -groundY(bd.x, bd.z);
+        return raycaster.ray.intersectPlane(dragPlane, _hit) ? { dx: bd.x - _hit.x, dz: bd.z - _hit.z } : { dx: 0, dz: 0 }; })();
+      deselectBuilding();
+      startMove(bd, {});
+      if (moveMode && moveMode.data === bd) {
+        moveMode.gdx = off.dx; moveMode.gdz = off.dz;
+        moveMode.dragging = true; objDrag = true;
+      }
+    }, 450);
+    holdPick = hp;
   }
   if (rayBall(e.clientX, e.clientY)) {
     ballState.drag = true;
@@ -6295,6 +6531,9 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (holdPick && Math.hypot(e.clientX - holdPick.sx, e.clientY - holdPick.sy) > 10) {
+    clearTimeout(holdPick.timer); holdPick = null;
+  }
   if (scythe) { moveScythe(e.clientX, e.clientY); return; }
   if (moveMode && moveMode.dragging) { moveDragTo(e.clientX, e.clientY); return; }
   if (ballDrag) {
@@ -6316,8 +6555,9 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 function endPointerInteraction(e) {
+  if (holdPick) { clearTimeout(holdPick.timer); holdPick = null; }
   if (scythe) { endScythe(); return; }
-  if (moveMode) { moveMode.dragging = false; cameraLocked = false; return; }
+  if (moveMode) { moveMode.dragging = false; objDrag = false; return; }
   if (ballDrag) {
     if (!ballDrag.moved) kickBall(ballDrag.sx, ballDrag.sy);
     ballState.drag = false;
@@ -6630,7 +6870,7 @@ function openRoster(mode) {
     $('rosSub').textContent = 'Pick something to nudge around the lawn';
     const rows = save.buildings.map((b) => {
       const d = BUILDING_DEFS[b.type] || { name: 'Prop' };
-      return `<button class="pkRow" data-ros="${b.id}"><span class="pkArt">${shopThumb('build:' + b.type, () => buildArt(b.type))}</span><span class="pkMeta"><b>${d.name}</b><span>Tap, then drag it to a green tile</span></span><span class="pkStat"><b>&#8250;</b></span></button>`;
+      return `<button class="pkRow" data-ros="${b.id}"><span class="pkArt">${shopThumb('build:' + b.type, () => buildArt(b.type))}</span><span class="pkMeta"><b>${d.name}</b><span>Tap to pick it up, then drag the pad</span></span><span class="pkStat"><b>&#8250;</b></span></button>`;
     }).join('');
     list.innerHTML = rows || '<div class="pkEmpty">Nothing placed yet — buy something from the Shop.</div>';
   } else {
@@ -6769,7 +7009,6 @@ function cropDragEnd() {
   cameraLocked = false;
   if (d.n > 0) {
     persist(); updateHUD();
-    toast(d.n === 1 ? 'Planted — it grows while you are away' : `${d.n} plots planted`);
     closeCropBar();
     return;
   }
@@ -8670,7 +8909,11 @@ function ensureOrderBoard() {
     let spot = findBoardSpot();
     if (!spot) spot = findBuildingSpot('orderBoard');
     if (!spot) return;
-    const data = { id: 'b' + Date.now().toString(36) + 'ob', type: 'orderBoard', x: spot[0], z: spot[1], rot: BOARD_ROT(spot[0], spot[1]), task: null };
+    const obA = nearestFreeAnchor('orderBoard', spot[0], spot[1]) || anchorFor('orderBoard', spot[0], spot[1]);
+    const obF = fpOf('orderBoard');
+    const data = { id: 'b' + Date.now().toString(36) + 'ob', type: 'orderBoard',
+      gx: obA.gx, gz: obA.gz, x: anchorX(obA.gx, obF.w), z: anchorZ(obA.gz, obF.h),
+      rot: BOARD_ROT(spot[0], spot[1]), task: null };
     save.buildings.push(data);
     spawnBuilding(data);
     save.boardHome = true; save.boardVer = 2;
@@ -8680,9 +8923,12 @@ function ensureOrderBoard() {
   if (save.boardVer !== 2) {
     const spot = findBoardSpot();
     if (spot) {
-      board.x = spot[0]; board.z = spot[1]; board.rot = BOARD_ROT(spot[0], spot[1]);
+      const obA = nearestFreeAnchor('orderBoard', spot[0], spot[1], board.id) || anchorFor('orderBoard', spot[0], spot[1]);
+      board.gx = obA.gx; board.gz = obA.gz;
+      board.rot = BOARD_ROT(spot[0], spot[1]);
+      placeAt(board);
       const v = buildingViews.get(board.id);
-      if (v) { v.group.position.set(board.x, groundY(board.x, board.z), board.z); v.group.rotation.y = board.rot; }
+      if (v) { v.group.rotation.y = board.rot; }
     }
     save.boardVer = 2;
     persist();
@@ -9505,7 +9751,9 @@ window.addEventListener('pagehide', persist);
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 sanitizeBuildings();
+migrateBuildingGrid();
 save.buildings.forEach((d) => spawnBuilding(d));
+setTimeout(() => { try { buildGridLines(); } catch (e) {} }, 2600);
 ensureOrderBoard();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
@@ -9568,6 +9816,7 @@ renderer.setAnimationLoop(() => {
   updateParticles(dt);
   syncAllBadges();
   positionBadges();
+  updatePlaceCtl();
   applyCamera(dt);
   positionBubble(dt);
   saveTimer += dt;
