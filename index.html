@@ -677,49 +677,6 @@
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   #settings.show { display: flex; }
-  /* ---------- Sonic tutorial ---------- */
-  #tut { position: fixed; inset: 0; z-index: 34; display: none; pointer-events: none; }
-  #tut.show { display: block; }
-  #tut.dim { background: rgba(6, 26, 50, 0.52); }
-  #tutSpot {
-    position: absolute; border-radius: 16px; display: none;
-    box-shadow: 0 0 0 9999px rgba(6, 26, 50, 0.6), 0 0 0 3px #ffd86b inset, 0 0 18px rgba(255, 216, 107, 0.8);
-    transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease;
-  }
-  #tutBubble {
-    position: absolute; width: min(330px, 88vw); pointer-events: auto;
-    display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 11px; border-radius: 18px;
-    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 46%, #1a5cab 100%);
-    border: 3px solid #ffd86b;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 14px 32px rgba(4, 20, 40, 0.5);
-    animation: tutIn 0.22s ease both;
-  }
-  @keyframes tutIn { from { opacity: 0; transform: translateY(6px); } }
-  #tutBubble .tutRow { display: flex; gap: 9px; align-items: flex-start; }
-  #tutBubble .tutWho {
-    width: 56px; height: 56px; flex: none;
-    display: flex; align-items: center; justify-content: center;
-    background: none; border: none; box-shadow: none; border-radius: 0; overflow: visible;
-  }
-  #tutBubble .sonic {
-    width: 100%; height: 100%; display: block; object-fit: contain;
-    background: none; border: none; box-shadow: none; border-radius: 0;
-    filter: drop-shadow(0 2px 3px rgba(6, 30, 60, 0.45));
-  }
-  #tutBubble .tutSay { flex: 1; min-width: 0; }
-  #tutBubble .tutSay b {
-    display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
-    color: #ffe9a8; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5);
-  }
-  #tutBubble .tutSay span { display: block; font-size: 12.5px; font-weight: 600; color: #ffffff; line-height: 1.36; }
-  #tutNext {
-    display: none; height: 38px; border-radius: 12px; cursor: pointer;
-    font-family: inherit; font-weight: 800; font-size: 12.5px; letter-spacing: 0.6px;
-    color: #5a3200; border: 2px solid #fff3c4; background: var(--gc-gold);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 var(--gc-gold-lip);
-  }
-  #tutNext.show { display: block; }
-  #tutNext:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--gc-gold-lip); }
   .setCard {
     width: min(360px, 92vw); padding: 16px 15px 14px; border-radius: 22px; text-align: center;
     background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 34%, #1a5cab 100%);
@@ -844,6 +801,26 @@
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(9, 42, 92, 0.4);
     text-shadow: 0 1px 0 rgba(8, 44, 92, 0.45);
   }
+
+  /* ---------- Scythe harvest ---------- */
+  #labels { position: fixed; inset: 0; z-index: 26; pointer-events: none; overflow: hidden; }
+  .poplabel {
+    position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.3px; color: #fff6c8;
+    text-shadow: 0 2px 0 rgba(8, 44, 92, 0.85), 0 0 10px rgba(255, 214, 90, 0.55);
+    animation: popUp 1.05s ease-out forwards;
+  }
+  @keyframes popUp {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+    18% { opacity: 1; transform: translate(-50%, -62%) scale(1.08); }
+    100% { opacity: 0; transform: translate(-50%, -142%) scale(1); }
+  }
+  #scythe {
+    position: fixed; left: 0; top: 0; width: 64px; height: 64px; z-index: 27;
+    display: none; pointer-events: none; transform: translate(-24px, -44px) rotate(-10deg);
+    filter: drop-shadow(0 6px 9px rgba(4, 20, 40, 0.45));
+  }
+  #scythe svg { width: 100%; height: 100%; display: block; }
 
   /* ---------- Action bar / move bar ---------- */
   .abTop {
@@ -1071,20 +1048,9 @@
 
 <div id="bubble"></div>
 <div id="toast"></div>
+<div id="labels"></div>
+<div id="scythe"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 53 L46 19" stroke="#8d5f2e" stroke-width="8" stroke-linecap="round"/><path d="M11 53 L46 19" stroke="#c99356" stroke-width="3.4" stroke-linecap="round"/><path d="M46 19c8-8 16-4 14 6-7-3-13-1-18 5z" fill="#e7f1fa" stroke="#8fa6bb" stroke-width="2" stroke-linejoin="round"/></svg></div>
 <div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
-
-<div id="tut">
-  <div id="tutSpot"></div>
-  <div id="tutBubble">
-    <div class="tutRow">
-      <span class="tutWho">
-        <img class="sonic" src="sonic-guide.png" alt="Sonic">
-      </span>
-      <span class="tutSay"><b>Sonic</b><span id="tutText">Let's get started!</span></span>
-    </div>
-    <button id="tutNext">Let's go!</button>
-  </div>
-</div>
 
 <div id="tipPop"></div>
 <div id="board"><div class="bcard">
@@ -2004,6 +1970,10 @@ function makeFruit() {
 }
 
 /* ---------- Fruit tree (kept as a live group so it can shake) ---------- */
+const TREE_MAX = 4;          // apples visible on a full tree
+const TREE_GROW_MS = 26000;  // one apple regrows per interval
+const TREE_GROUND_CAP = 3;   // apples allowed on the grass under one tree
+const GROUND_TOTAL_CAP = 6;  // apples allowed on the grass overall
 const fruitTrees = [];
 const canopyGeo = new THREE.IcosahedronGeometry(1, 1);
 function fruitTree(x, z, s = 1) {
@@ -2025,7 +1995,7 @@ function fruitTree(x, z, s = 1) {
   for (const [m, list] of byMat) { const mesh = new THREE.Mesh(mergeGeometries(list), m); canopy.add(mesh); }
   g.add(canopy);
   const fruits = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < TREE_MAX; i++) {
     const [bx, by, bz, br] = blobs[i % blobs.length];
     const a = rr(0, Math.PI * 2), el = rr(-0.3, 0.6);
     const f = makeFruit();
@@ -2411,7 +2381,7 @@ function defaultSave() {
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
     eggs: [],
-    trees: [0, 1, 2, 3].map((i) => ({ readyAt: i === 0 ? now : now + 60000 + i * 15000 })),
+    trees: [0, 1, 2, 3].map((i) => ({ apples: [4, 3, 3, 2][i], growAt: now + TREE_GROW_MS, autoAt: now + 150000 + i * 45000 })),
     quests: { active: ['hatch1', 'harvest3', 'buildBerry'], prog: { hatch1: 0, harvest3: 0, buildBerry: 0 }, claimed: [] },
   };
 }
@@ -2427,6 +2397,19 @@ if (!save.treats || typeof save.treats !== 'object') save.treats = { juice: 0, s
 for (const k of ['juice', 'swim', 'speed']) if (typeof save.treats[k] !== 'number') save.treats[k] = 0;
 if (typeof save.fishStock !== 'number') save.fishStock = 0;
 if (!Array.isArray(save.orders)) save.orders = [];
+{ // orchard state: migrate legacy { readyAt } saves to { apples, growAt, autoAt }
+  const now = Date.now();
+  if (!Array.isArray(save.trees) || save.trees.length !== 4) save.trees = defaultSave().trees;
+  for (let i = 0; i < save.trees.length; i++) {
+    let ts = save.trees[i];
+    if (!ts || typeof ts !== 'object') { save.trees[i] = { apples: 3, growAt: now + TREE_GROW_MS, autoAt: now + 180000 }; continue; }
+    if (typeof ts.apples !== 'number') ts.apples = (typeof ts.readyAt === 'number' && ts.readyAt <= now) ? TREE_MAX : 2;
+    ts.apples = clamp(Math.round(ts.apples), 0, TREE_MAX);
+    if (typeof ts.growAt !== 'number') ts.growAt = now + TREE_GROW_MS;
+    if (typeof ts.autoAt !== 'number') ts.autoAt = now + rr(140000, 260000);
+    delete ts.readyAt;
+  }
+}
 { // while away: chao get a little hungry, never negative
   const mins = clamp((Date.now() - (save.last || Date.now())) / 60000, 0, 60 * 24 * 7);
   for (const c of save.chao) { c.hunger = clamp(c.hunger + mins / 4, 0, 100); if (c.hunger > 70) c.happy = clamp(c.happy - mins / 12, 5, 100); }
@@ -3504,18 +3487,11 @@ function makeBuildingModel(type) {
       const furrow = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.1, 0.45), lam('#452c17'));
       furrow.position.set(0, 0.71, (i - 1) * 1.5); g.add(furrow);
     }
-    for (const sd of [-1, 1]) {
-      for (const t of [-1, 1]) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 1.9, 6), lam('#c8a06a'));
-        post.position.set(sd * 3.2, 0.95, t * 3.1); g.add(post);
-      }
-      const railA = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 6.4), lam('#d8b07a'));
-      railA.position.set(sd * 3.2, 1.4, 0); g.add(railA);
-      const railB = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.15, 0.13), lam('#d8b07a'));
-      railB.position.set(0, 1.4, sd * 3.1); g.add(railB);
-    }
+    // clean soil bed on the grass — no fence, just a small painted marker
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 1.5, 6), lam('#c8a06a'));
+    stake.position.set(0, 0.75, 3.15); g.add(stake);
     const sign = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 0.12), lam('#e8c48a'));
-    sign.position.set(0, 2.0, 3.25); g.add(sign);
+    sign.position.set(0, 1.72, 3.15); g.add(sign);
   } else if (type === 'juiceStand') {
     const counter = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 3.0), lam('#f0d9a8'));
     counter.position.y = 0.75; g.add(counter);
@@ -4084,7 +4060,6 @@ function endMove(ok) {
     d.gx = Math.round(d.x / GRID); d.gz = Math.round(d.z / GRID);
     d.x = d.gx * GRID; d.z = d.gz * GRID;
     m.view.group.position.set(d.x, groundY(d.x, d.z), d.z);
-    if (tut.on && d.type === 'gardenPlot') tut.plot = true;
     persist();
   } else if (m.fresh) {
     const i = save.buildings.findIndex((b) => b.id === d.id);
@@ -4120,16 +4095,22 @@ function buildingTap(data) {
 /* =====================================================================
    FARMING: orchard trees, berry patches, ground fruit
    ===================================================================== */
-function harvestTree(i) {
+function shakeTree(i) {
   const tr = fruitTrees[i], ts = save.trees[i];
-  if (!tr) return;
+  if (!tr || !ts) return;
+  const now = Date.now();
   tr.shake = 1;
-  if (!ts || ts.readyAt > Date.now()) { toast('Nothing ripe here — this tree drops fruit on its own'); return; }
-  const f = dropTreeFruit(i, false);
-  if (!f) { toast('There is already plenty of fruit on the grass here'); return; }
-  ts.readyAt = Date.now() + rr(45000, 85000);
-  gainXP(3); persist();
-  toast('The tree shed a fruit — tap it to pick it up');
+  if (ts.apples <= 0) { toast('This tree is bare — apples grow back on their own'); return; }
+  // canopy rustle
+  popSparkles(tr.x, groundY(tr.x, tr.z) + 7, tr.z, 6, '#a6e070');
+  const want = Math.min(ts.apples, 1 + Math.floor(Math.random() * 3));
+  let dropped = 0;
+  for (let k = 0; k < want; k++) if (dropTreeFruit(i, true)) dropped++;
+  if (!dropped) { toast('There is already plenty of fruit on the grass here'); return; }
+  ts.apples -= dropped;
+  if (ts.apples < TREE_MAX && ts.growAt <= now) ts.growAt = now + TREE_GROW_MS;
+  gainXP(dropped); persist();
+  toast(dropped === 1 ? 'An apple fell — tap it to pick it up' : dropped + ' apples fell — tap them to pick them up');
 }
 function harvestPatch(data) {
   const def = BUILDING_DEFS[data.type];
@@ -4145,7 +4126,7 @@ function harvestPatch(data) {
 function treeFruitCount(i) { let n = 0; for (const o of groundFruits) if (o.userData.treeIndex === i) n++; return n; }
 function dropTreeFruit(i, quiet) {
   const tr = fruitTrees[i];
-  if (!tr || treeFruitCount(i) >= 3) return null;
+  if (!tr || treeFruitCount(i) >= TREE_GROUND_CAP || groundFruits.length >= GROUND_TOTAL_CAP) return null;
   let spot = null;
   for (let k = 0; k < 48; k++) {
     const a = Math.random() * 6.28, r = 3.4 + Math.random() * 4.4;
@@ -4178,16 +4159,27 @@ function updateTrees(dt, t) {
   }
   for (let i = 0; i < fruitTrees.length; i++) {
     const tr = fruitTrees[i], ts = save.trees[i];
-    const ready = ts && ts.readyAt <= now;
-    tr.fruits.forEach((f) => {
-      if (ready && !f.visible) { f.visible = true; f.scale.setScalar(0.01); }
-      if (!ready) f.visible = false;
+    if (!ts) continue;
+    // one apple grows back at a time
+    if (ts.apples < TREE_MAX && now >= ts.growAt) {
+      ts.apples++;
+      ts.growAt = now + TREE_GROW_MS;
+      persist();
+    }
+    tr.fruits.forEach((f, k) => {
+      const want = k < ts.apples;
+      if (want && !f.visible) { f.visible = true; f.scale.setScalar(0.01); }
+      if (!want) f.visible = false;
       if (f.visible && f.scale.x < 1) f.scale.setScalar(Math.min(1, f.scale.x + dt * 2));
     });
-    // ripe trees quietly shed fruit onto the grass instead of shouting a timer
-    if (ready && treeFruitCount(i) < 3) {
-      if (dropTreeFruit(i, true)) { ts.readyAt = now + rr(45000, 85000); persist(); }
-      else ts.readyAt = now + 6000;
+    // natural drop is rare: a single apple, only from a well-stocked tree onto clear grass
+    if (now >= ts.autoAt) {
+      if (ts.apples >= 3 && dropTreeFruit(i, true)) {
+        ts.apples--;
+        if (ts.apples < TREE_MAX) ts.growAt = Math.min(ts.growAt, now + TREE_GROW_MS);
+      }
+      ts.autoAt = now + rr(150000, 280000);
+      persist();
     }
     if (tr.shake > 0) { tr.shake -= dt; const k = tr.shake; tr.canopy.rotation.z = Math.sin(k * 40) * 0.05 * k; tr.canopy.rotation.x = Math.cos(k * 33) * 0.04 * k; }
     else { tr.canopy.rotation.z = Math.sin(t * 0.8 + i) * 0.012; tr.canopy.rotation.x = 0; }
@@ -4281,7 +4273,6 @@ function updateFeedFruits(dt, t) {
 function petChao(ch) {
   if (!ch || ch.petCd > 0) return;
   ch.petCd = 1.3;
-  if (tut.on) tut.pet = true;
   ch.data.happy = clamp(ch.data.happy + 6, 0, 100);
   ch.data.hunger = clamp(ch.data.hunger - 2, 0, 100);
   ch.happyT = 1.6;
@@ -4433,7 +4424,7 @@ function handleTap(sx, sy) {
   if (th.length) {
     let o = th[0].object;
     while (o && !o.userData.tree) o = o.parent;
-    if (o && o.userData.tree) { harvestTree(fruitTrees.indexOf(o.userData.tree)); return; }
+    if (o && o.userData.tree) { shakeTree(fruitTrees.indexOf(o.userData.tree)); return; }
   }
   selected = null;
   deselectBuilding();
@@ -4478,6 +4469,8 @@ canvas.addEventListener('pointerdown', (e) => {
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     return;
   }
+  const ripePlot = ripePlotAt(e.clientX, e.clientY);
+  if (ripePlot) { beginScythe(e, ripePlot); return; }
   const pick = pickAt(e.clientX, e.clientY);
   if (!pick || !pick.chao) return;   // buildings and props never drag; taps are resolved in handleTap
   const ct = { ch: pick.chao, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
@@ -4491,6 +4484,7 @@ canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (scythe) { moveScythe(e.clientX, e.clientY); return; }
   if (moveMode && moveMode.dragging) { moveDragTo(e.clientX, e.clientY); return; }
   if (ballDrag) {
     if (!ballDrag.moved && Math.hypot(e.clientX - ballDrag.sx, e.clientY - ballDrag.sy) > 10) ballDrag.moved = true;
@@ -4511,6 +4505,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 function endPointerInteraction(e) {
+  if (scythe) { endScythe(); return; }
   if (moveMode) { moveMode.dragging = false; cameraLocked = false; return; }
   if (ballDrag) {
     if (!ballDrag.moved) kickBall(ballDrag.sx, ballDrag.sy);
@@ -5858,6 +5853,10 @@ const TREAT_ART = {
   speed: '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="29.2" rx="7.6" ry="2.1" fill="#4a3200" opacity=".2"/><path d="M11.2 10.6h9.6l-1.2 16.2a2.6 2.6 0 0 1-2.6 2.4h-1.9a2.6 2.6 0 0 1-2.6-2.4z" fill="#ffcf3a"/><path d="M16.6 10.6h4.2l-1.2 16.2a2.6 2.6 0 0 1-2.6 2.4h-1.9z" fill="#f0a800"/><path d="M12.5 12.7h2.1l-1 12.8h-1z" fill="#fff3b0" opacity=".7"/><path d="M10.8 10.4h10.4l-.5 3.6H11.3z" fill="#ff8a2a"/><path d="M16 3.4c1.6 0 2.5 1.2 2.3 2.6 1.7-.6 3.1.2 3.3 1.9.2 1.5-.9 2.5-2.4 2.7H12.6c-1.7-.2-2.5-1.5-2.3-2.9.2-1.5 1.5-2.3 3-2.1 0-1.4 1-2.2 2.7-2.2z" fill="#fff6e0"/><circle cx="16" cy="4.8" r="1.9" fill="#ff4d5e"/><circle cx="15.3" cy="4.2" r=".6" fill="#ffb3bc" opacity=".9"/><path d="M16.9 14.6l-2.7 4.1h2.1l-1.3 3.7 3.7-4.9h-2.1l1.7-2.9z" fill="#7a5200"/></svg>',
 };
 const TREAT_ICON = { juice: TREAT_ART.juice, swim: TREAT_ART.swim, speed: TREAT_ART.speed };
+Object.assign(PANTRY_ICON, { juice: TREAT_ICON.juice, swim: TREAT_ICON.swim, speed: TREAT_ICON.speed });
+const ORDER_KEYS = ['berry', 'peach', 'grain', 'fish'];
+function orderLabel(k) { return GOOD_NAME[k] || 'Pantry item'; }
+function orderIcon(k) { return PANTRY_ICON[k] || TREAT_ICON[k] || PANTRY_ICON.treats; }
 function pantryHTML() {
   const treats = (save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0);
   const items = [['berry', 'Garden Berry', save.pantry.berry || 0], ['peach', 'Sun Peach', save.pantry.peach || 0], ['grain', 'Star Grain', save.pantry.grain || 0], ['fish', 'Fish', save.fishStock || 0], ['treats', 'Treats', treats]];
@@ -6045,6 +6044,84 @@ function harvestPlot(data) {
   persist();
 }
 
+/* ---------- Township-style scythe harvesting ---------- */
+let scythe = null;
+function ripePlotAt(sx, sy) {
+  const b = rayBuilding(sx, sy);
+  if (!b || !b.data) return null;
+  const def = BUILDING_DEFS[b.data.type] || {};
+  if (!def.plot) return null;
+  const d = b.data;
+  if (!d.crop || !d.readyAt || d.readyAt > Date.now()) return null;
+  return d;
+}
+function popLabel(x, y, z, text) {
+  const layer = $('labels');
+  if (!layer) return;
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  if (v.z > 1) return;
+  const el = document.createElement('div');
+  el.className = 'poplabel';
+  el.textContent = text;
+  el.style.left = Math.round((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+  el.style.top = Math.round((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+function scytheHarvest(data) {
+  const def = CROPS[data.crop];
+  if (!def || !data.readyAt || data.readyAt > Date.now()) return null;
+  const n = def.yield, crop = data.crop;
+  save.pantry[crop] = (save.pantry[crop] || 0) + n;
+  data.crop = null; data.readyAt = 0; data.plantAt = 0;
+  refreshPlotView(data, true);
+  popSparkles(data.x, groundY(data.x, data.z) + 2, data.z, 9, '#ffe9a8');
+  popLabel(data.x, groundY(data.x, data.z) + 5.4, data.z, '+' + n + ' ' + def.name);
+  gainXP(8); questEvent('harvest');
+  updateHUD();
+  persist();
+  return { crop, n, name: def.name };
+}
+function scytheSweep(x, y) {
+  const d = ripePlotAt(x, y);
+  if (!d) return;
+  const got = scytheHarvest(d);
+  if (!got || !scythe) return;
+  scythe.count += got.n;
+  scythe.crops.set(got.name, (scythe.crops.get(got.name) || 0) + got.n);
+}
+function beginScythe(e, data) {
+  scythe = { count: 0, crops: new Map(), x: e.clientX, y: e.clientY };
+  lockCamera();
+  const el = $('scythe');
+  el.style.display = 'block';
+  el.style.left = e.clientX + 'px';
+  el.style.top = e.clientY + 'px';
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  scytheSweep(e.clientX, e.clientY);
+}
+function moveScythe(x, y) {
+  if (!scythe) return;
+  const el = $('scythe');
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  const tilt = clamp((x - scythe.x) * 0.6, -22, 22);
+  el.style.transform = 'translate(-24px, -44px) rotate(' + (-10 + tilt) + 'deg)';
+  scythe.x = x; scythe.y = y;
+  scytheSweep(x, y);
+}
+function endScythe() {
+  if (!scythe) return;
+  $('scythe').style.display = 'none';
+  $('scythe').style.transform = 'translate(-24px, -44px) rotate(-10deg)';
+  const count = scythe.count, crops = [...scythe.crops.entries()];
+  scythe = null;
+  cameraLocked = false;
+  if (!count) { toast('Nothing ripe under the scythe — crops need time to grow'); return; }
+  toast('Harvested ' + crops.map(([nm, n]) => n + ' ' + nm).join(', ') + ' to the pantry');
+  updateHUD();
+}
+
 /* ---------- crafting ---------- */
 function startCraft(data, key) {
   const r = RECIPES[key];
@@ -6088,7 +6165,8 @@ function feedTreat(chId, key) {
 /* ---------- orders ---------- */
 function makeOrder() {
   const now = Date.now();
-  const pool = Object.keys(GOOD_NAME);
+  const pool = ORDER_KEYS.filter((k) => !CROPS[k] || save.lv >= CROPS[k].lv);
+  if (!pool.length) pool.push('berry');
   const items = [];
   const count = Math.random() < 0.5 ? 1 : 2;
   for (let i = 0; i < count; i++) {
@@ -6099,8 +6177,21 @@ function makeOrder() {
   const value = items.reduce((a, it) => a + it.n * (it.k === 'berry' || it.k === 'peach' ? 14 : it.k === 'grain' ? 20 : it.k === 'fish' ? 26 : 55), 0);
   return { id: 'o' + now.toString(36) + ((Math.random() * 99) | 0), items, rings: Math.round(value * (1.1 + Math.random() * 0.5)), xp: Math.round(value * 0.35) };
 }
+let ordersClean = false;
 function ensureOrders() {
   if (!Array.isArray(save.orders)) save.orders = [];
+  if (!ordersClean) {
+    ordersClean = true;
+    // one-time migration: drop saved orders that carry unknown or malformed ingredients
+    save.orders = save.orders.filter((o) => {
+      if (!o || typeof o !== 'object' || !Array.isArray(o.items) || !o.items.length) return false;
+      if (!o.items.every((it) => it && ORDER_KEYS.includes(it.k) && Number(it.n) > 0)) return false;
+      o.items = o.items.map((it) => ({ k: it.k, n: Math.max(1, Math.round(Number(it.n))) }));
+      o.rings = Number(o.rings) > 0 ? Math.round(Number(o.rings)) : 40;
+      o.xp = Number(o.xp) > 0 ? Math.round(Number(o.xp)) : 15;
+      return true;
+    });
+  }
   while (save.orders.length < 3) save.orders.push(makeOrder());
 }
 function fillOrder(i) {
@@ -6219,7 +6310,7 @@ function renderBoard() {
     const recipes = Object.entries(RECIPES).map(([k, r]) => {
       const pills = Object.entries(r.need).map(([n, q]) => {
         const have = stockOf(n), ok = have >= q;
-        return `<span class="ing ${ok ? 'ok' : 'short'}" title="${GOOD_NAME[n]} — ${have} owned, ${q} needed">${PANTRY_ICON[n]}<b>${Math.min(have, q)}/${q}</b></span>`;
+        return `<span class="ing ${ok ? 'ok' : 'short'}" title="${orderLabel(n)} — ${have} owned, ${q} needed">${orderIcon(n)}<b>${Math.min(have, q)}/${q}</b></span>`;
       }).join('');
       const ok = canCraft(k) && d.craft.length < 3;
       return `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
@@ -6246,7 +6337,7 @@ function renderBoard() {
     const ok = o.items.every((it) => stockOf(it.k) >= it.n);
     const pills = o.items.map((it) => {
       const have = stockOf(it.k), enough = have >= it.n;
-      return `<span class="ing ${enough ? 'ok' : 'short'}" data-tip="${it.k}" role="button" tabindex="0" title="${GOOD_NAME[it.k]} — ${have} owned, ${it.n} needed">${PANTRY_ICON[it.k]}<b>${Math.min(have, it.n)}/${it.n}</b></span>`;
+      return `<span class="ing ${enough ? 'ok' : 'short'}" data-tip="${it.k}" role="button" tabindex="0" title="${orderLabel(it.k)} — ${have} owned, ${it.n} needed">${orderIcon(it.k)}<b>${Math.min(have, it.n)}/${it.n}</b></span>`;
     }).join('');
     return `<div class="brow orderRow">
       <span class="meta"><b>Order ${i + 1}</b><span class="ingline">${pills}</span>
@@ -6412,143 +6503,12 @@ window.addEventListener('orientationchange', () => setTimeout(() => { onResize()
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 window.addEventListener('pagehide', persist);
 
-/* =====================================================================
-   SONIC'S STARTUP TUTORIAL — locked, step by step, only on a fresh save
-   ===================================================================== */
-let tut = { on: false, i: 0, pet: false, plot: false };
-const TUT_STEPS = [
-  {
-    text: "Hey! Sonic here. Let's get your garden going — tap MENU down in the corner to open your shop.",
-    allow: ['#menuBtn'],
-    target: () => $('menuBtn'),
-    done: () => drawer.classList.contains('open'),
-  },
-  {
-    text: 'Open the Shop tab, tap Eggs, then buy a Starter Egg. It drops straight into your nest.',
-    allow: ['.tab[data-tab="shop"]', '[data-cat="eggs"]', '#shopBack', '#panel', '#closeDrawer'],
-    target: () => document.querySelector('[data-act="egg:sky"]') || document.querySelector('[data-cat="eggs"]') || document.querySelector('#shopBack') || $('menuBtn'),
-    done: () => save.eggs.length > 0,
-  },
-  {
-    text: 'There it is in the nest up on the hill. Tap the egg to rock it — keep tapping until it hatches!',
-    allow: ['canvas'],
-    target: () => null,
-    onEnter: () => { closeDrawer(); flyTo(NEST.x, NEST.z + 10, 64); },
-    done: () => save.chao.length > 0,
-  },
-  {
-    text: 'Meet your new Chao! Hold your finger on it and rub gently to pet it.',
-    allow: ['canvas'],
-    target: () => null,
-    done: () => tut.pet,
-  },
-  {
-    text: 'Time to grow something. Open the shop, go to Farming and buy a Garden Plot — then drag it onto the grass and tap the gold tick.',
-    allow: ['#menuBtn', '.tab[data-tab="shop"]', '[data-cat="farming"]', '#shopBack', '#panel', '#closeDrawer', '#mbOk', '#mbNo', 'canvas'],
-    target: () => document.querySelector('[data-act="build:gardenPlot"]') || document.querySelector('[data-cat="farming"]') || (moveMode ? $('mbOk') : (document.querySelector('#shopBack') || $('menuBtn'))),
-    done: () => tut.plot,
-  },
-  {
-    text: 'That is everything you need! Take 50 rings from me — free play is yours. See you at the races!',
-    allow: ['#tutNext'],
-    target: () => $('tutNext'),
-    final: true,
-    done: () => false,
-  },
-];
-function tutStep() { return TUT_STEPS[tut.i] || null; }
-function tutRender() {
-  const step = tutStep();
-  if (!step) return;
-  const el = $('tut'), spot = $('tutSpot'), bubble = $('tutBubble');
-  $('tutText').textContent = step.text;
-  $('tutNext').classList.toggle('show', !!step.final);
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const bw = bubble.offsetWidth || Math.min(330, vw * 0.88);
-  const bh = bubble.offsetHeight || 120;
-  const target = step.target ? step.target() : null;
-  const r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
-  if (r && r.width > 4 && r.height > 4) {
-    el.classList.remove('dim');
-    spot.style.display = 'block';
-    spot.style.left = Math.round(r.left - 6) + 'px';
-    spot.style.top = Math.round(r.top - 6) + 'px';
-    spot.style.width = Math.round(r.width + 12) + 'px';
-    spot.style.height = Math.round(r.height + 12) + 'px';
-    let bx = clamp(r.left + r.width / 2 - bw / 2, 10, Math.max(10, vw - bw - 10));
-    let by = r.top - bh - 16;
-    if (by < 74) by = Math.min(vh - bh - 16, r.bottom + 16);
-    bubble.style.left = Math.round(bx) + 'px';
-    bubble.style.top = Math.round(by) + 'px';
-  } else {
-    el.classList.add('dim');
-    spot.style.display = 'none';
-    bubble.style.left = Math.round(clamp((vw - bw) / 2, 10, Math.max(10, vw - bw - 10))) + 'px';
-    bubble.style.top = 'calc(74px + env(safe-area-inset-top))';
-  }
-}
-function tutAdvance() {
-  tut.i++;
-  const step = tutStep();
-  if (!step) { tutFinish(); return; }
-  if (step.onEnter) step.onEnter();
-  tutRender();
-}
-function tutFinish() {
-  tut.on = false;
-  $('tut').classList.remove('show', 'dim');
-  save.tutorialDone = true;
-  persist();
-}
-function tutCheck() {
-  if (!tut.on) return;
-  const step = tutStep();
-  if (!step) return;
-  if (step.done && step.done()) { tutAdvance(); return; }
-  tutRender();
-}
-function tutGuard(e) {
-  if (!tut.on) return;
-  const step = tutStep();
-  if (!step) return;
-  const t = e.target;
-  const ok = t && t.closest && (step.allow || []).some((sel) => t.closest(sel));
-  if (ok) return;
-  e.preventDefault();
-  e.stopPropagation();
-}
-document.addEventListener('pointerdown', tutGuard, true);
-document.addEventListener('click', tutGuard, true);
-$('tutNext').addEventListener('click', () => {
-  addRings(50);
-  gainXP(25);
-  bump('pillRings');
-  toast('+50 rings from Sonic — free play unlocked!');
-  tutFinish();
-});
-function tutBoot() {
-  if (save.tutorialDone) return;
-  const extraBuildings = save.buildings.filter((b) => b.type !== 'orderBoard').length;
-  const established = save.lv > 2 || save.hatches > 1 || extraBuildings > 0 || save.chao.length > 1;
-  if (established) { save.tutorialDone = true; persist(); return; }
-  tut.on = true;
-  tut.pet = false;
-  tut.plot = false;
-  tut.i = save.chao.length ? 3 : save.eggs.length ? 2 : 0;
-  $('tut').classList.add('show');
-  const step = tutStep();
-  if (step && step.onEnter) step.onEnter();
-  tutRender();
-  setTimeout(tutRender, 80);
-}
-setInterval(tutCheck, 180);
 
 // restore garden from save
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
 save.buildings.forEach((d) => spawnBuilding(d));
 ensureOrderBoard();
-setTimeout(tutBoot, 1100);
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
 
 onResize();
