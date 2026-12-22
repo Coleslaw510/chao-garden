@@ -1367,6 +1367,13 @@
   }
   .cbCrop:active { transform: translateY(2px) scale(0.97); background: rgba(255,255,255,0.26); }
   .cbCrop .cbArt { width: 46px; height: 42px; display: flex; align-items: center; justify-content: center; }
+  .cbCrop .cbPrice {
+    display: flex; align-items: center; gap: 1px; height: 15px; padding: 0 6px 0 3px; margin: -4px 0 1px;
+    border-radius: 8px; font-size: 9px; font-weight: 800; line-height: 1; color: #5a3200;
+    background: linear-gradient(180deg, #ffe89a, #f5b70a); border: 1.2px solid #fff3c4;
+    box-shadow: 0 1px 2px rgba(90,50,0,0.35);
+  }
+  .cbCrop .cbPrice svg { width: 9px; height: 9px; filter: none; }
   .cbCrop .cbArt img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0,10,20,0.5)); }
   .cbCrop .cbArt svg { width: 42px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0,12,26,0.45)); }
   .cbCrop b { max-width: 100%; font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1443,12 +1450,12 @@
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,92,22,0.35), 0 3px 7px rgba(8,26,46,0.32);
   }
   .cfActive { width: 92px; height: 82px; background: linear-gradient(180deg, #33566f, #16324a); border-color: #a9dcf2; box-shadow: inset 0 4px 12px rgba(0,0,0,0.55), inset 0 -2px 0 rgba(170,230,255,0.4), 0 3px 7px rgba(8,26,46,0.4); }
-  .cfSlot.empty, .cfActive.empty { background: rgba(255,255,255,0.15); border: 2px dashed rgba(255,255,255,0.75); box-shadow: inset 0 0 14px rgba(255,255,255,0.2); }
+  .cfSlot.empty, .cfActive.empty { background: transparent; border: none; box-shadow: none; overflow: visible; }
   .cfSlot .cfArt, .cfActive .cfArt { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
   .cfActive .cfArt { width: 60px; height: 60px; }
   .cfArt svg, .cfArt img { width: 100%; height: 100%; object-fit: contain; }
-  .cfDrop { width: 30px; height: 30px; opacity: 0.55; }
-  .cfDrop svg { width: 100%; height: 100%; }
+  .cfDrop { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .cfDrop svg { width: 94%; height: 94%; }
   .cfTime { position: absolute; top: 3px; right: 4px; padding: 0 4px; border-radius: 7px; background: rgba(255,255,255,0.86); font-size: 8.5px; font-weight: 800; color: #12324d; }
   .cfGet { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(180deg,#ffe89a,#f59f00); border: 1.5px solid #fff3c4; display: flex; align-items: center; justify-content: center; }
   .cfGet svg { width: 12px; height: 12px; }
@@ -1461,15 +1468,18 @@
     0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.7), 0 0 0 0 rgba(255,226,130,0.65); }
     50% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.7), 0 0 14px 3px rgba(255,226,130,0.9); }
   }
-  .cfSlot.hot, .cfActive.hot { transform: translateY(-3px) scale(1.05); border-color: #7cff9b; box-shadow: 0 0 0 2px rgba(124,255,155,0.75), 0 0 16px rgba(124,255,155,0.6), inset 0 3px 0 rgba(255,255,255,0.75); }
+  .cfSlot.hot, .cfActive.hot { transform: translateY(-3px) scale(1.05); border-color: #ffd27a; box-shadow: 0 0 0 2px rgba(255,206,116,0.85), 0 0 16px rgba(255,188,86,0.7), inset 0 3px 0 rgba(255,255,255,0.75); }
+  .cfSlot.empty.hot, .cfActive.empty.hot { box-shadow: none; filter: drop-shadow(0 0 9px rgba(255,198,92,0.95)) brightness(1.07); }
   .cfLock {
-    flex: none; width: 62px; height: 74px; padding: 0; border-radius: 13px; cursor: pointer; font-family: inherit;
+    position: relative; flex: none; width: 62px; height: 74px; padding: 0; border-radius: 13px; cursor: pointer; font-family: inherit;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(130,180,215,0.24));
-    border: 2px solid rgba(255,255,255,0.7); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+    background: transparent; border: none; box-shadow: none;
   }
   .cfLock:active { transform: translateY(2px); }
-  .cfLock .cfPlus { font-size: 23px; font-weight: 800; line-height: 1; color: #35e06a; text-shadow: 0 2px 0 rgba(0,70,25,0.5), 0 0 10px rgba(53,224,106,0.65); }
+  .cfLock .cfLockBox { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .cfLock .cfLockBox svg { width: 100%; height: 100%; }
+  .cfLock .cfPlus { position: relative; z-index: 1; margin-top: -4px; font-size: 23px; font-weight: 800; line-height: 1; color: #35e06a; text-shadow: 0 2px 0 rgba(0,70,25,0.55), 0 0 10px rgba(53,224,106,0.7); }
+  .cfLock .cfCost { position: relative; z-index: 1; }
   .cfLock .cfCost { display: flex; align-items: center; gap: 1px; padding: 0 5px 0 3px; border-radius: 8px; background: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 800; color: #143563; }
   .cfLock .cfCost svg { width: 12px; height: 12px; }
   .cfLock.poor .cfCost { color: #a81f1f; }
@@ -1524,6 +1534,87 @@
     .cfRec { width: 72px; }
     .cfStrip { gap: 5px; }
   }
+  /* Pantry (storage barn) */
+  #pantry {
+    position: fixed; inset: 0; z-index: 21; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8, 30, 58, 0.5);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #pantry.show { display: flex; }
+  .pantryCard {
+    position: relative; width: min(420px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+    padding: 13px 13px 12px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, #fdf3dc 0%, #f6e2bd 46%, #e6cb9c 100%);
+    border: 3px solid #fff8e6;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 18px 40px rgba(4,20,40,0.5);
+    animation: zoneIn 0.22s ease both;
+  }
+  .pantryCard h3 { margin: 2px 0 9px; font-size: 17px; font-weight: 800; letter-spacing: 0.3px; color: #6b4210; text-shadow: 0 1px 0 #fff8e6; }
+  .pTabRow { display: flex; gap: 6px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: rgba(150,110,55,0.18); border: 1.5px solid rgba(255,255,255,0.85); }
+  .pTab {
+    flex: 1; height: 34px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; color: #8a6430; background: transparent; border: none;
+  }
+  .pTab.on { color: #5a3200; background: linear-gradient(180deg, #ffffff, #ffeec4); box-shadow: 0 2px 0 rgba(163,95,0,0.32), inset 0 1px 0 #fff; }
+  .pGrid {
+    flex: 1; min-height: 134px; overflow-y: auto; display: grid; gap: 7px; grid-template-columns: repeat(4, 1fr);
+    padding: 8px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,247,228,0.6));
+    border: 2px solid #fff8e6; box-shadow: inset 0 3px 10px rgba(140,100,40,0.16);
+  }
+  .pTile {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px;
+    padding: 4px 2px 5px; border-radius: 13px; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, #ffffff, #f3e6cc); border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 0 rgba(163,95,0,0.22), inset 0 1px 0 #fff;
+  }
+  .pTile:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff; }
+  .pTile.zero { opacity: 0.48; filter: saturate(0.45); }
+  .pTile .pArt { width: 40px; height: 38px; display: flex; align-items: center; justify-content: center; }
+  .pTile .pArt svg { width: 100%; height: 100%; }
+  .pTile b { font-size: 12px; font-weight: 800; color: #5a3200; font-variant-numeric: tabular-nums; }
+  .pCost { min-height: 17px; margin-top: 7px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px; color: #8a6430; }
+  .pCost .cShort { color: #b0281e; }
+  .pFoot { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
+  .pCap {
+    flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.5px; color: #6b4210; font-variant-numeric: tabular-nums;
+    background: rgba(255,255,255,0.66); border: 2px solid #fff8e6; box-shadow: inset 0 2px 0 #fff;
+  }
+  .pCap.over { color: #b0281e; }
+  .pUp {
+    flex: none; height: 40px; padding: 0 16px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.6px; color: #0f3d17;
+    border: 2px solid #d8ffd0; background: linear-gradient(180deg, #7bec6b 0%, #35c93f 52%, #1c9a2c 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.75), 0 3px 0 #12701f;
+  }
+  .pUp:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 1px 0 #12701f; }
+  .pUp:disabled { cursor: default; filter: grayscale(0.4) brightness(0.9); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5); }
+  /* floating clear-prop pill */
+  #propPill {
+    position: fixed; z-index: 30; display: flex; align-items: center; gap: 6px;
+    padding: 5px 5px 5px 11px; border-radius: 16px; pointer-events: none; white-space: nowrap;
+    opacity: 0; transform: translate(-50%, -8px) scale(0.96);
+    transition: opacity 0.14s ease, transform 0.18s cubic-bezier(.2,.9,.25,1);
+    background: linear-gradient(180deg, rgba(24,48,78,0.92), rgba(7,22,40,0.94));
+    border: 2px solid rgba(150,220,255,0.5);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 10px 24px rgba(2,14,30,0.5);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  #propPill.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+  #ppDo {
+    height: 34px; padding: 0 12px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.2px; color: #5a3200;
+    border: 2px solid #fff3c4; background: var(--gc-gold);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 2px 0 var(--gc-gold-lip);
+  }
+  #ppDo:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 0 1px 0 var(--gc-gold-lip); }
+  #ppNo {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-family: inherit;
+    font-size: 17px; font-weight: 800; line-height: 1; color: #eaf7ff;
+    background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.45);
+  }
+  #ppNo:active { transform: scale(0.94); }
 </style>
 </head>
 <body>
@@ -1534,18 +1625,6 @@
   <div class="pill" id="pillRings" data-pop="rings" role="button" tabindex="0">
     <svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.45" stop-color="#ffc915"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="#8a5a00" stroke-width="7.5"/><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="url(#rg)" stroke-width="5.5"/><path d="M9 9 Q12 5.5 16 5" stroke="#fffbe0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
     <span class="num" id="ringNum">100</span>
-  </div>
-  <div class="pill" id="pillDrives" data-pop="drives" role="button" tabindex="0">
-    <svg viewBox="0 0 32 32"><g transform="rotate(35 16 16)"><rect x="10" y="3" width="12" height="26" rx="4" fill="#2a5fae"/><rect x="11.5" y="7" width="9" height="18" rx="2.5" fill="#7fd8ff"/><rect x="11.5" y="7" width="3.5" height="18" rx="1.5" fill="#d8f6ff"/><rect x="9" y="2" width="14" height="5" rx="2" fill="#bfcbe0"/><rect x="9" y="25" width="14" height="5" rx="2" fill="#bfcbe0"/></g></svg>
-    <span class="num" id="driveNum">0</span>
-  </div>
-  <div class="pill" id="pillFruit" data-pop="fruit" role="button" tabindex="0">
-    <svg viewBox="0 0 32 32"><defs><radialGradient id="fg" cx="0.35" cy="0.35" r="0.75"><stop offset="0" stop-color="#ffb27a"/><stop offset="0.5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#c8260e"/></radialGradient></defs><circle cx="15" cy="18" r="11" fill="url(#fg)"/><path d="M15 8 Q16 4 18 3" stroke="#6b3d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 7 Q23 2 28 6 Q22 10 17 7Z" fill="#43b02a"/><ellipse cx="11" cy="13" rx="3" ry="2" fill="#ffe0c8" opacity="0.7"/></svg>
-    <span class="num" id="fruitNum">3</span>
-  </div>
-  <div class="pill" id="pillTools" data-pop="tools" role="button" tabindex="0">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 28.8L21.2 11.6" stroke="#6b3d12" stroke-width="6.2" stroke-linecap="round"/><path d="M6 28.8L21.2 11.6" stroke="#c9853f" stroke-width="4" stroke-linecap="round"/><path d="M8.8 26L19.4 13.6" stroke="#f0bd82" stroke-width="1.3" stroke-linecap="round" opacity=".9"/><path d="M21 5.4C25 4 29 5.2 31 7.4 30.6 12 29.4 15.4 27 17.4 25 19 22 18.4 21.2 16.4Z" fill="#eef6fd" stroke="#6b8299" stroke-width="2" stroke-linejoin="round"/><path d="M23 7.6c2.4-1 4.8-.8 6.6.6" stroke="#ffffff" stroke-width="1.9" fill="none" stroke-linecap="round" opacity=".95"/><path d="M27.4 10.2c-1 2.6-2.4 4.8-4.4 6.4" stroke="#c3d6e6" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-    <span class="num" id="toolNum">0</span>
   </div>
 </div>
 
@@ -1617,6 +1696,7 @@
 <div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
 
 <div id="tipPop"></div>
+<div id="propPill"><button id="ppDo">Clear Rock (40 Rings)</button><button id="ppNo" aria-label="Cancel">&times;</button></div>
 <div id="board"><div class="bcard">
   <button id="boardClose" aria-label="Close">&times;</button>
   <h3 id="boardTitle">Garden Plot</h3>
@@ -1698,6 +1778,21 @@
   <div class="caveDrives" id="caveDrives"></div>
   <button id="caveFuse" class="zBtn">Fuse Rare Special Egg</button>
   <button id="caveShut" class="zClose">Back to Garden</button>
+</div></div>
+
+<div id="pantry"><div class="zoneCard pantryCard">
+  <button id="pClose" class="rclose" aria-label="Close">&times;</button>
+  <h3>Pantry</h3>
+  <div class="pTabRow" id="pTabRow">
+    <button class="pTab on" data-ptab="food">Food</button>
+    <button class="pTab" data-ptab="tools">Tools</button>
+  </div>
+  <div class="pGrid" id="pGrid"></div>
+  <div class="pCost" id="pCost"></div>
+  <div class="pFoot">
+    <span class="pCap" id="pCap">CAPACITY: 0 / 45</span>
+    <button class="pUp" id="pUp">UPGRADE</button>
+  </div>
 </div></div>
 
 <div id="plane"><div class="zoneCard">
@@ -1999,6 +2094,17 @@ const cliffMat = makeSplatMat(true);
 // textured material: no vertex colours and no splat-shader injection, so they can never fall
 // back to a black vertex colour on iOS Safari when a merged batch or a direct mesh lacks one.
 const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: 0xb8a890, roughness: 0.9, metalness: 0, flatShading: true });
+
+/* ---------- removable natural props: rocks, boulders and wild trees ---------- */
+const PROP_PRICE = { rock: 40, boulder: 80, tree: 60 };
+const removableProps = [];
+const propById = new Map();
+const propMeshRoot = new THREE.Group();
+scene.add(propMeshRoot);
+/* invisible but still raycastable: no colour or depth writes, so nothing is drawn */
+const PROP_HIT_MAT = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+let boulderSeq = 0;
+function registerProp(rec) { removableProps.push(rec); propById.set(rec.id, rec); return rec; }
 
 /* =====================================================================
    LANDMASS BUILDER: polar-grid grass top + chunky faceted cliff walls
@@ -2628,8 +2734,25 @@ const boulderGeos = [0, 1, 2].map((v) => {
 });
 function boulder(x, z, sx, sy, sz, y = null, rot = null, obstacle = true) {
   y = y ?? groundY(x, z);
-  batchAdd(rockMat, boulderGeos[(rand() * 3) | 0], mtx(x, y + sy * 0.25, z, rr(-0.15, 0.15), rot ?? rr(0, 6.28), rr(-0.15, 0.15), sx, sy, sz), grey(rr(0.92, 1.1)));
-  if (obstacle) obstacles.push({ x, z, r: Math.max(sx, sz) * 0.95 + 1 });
+  const geo = boulderGeos[(rand() * 3) | 0];
+  const m = mtx(x, y + sy * 0.25, z, rr(-0.15, 0.15), rot ?? rr(0, 6.28), rr(-0.15, 0.15), sx, sy, sz);
+  const col = grey(rr(0.92, 1.1));
+  const ob = obstacle ? { x, z, r: Math.max(sx, sz) * 0.95 + 1 } : null;
+  if (ob) obstacles.push(ob);
+  if (!ob || Math.abs(x) > 104 || Math.abs(z) > 70) { batchAdd(rockMat, geo, m, col); return; }
+  // inside the buildable lawn: keep it as its own mesh so it can be cleared for rings
+  const big = Math.max(sx, sz) >= 4.2;
+  const id = 'rock' + (boulderSeq++);
+  const mesh = new THREE.Mesh(geo, rockMat);
+  mesh.applyMatrix4(m);
+  mesh.userData.removablePropId = id;
+  propMeshRoot.add(mesh);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(Math.max(sx, sz) * 1.15, 10, 8), PROP_HIT_MAT);
+  hit.position.set(x, y + sy * 0.25, z);
+  hit.userData.removablePropId = id;
+  propMeshRoot.add(hit);
+  registerProp({ id, kind: big ? 'boulder' : 'rock', label: big ? 'Clear Boulder' : 'Clear Rock',
+    price: big ? PROP_PRICE.boulder : PROP_PRICE.rock, mesh, hit, x, z, y: y + sy * 0.3, obstacle: ob });
 }
 
 /* ---------- Fruit (shared by trees, ground and the feeding system) ---------- */
@@ -2677,11 +2800,19 @@ function fruitTree(x, z, s = 1) {
     canopy.add(f); fruits.push(f);
   }
   const sh = blobShadow(9 * s); sh.position.y = 0.08; g.add(sh);
+  // generous invisible trunk box so a wild tree is easy to tap
+  const hitT = new THREE.Mesh(new THREE.CylinderGeometry(2.7 * s, 3.0 * s, 9.5 * s, 8), PROP_HIT_MAT);
+  hitT.position.y = 4.7 * s; g.add(hitT);
   scene.add(g);
   const tree = { group: g, canopy, fruits, x, z, shake: 0, cooldown: 0 };
-  g.traverse((o) => { o.userData.tree = tree; });
+  const treeId = 'tree' + fruitTrees.length;
+  g.traverse((o) => { o.userData.tree = tree; o.userData.removablePropId = treeId; });
+  hitT.userData.removablePropId = treeId;
   fruitTrees.push(tree);
-  obstacles.push({ x, z, r: 2.6 * s });
+  const treeOb = { x, z, r: 2.6 * s };
+  obstacles.push(treeOb);
+  registerProp({ id: treeId, kind: 'tree', label: 'Remove Tree', price: PROP_PRICE.tree,
+    tree, x, z, y: y + 3.4, obstacle: treeOb });
   return tree;
 }
 
@@ -3060,6 +3191,7 @@ function defaultSave() {
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
     eggs: [],
     queueSlots: { juice: 2, bakery: 2 },
+    pantryLevel: 1, pantryCapacity: 45,
     tools: { axe: 0, shovel: 0, bolt: 0 },
     zones: { cove: false, terrace: false, beach: false },
     toolGrants: [],
@@ -3121,6 +3253,12 @@ for (const qk of ['juice', 'bakery']) {
 }
 if (!save.bakeryStock || typeof save.bakeryStock !== 'object') save.bakeryStock = { pie: 0, muffin: 0, donut: 0 };
 for (const k of BAKERY_KEYS) if (typeof save.bakeryStock[k] !== 'number' || !isFinite(save.bakeryStock[k]) || save.bakeryStock[k] < 0) save.bakeryStock[k] = 0;
+/* pantry storage level + capacity */
+if (typeof save.pantryLevel !== 'number' || !isFinite(save.pantryLevel)) save.pantryLevel = 1;
+save.pantryLevel = clamp(Math.round(save.pantryLevel), 1, 8);
+if (typeof save.pantryCapacity !== 'number' || !isFinite(save.pantryCapacity)) save.pantryCapacity = 45 + 25 * (save.pantryLevel - 1);
+/* natural props the player has cleared for rings */
+if (!Array.isArray(save.removedProps)) save.removedProps = [];
 /* Crystal Cave chaos drives, egg shards and dig state */
 if (!save.chaosDrives || typeof save.chaosDrives !== 'object') save.chaosDrives = { run: 0, swim: 0, power: 0, fly: 0 };
 for (const k of ['run', 'swim', 'power', 'fly']) if (typeof save.chaosDrives[k] !== 'number' || save.chaosDrives[k] < 0) save.chaosDrives[k] = 0;
@@ -4528,10 +4666,6 @@ function fmtTime(ms) {
 function updateHUD() {
   $('lvNum').textContent = save.lv;
   $('ringNum').textContent = save.rings;
-  $('driveNum').textContent = save.drives;
-  $('fruitNum').textContent = save.fruit;
-  const tn = $('toolNum');
-  if (tn) tn.textContent = (save.tools.axe || 0) + (save.tools.shovel || 0) + (save.tools.bolt || 0) + (save.tools.pickaxe || 0);
   const row = levelRow(save.lv);
   const pct = row.xpNext === Infinity ? 100 : clamp(save.xp / row.xpNext * 100, 0, 100);
   const bar = $('xpFill'); if (bar) bar.style.width = pct + '%';
@@ -4573,6 +4707,7 @@ ICON.donut = '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="10" ry="2.4"
 ICON.bakery = '<svg viewBox="0 0 32 32"><path d="M3.4 17.6 16 4.8l12.6 12.8z" fill="#f7c97a" stroke="#e0a800" stroke-width="1.4" stroke-linejoin="round"/><rect x="6" y="17" width="20" height="10.4" rx="2" fill="#ffe9c9" stroke="#e0a800" stroke-width="1.4"/><rect x="13" y="20.4" width="6" height="7" rx="1" fill="#c58a4a"/><circle cx="16" cy="12.6" r="1.5" fill="#ff8a3c"/></svg>';
 ICON.crystal = '<svg viewBox="0 0 32 32"><path d="M16 3.2 24 12l-3.6 16.4h-8.8L8 12z" fill="#8fd8ff" stroke="#3fa9ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 3.2 18.8 12l-2.2 16.4h-1.4L13.2 12z" fill="#e8f7ff" opacity=".8"/></svg>';
 ICON.shard = '<svg viewBox="0 0 32 32"><path d="M16 4 22 13l-6 15-6-15z" fill="#ffd86b" stroke="#c98a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 4 18.4 13 16 28l-2.4-15z" fill="#fff3c4" opacity=".85"/></svg>';
+ICON.barn = '<svg viewBox="0 0 32 32"><path d="M4.6 14.8 16 5.6l11.4 9.2V27a1.6 1.6 0 0 1-1.6 1.6H6.2A1.6 1.6 0 0 1 4.6 27z" fill="#f7e8ca" stroke="#c9a97a" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.6 14.8 16 5.6l11.4 9.2-1.7 2L16 8.9 6.3 16.8z" fill="#3f7fd0"/><path d="M5.4 26.6V15.4l10.6-8.6 10.6 8.6v11.2z" fill="none" stroke="#c9a97a" stroke-width="1"/><rect x="12.5" y="18.2" width="7" height="10.4" rx="1" fill="#8a5a30"/><path d="M12.5 22.4h7M16 18.2v10.4" stroke="#f7b733" stroke-width="1.2"/></svg>';
 const EGG_ART = { sky: '#8fd8f5', yellow: '#ffe04a', pink: '#ff9aa6', mint: '#8fe8b6', lavender: '#c3aaff', twoTone: '#a9e4ff' };
 const UNLOCK_ART = {
   'Starter Egg': () => ICON.egg(EGG_ART.sky),
@@ -5096,6 +5231,7 @@ const BUILDING_DEFS = {
   lantern: { name: 'Garden Lantern', lv: 2, cost: 65, r: 2, maxOwned: 8, decor: true, blurb: 'A warm glow after sunset', color: '#ffd98a' },
   bench: { name: 'Park Bench', lv: 2, cost: 80, r: 2.8, maxOwned: 6, decor: true, blurb: 'A quiet spot to rest', color: '#c98a52' },
   rockGarden: { name: 'Rock Garden', lv: 1, cost: 55, r: 2.8, maxOwned: 8, decor: true, blurb: 'Mossy stones & raked sand', color: '#a9b2ba' },
+  pantry: { name: 'Pantry', lv: 1, cost: 0, r: 4.6, pantry: true, maxOwned: 1, blurb: 'Stores food, tools & drives', color: '#c98a52' },
 };
 /* ---------- ownership limits (Township-style) ---------- */
 function ownedOf(type) { return save.buildings.filter((b) => b && b.type === type).length; }
@@ -5199,6 +5335,52 @@ function makeBuildingModel(type) {
     const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.42 }));
     puff.position.set(1.7, 5.4, -1.5); g.add(puff);
     g.userData.cottagePuff = puff;
+    return g;
+  }
+  if (type === 'pantry') {
+    // cosy storage barn: cream plank walls, warm timber frame, blue roof with a gold ridge
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.2, 0.5, 12), lam('#e8d3b4'));
+    base.position.y = 0.25; g.add(base);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(7.6, 4.3, 6.2), lam('#f7e8ca'));
+    wall.position.y = 2.4; g.add(wall);
+    const plank = lam('#e2cba4');
+    for (let i = 0; i < 6; i++) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(7.64, 0.15, 6.24), plank);
+      p.position.y = 0.72 + i * 0.7; g.add(p);
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, 4.5, 0.46), lam('#b07a42'));
+      post.position.set(sx * 3.62, 2.4, sz * 2.92); g.add(post);
+    }
+    const roofMat = lam('#3f7fd0');
+    for (const sz of [-1, 1]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.42, 3.95), roofMat);
+      r.position.set(0, 5.5, sz * 1.55); r.rotation.x = sz * -0.53; g.add(r);
+    }
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.46, 0.58), lam('#f7b733'));
+    ridge.position.y = 6.42; g.add(ridge);
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-3.8, 0); gableShape.lineTo(3.8, 0); gableShape.lineTo(0, 1.9); gableShape.lineTo(-3.8, 0);
+    const gableGeo = new THREE.ShapeGeometry(gableShape);
+    const gableMat = new THREE.MeshLambertMaterial({ color: '#f7e8ca', side: THREE.DoubleSide });
+    for (const sz of [-1, 1]) {
+      const gm = new THREE.Mesh(gableGeo, gableMat);
+      gm.position.set(0, 4.5, sz * 3.06); g.add(gm);
+    }
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.7, 3.0, 0.3), lam('#8a5a30'));
+    door.position.set(0, 1.75, 3.16); g.add(door);
+    for (const sx of [-1, 1]) {
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.12), lam('#f7b733'));
+      brace.position.set(sx * 1.33, 1.75, 3.32); g.add(brace);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.22, 0.16), lam('#f7b733'));
+    lintel.position.set(0, 3.28, 3.32); g.add(lintel);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.95), new THREE.MeshBasicMaterial({ color: '#ffd98a' }));
+    win.position.set(2.5, 2.55, 3.13); g.add(win);
+    const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.7, 10), lam('#e8c46a'));
+    bale.rotation.z = Math.PI / 2; bale.position.set(-2.75, 0.8, 2.5); g.add(bale);
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), lam('#c58a4a'));
+    crate.position.set(2.75, 0.72, 2.4); crate.rotation.y = 0.32; g.add(crate);
     return g;
   }
   if (type === 'berryPatch' || type === 'goldBerryPatch') {
@@ -5941,7 +6123,7 @@ const FOOTPRINTS = {
   gardenPlot: [2, 2], berryPatch: [2, 2], goldBerryPatch: [2, 2],
   toybox: [2, 2], hammock: [2, 2], swimFloat: [2, 2], flyHoop: [2, 2], runHurdle: [2, 2], powerBench: [2, 2],
   juiceStand: [2, 2], chaoBakery: [3, 2], chaoCottage: [3, 3], orderBoard: [2, 1],
-  flowerBed: [1, 1], lantern: [1, 1], bench: [1, 1], rockGarden: [1, 1], raceCave: [3, 3],
+  flowerBed: [1, 1], lantern: [1, 1], bench: [1, 1], rockGarden: [1, 1], raceCave: [3, 3], pantry: [3, 2],
 };
 function fpOf(type) { const f = FOOTPRINTS[type] || [2, 2]; return { w: f[0], h: f[1] }; }
 const tileCenterX = (gx) => (gx + 0.5) * TILE;
@@ -6214,13 +6396,84 @@ function updatePlaceCtl() {
   el.style.left = clamp(sx, 68, window.innerWidth - 68) + 'px';
   el.style.top = Math.max(104, sy) + 'px';
 }
+$('ppDo').addEventListener('click', () => { if (propPick) clearProp(propPick); });
+$('ppNo').addEventListener('click', hidePropPill);
 $('pcOk').addEventListener('click', () => endMove(true));
 $('pcNo').addEventListener('click', () => endMove(false));
 
+/* ---------- clearing natural props ---------- */
+let propPick = null, propPillTimer = 0;
+function hidePropRec(rec) {
+  if (!rec || rec.gone) return;
+  rec.gone = true;
+  if (rec.mesh) rec.mesh.visible = false;
+  if (rec.hit) rec.hit.visible = false;
+  if (rec.tree) { rec.tree.gone = true; scene.remove(rec.tree.group); }
+  if (rec.obstacle) { const i = obstacles.indexOf(rec.obstacle); if (i >= 0) obstacles.splice(i, 1); rec.obstacle = null; }
+}
+function applyRemovedProps() {
+  const gone = (save && Array.isArray(save.removedProps)) ? save.removedProps : [];
+  if (!gone.length) return;
+  for (const rec of removableProps) if (gone.indexOf(rec.id) >= 0) hidePropRec(rec);
+}
+function rayPropKind(sx, sy, kind) {
+  const list = [];
+  for (const rec of removableProps) {
+    if (rec.gone || rec.kind !== kind) continue;
+    if (kind === 'tree') { if (!rec.tree || rec.tree.gone) continue; list.push(rec.tree.group); }
+    else if (rec.hit) list.push(rec.hit);
+  }
+  if (!list.length) return null;
+  setRay(sx, sy);
+  const hits = raycaster.intersectObjects(list, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !o.userData.removablePropId) o = o.parent;
+    if (o && o.userData.removablePropId) {
+      const rec = propById.get(o.userData.removablePropId);
+      if (rec && !rec.gone) return rec;
+    }
+  }
+  return null;
+}
+function showPropPill(rec, sx, sy, brief) {
+  const el = $('propPill');
+  if (!el || !rec) return;
+  propPick = rec;
+  $('ppDo').textContent = rec.label + ' (' + rec.price + ' Rings)';
+  el.classList.add('show');
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = clamp(sx, w / 2 + 8, window.innerWidth - w / 2 - 8) + 'px';
+  el.style.top = Math.max(58, sy - h - 18) + 'px';
+  clearTimeout(propPillTimer);
+  if (brief) propPillTimer = setTimeout(hidePropPill, 3400);
+}
+function hidePropPill() {
+  clearTimeout(propPillTimer);
+  propPick = null;
+  const el = $('propPill');
+  if (el) el.classList.remove('show');
+}
+function clearProp(rec) {
+  if (!rec || rec.gone) return;
+  if (save.rings < rec.price) { toast('Need ' + rec.price + ' Rings to ' + rec.label.toLowerCase()); return; }
+  save.rings -= rec.price;
+  if (!Array.isArray(save.removedProps)) save.removedProps = [];
+  if (save.removedProps.indexOf(rec.id) < 0) save.removedProps.push(rec.id);
+  popSparkles(rec.x, rec.y + 1.4, rec.z, 9, rec.kind === 'tree' ? '#8fd06a' : '#d9c9a6');
+  popSparkles(rec.x, rec.y + 0.7, rec.z, 6, '#c9b48c');
+  hidePropRec(rec);
+  hidePropPill();
+  clearTileCache();
+  if (gridLines) buildGridLines();
+  bump('pillRings'); updateHUD(); persist();
+  toast(rec.kind === 'tree' ? 'Tree cleared — the lawn is open' : 'Cleared — those tiles are buildable now');
+}
 function buildingTap(data) {
   selectBuilding(data);
   const def = BUILDING_DEFS[data.type] || {};
-  if (def.plot) openCropBar(data);
+  if (def.pantry) openPantry();
+  else if (def.plot) openCropBar(data);
   else if (def.bake) openCraftPanel('bakery', data);
   else if (def.craft) openCraftPanel('juice', data);
   else if (def.orders) openBoardUI('board', data);
@@ -6231,7 +6484,7 @@ function buildingTap(data) {
    ===================================================================== */
 function shakeTree(i) {
   const tr = fruitTrees[i], ts = save.trees[i];
-  if (!tr || !ts) return;
+  if (!tr || tr.gone || !ts) return;
   const now = Date.now();
   tr.shake = 1;
   if (ts.apples <= 0) { toast('This tree is bare — apples grow back on their own'); return; }
@@ -6260,7 +6513,7 @@ function harvestPatch(data) {
 function treeFruitCount(i) { let n = 0; for (const o of groundFruits) if (o.userData.treeIndex === i) n++; return n; }
 function dropTreeFruit(i, quiet) {
   const tr = fruitTrees[i];
-  if (!tr || treeFruitCount(i) >= TREE_GROUND_CAP || groundFruits.length >= GROUND_TOTAL_CAP) return null;
+  if (!tr || tr.gone || treeFruitCount(i) >= TREE_GROUND_CAP || groundFruits.length >= GROUND_TOTAL_CAP) return null;
   let spot = null;
   for (let k = 0; k < 48; k++) {
     const a = Math.random() * 6.28, r = 3.4 + Math.random() * 4.4;
@@ -6293,7 +6546,7 @@ function updateTrees(dt, t) {
   }
   for (let i = 0; i < fruitTrees.length; i++) {
     const tr = fruitTrees[i], ts = save.trees[i];
-    if (!ts) continue;
+    if (!ts || !tr || tr.gone) continue;
     // one apple grows back at a time
     if (ts.apples < TREE_MAX && now >= ts.growAt) {
       ts.apples++;
@@ -6555,6 +6808,8 @@ function handleTap(sx, sy) {
   }
   const zn = rayZone(sx, sy);
   if (zn && !save.zones[zn.id]) { openZoneUI(zn); return; }
+  const rk = rayPropKind(sx, sy, 'boulder') || rayPropKind(sx, sy, 'rock');
+  if (rk) { showPropPill(rk, sx, sy, false); return; }
   setRay(sx, sy);
   const gf = raycaster.intersectObjects(groundFruits, true);
   if (gf.length) {
@@ -6563,12 +6818,13 @@ function handleTap(sx, sy) {
     collectGroundFruit(o);
     return;
   }
-  const th = raycaster.intersectObjects(fruitTrees.map((t) => t.group), true);
-  if (th.length) {
-    let o = th[0].object;
-    while (o && !o.userData.tree) o = o.parent;
-    if (o && o.userData.tree) { shakeTree(fruitTrees.indexOf(o.userData.tree)); return; }
+  const tr = rayPropKind(sx, sy, 'tree');
+  if (tr) {
+    shakeTree(fruitTrees.indexOf(tr.tree));
+    showPropPill(tr, sx, sy, true);
+    return;
   }
+  hidePropPill();
   selected = null;
   deselectBuilding();
   renderBubble();
@@ -6743,7 +6999,7 @@ function shopBuildCard(k) {
   if (k === 'orderBoard' && n >= 1) sub = 'Your order board is already out';
   return actBtn('build:' + k, d.color, buildArt(k), d.name, sub, d.cost + ' rings', d.lv, full, 'build:' + k, { n, max: mx, full });
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage, chaoBakery: () => ICON.bakery, flowerBed: () => ICON.sprout, lantern: () => ICON.star, bench: () => ICON.toybox, rockGarden: () => ICON.star };
+const BUILD_ART = { pantry: () => ICON.barn, berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage, chaoBakery: () => ICON.bakery, flowerBed: () => ICON.sprout, lantern: () => ICON.star, bench: () => ICON.toybox, rockGarden: () => ICON.star };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 let shopCat = null;
 const SHOP_CATS = [
@@ -7047,7 +7303,8 @@ function renderCropBar() {
     const locked = save.lv < cr.lv;
     return `<button class="cbCrop${locked ? ' locked' : ''}" data-crop="${k}"${locked ? ' disabled' : ''}>
       <span class="cbArt">${CROP_TOON[k] || CROP_ICON[k]}</span>
-      <b>${cr.name}</b><em>${locked ? 'LV ' + cr.lv : cr.dur + 's · +' + cr.yield}</em></button>`;
+      ${locked ? '' : `<span class="cbPrice">${ICON.ring}${cr.cost}</span>`}
+      <b>${cr.name}</b><em>${locked ? 'LV ' + cr.lv : cr.dur + 's'}</em></button>`;
   }).join('');
   requestAnimationFrame(updateCropArrows);
 }
@@ -7080,6 +7337,11 @@ function moveCropGhost(x, y) {
 }
 function plantAtPoint(sx, sy) {
   if (!cropDrag) return;
+  const seed = CROPS[cropDrag.key];
+  if (seed && (seed.cost || 0) > save.rings) {
+    if (!cropDrag.broke) { cropDrag.broke = true; toast('Out of Rings — planting stopped'); }
+    return;
+  }
   const bar = $('cropBar');
   if (bar && bar.classList.contains('show') && !bar.classList.contains('dodge')
       && sy >= bar.getBoundingClientRect().top - 6) return;
@@ -8374,9 +8636,9 @@ function updateBall(dt, t) {
    TOWNSHIP LOOP — crops, crafting and orders
    ===================================================================== */
 const CROPS = {
-  berry: { name: 'Garden Berry', dur: 30, lv: 1, yield: 2, col: '#e0332a', leaf: '#4aa838' },
-  peach: { name: 'Sun Peach',    dur: 60, lv: 1, yield: 2, col: '#ff9a3c', leaf: '#4aa838' },
-  grain: { name: 'Star Grain',   dur: 90, lv: 2, yield: 2, col: '#ffd23a', leaf: '#b9a23a' },
+  berry: { name: 'Garden Berry', dur: 30, lv: 1, yield: 2, cost: 5,  col: '#e0332a', leaf: '#4aa838' },
+  peach: { name: 'Sun Peach',    dur: 60, lv: 1, yield: 2, cost: 12, col: '#ff9a3c', leaf: '#4aa838' },
+  grain: { name: 'Star Grain',   dur: 90, lv: 2, yield: 2, cost: 20, col: '#ffd23a', leaf: '#b9a23a' },
 };
 const RECIPES = {
   juice: { name: 'Berry Juice', lv: 1, dur: 45, need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
@@ -8405,6 +8667,8 @@ const TREAT_ART = {
 };
 const TREAT_ICON = { juice: TREAT_ART.juice, swim: TREAT_ART.swim, speed: TREAT_ART.speed };
 Object.assign(PANTRY_ICON, { juice: TREAT_ICON.juice, swim: TREAT_ICON.swim, speed: TREAT_ICON.speed });
+Object.assign(PANTRY_ICON, { axe: TOOL_ICONS.axe, shovel: TOOL_ICONS.shovel, bolt: TOOL_ICONS.bolt,
+  pickaxe: TOOL_ICONS.pickaxe, drive: ICON.drive, shard: ICON.shard });
 const ORDER_KEYS = ['berry', 'peach', 'grain', 'fish'];
 /* ---------- Chao Bakery: second crafting building ---------- */
 const BAKERY_RECIPES = {
@@ -8448,6 +8712,12 @@ const TIP_INFO = {
   pie: ['Berry Pie', 'Bake at the Chao Bakery · 1 Garden Berry + 1 Apple'],
   muffin: ['Peach Muffin', 'Bake at the Chao Bakery · 1 Sun Peach + 1 Star Grain'],
   donut: ['Golden Donut', 'Bake at the Chao Bakery · Star Grain + Berry + Peach'],
+  axe: ['Axe', 'Expansion tool · clears bramble around the island'],
+  shovel: ['Shovel', 'Expansion tool · clears rocky ground around the island'],
+  bolt: ['Bolt', 'Expansion tool · fixes the rope markers on locked zones'],
+  pickaxe: ['Pickaxe', 'Digs tiles in the Crystal Cave'],
+  drive: ['Chaos Drive', 'Instant stat boost for a Chao · spend one in the Crystal Cave'],
+  shard: ['Egg Shard', 'Five shards fuse into a Rare Special Egg'],
 };
 let tipTimer = 0;
 function showTip(el, key) {
@@ -8469,6 +8739,87 @@ function showTip(el, key) {
   tipTimer = setTimeout(hideTip, 3400);
 }
 function hideTip() { const pop = $('tipPop'); if (pop) pop.classList.remove('show'); clearTimeout(tipTimer); }
+
+/* =====================================================================
+   PANTRY (storage barn) — food and tools with an upgradeable capacity
+   ===================================================================== */
+const PANTRY_FOOD = ['berry', 'peach', 'grain', 'apple', 'fish', 'juice', 'swim', 'speed', 'pie', 'muffin', 'donut'];
+const PANTRY_TOOLS = ['axe', 'shovel', 'bolt', 'pickaxe', 'drive', 'shard'];
+const PANTRY_BASE = 45, PANTRY_STEP = 25, PANTRY_MAX_LV = 8;
+let pantryTab = 'food';
+function pantryLevel() { return clamp(save.pantryLevel || 1, 1, PANTRY_MAX_LV); }
+function pantryCapacity() { return PANTRY_BASE + PANTRY_STEP * (pantryLevel() - 1); }
+function pantryCountOf(k) {
+  if (k === 'fish') return save.fishStock || 0;
+  if (k === 'apple') return save.fruit || 0;
+  if (k === 'shard') return save.eggShards || 0;
+  if (k === 'drive') return (save.drives || 0) + ['run', 'swim', 'power', 'fly'].reduce((n, d) => n + (save.chaosDrives[d] || 0), 0);
+  if (RECIPES[k]) return save.treats[k] || 0;
+  if (BAKERY_KEYS.indexOf(k) >= 0) return bakeryStockOf(k);
+  if (TOOL_KEYS.indexOf(k) >= 0) return save.tools[k] || 0;
+  return save.pantry[k] || 0;
+}
+function pantryUsed() {
+  let n = 0;
+  for (const k of PANTRY_FOOD) n += pantryCountOf(k);
+  for (const k of PANTRY_TOOLS) n += pantryCountOf(k);
+  return n;
+}
+function pantryUpCost() { const lv = pantryLevel(); return { axe: lv, shovel: lv, bolt: lv }; }
+function canPantryUp() { const c = pantryUpCost(); return ['axe', 'shovel', 'bolt'].every((k) => (save.tools[k] || 0) >= c[k]); }
+function renderPantry() {
+  const list = pantryTab === 'food' ? PANTRY_FOOD : PANTRY_TOOLS;
+  $('pGrid').innerHTML = list.map((k) => {
+    const n = pantryCountOf(k), art = PANTRY_ICON[k] || '';
+    return '<button class="pTile' + (n ? '' : ' zero') + '" data-pitem="' + k + '">'
+      + (art ? '<span class="pArt">' + art + '</span>' : '') + '<b>' + n + '</b></button>';
+  }).join('');
+  for (const b of $('pTabRow').querySelectorAll('[data-ptab]')) b.classList.toggle('on', b.dataset.ptab === pantryTab);
+  const cap = pantryCapacity(), used = pantryUsed(), capEl = $('pCap');
+  capEl.textContent = 'CAPACITY: ' + used + ' / ' + cap;
+  capEl.classList.toggle('over', used > cap);
+  const maxed = pantryLevel() >= PANTRY_MAX_LV, cost = pantryUpCost();
+  const parts = ['axe', 'shovel', 'bolt'].map((k) => {
+    const need = cost[k], have = save.tools[k] || 0;
+    return '<span class="' + (have >= need ? '' : 'cShort') + '">' + need + ' ' + k[0].toUpperCase() + k.slice(1) + (need > 1 ? 's' : '') + '</span>';
+  });
+  $('pCost').innerHTML = maxed ? 'Fully upgraded — the barn holds everything' : 'Upgrade cost: ' + parts.join(' &middot; ');
+  const up = $('pUp');
+  up.disabled = maxed || !canPantryUp();
+  up.textContent = maxed ? 'MAX' : 'UPGRADE';
+}
+function upgradePantry() {
+  if (pantryLevel() >= PANTRY_MAX_LV) { toast('The pantry is fully upgraded'); return; }
+  if (!canPantryUp()) { toast('Need more expansion tools — unlock zones and level up'); return; }
+  const c = pantryUpCost();
+  for (const k of ['axe', 'shovel', 'bolt']) save.tools[k] = Math.max(0, (save.tools[k] || 0) - c[k]);
+  save.pantryLevel = pantryLevel() + 1;
+  save.pantryCapacity = pantryCapacity();
+  persist(); updateHUD(); renderPantry();
+  toast('Pantry expanded — capacity ' + pantryCapacity());
+}
+function openPantry() { renderPantry(); hideTip(); $('pantry').classList.add('show'); }
+function closePantry() { $('pantry').classList.remove('show'); hideTip(); }
+function ensurePantry() {
+  if (save.buildings.some((b) => b && b.type === 'pantry')) return;
+  let a = nearestFreeAnchor('pantry', BUILD.x + 12, BUILD.z - 10);
+  if (!a) { const spot = findBuildingSpot('pantry'); if (spot) a = nearestFreeAnchor('pantry', spot[0], spot[1]); }
+  if (!a) return;
+  const f = fpOf('pantry');
+  const data = { id: 'b' + Date.now().toString(36) + 'pn', type: 'pantry',
+    gx: a.gx, gz: a.gz, x: anchorX(a.gx, f.w), z: anchorZ(a.gz, f.h), rot: 0, task: null };
+  save.buildings.push(data);
+  spawnBuilding(data);
+  persist();
+}
+$('pantry').addEventListener('click', (e) => {
+  if (e.target === $('pantry') || e.target.closest('#pClose')) { closePantry(); return; }
+  const tab = e.target.closest('[data-ptab]');
+  if (tab) { pantryTab = tab.dataset.ptab; hideTip(); renderPantry(); return; }
+  if (e.target.closest('#pUp')) { upgradePantry(); return; }
+  const tile = e.target.closest('[data-pitem]');
+  if (tile) showTip(tile, tile.dataset.pitem);
+});
 
 function stockOf(k) {
   if (k === 'fish') return save.fishStock || 0;
@@ -8700,12 +9051,19 @@ function plantCrop(data, key, quiet) {
   if (!cr || !data) return false;
   if (save.lv < cr.lv) { if (!quiet) toast(`Unlocks at LV ${cr.lv}`); return false; }
   if (data.crop) return false;
+  const cost = cr.cost || 0;
+  if (cost > 0) {
+    if (save.rings < cost) { if (!quiet) toast(`Need ${cost} Rings to plant ${cr.name}`); return false; }
+    save.rings -= cost;
+    bump('pillRings');
+  }
   data.crop = key; data.plantAt = Date.now(); data.readyAt = Date.now() + cr.dur * 1000;
   refreshPlotView(data, true);
   const v = buildingViews.get(data.id);
   if (v) { v.bounce = performance.now(); v.hlUntil = performance.now() + 420; }
   popSparkles(data.x, groundY(data.x, data.z) + 1.2, data.z, 5, '#8a5a32');
   popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 3, '#9ad06a');
+  updateHUD();
   if (!quiet) { toast(`${cr.name} planted — ripe in ${cr.dur}s`); persist(); }
   return true;
 }
@@ -9257,9 +9615,22 @@ function craftStart(kind, key, data) {
 function cfCheckArt() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.4l4.6 4.6L19.4 7" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
-function cfDownArt() {
-  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v10.8" stroke="#eaf8ff" stroke-width="3" stroke-linecap="round"/><path d="M6.2 11.4L12 17.2l5.8-5.8" fill="none" stroke="#eaf8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* an open cardboard box, used for every empty queue slot */
+function cfBoxArt(ghost) {
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (ghost ? '<g opacity="0.62">' : '<g>')
+    + '<ellipse cx="32" cy="58" rx="18" ry="3.6" fill="rgba(80,48,10,0.16)"/>'
+    + '<path d="M14 24 6.5 11.5l15.5 4.4z" fill="#e7bd82" stroke="#a8763a" stroke-width="1.7" stroke-linejoin="round"/>'
+    + '<path d="M50 24 57.5 11.5 42 15.9z" fill="#e7bd82" stroke="#a8763a" stroke-width="1.7" stroke-linejoin="round"/>'
+    + '<path d="M13.5 25.5h37L46 32.5H18z" fill="#8a5a2a"/>'
+    + '<path d="M11 26h42v20.5a5.5 5.5 0 0 1-5.5 5.5h-31A5.5 5.5 0 0 1 11 46.5z" fill="#ddaa6c" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M11 26 4.5 30.5v15L11 51z" fill="#c79051" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M53 26l6.5 4.5v15L53 51z" fill="#c79051" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M11 26h42v6.5H11z" fill="rgba(96,58,16,0.20)"/>'
+    + '<path d="M18.5 32.5h27l-2.5 8.5H21z" fill="#f0cd97" stroke="#a8763a" stroke-width="1.5" stroke-linejoin="round"/>'
+    + '<path d="M32 33v18" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>'
+    + '</g></svg>';
 }
+function cfDownArt() { return cfBoxArt(false); }
 function pantryPillsHTML() {
   const rows = [
     ['berry', save.pantry.berry || 0], ['peach', save.pantry.peach || 0], ['grain', save.pantry.grain || 0],
@@ -9302,7 +9673,7 @@ function renderCraft() {
   }
   if (boxes < CF_SLOT_MAX) {
     const price = slotPrice(kind);
-    html += `<button class="cfLock${save.rings < price ? ' poor' : ''}" id="cfLock" aria-label="Buy another queue box"><span class="cfPlus">+</span><span class="cfCost">${ICON.ring}<b>${price}</b></span></button>`;
+    html += `<button class="cfLock${save.rings < price ? ' poor' : ''}" id="cfLock" aria-label="Buy another queue box"><span class="cfLockBox">${cfBoxArt(true)}</span><span class="cfPlus">+</span><span class="cfCost">${ICON.ring}<b>${price}</b></span></button>`;
   }
   $('cfBay').innerHTML = html;
   const full = q.length >= cap;
@@ -9876,9 +10247,11 @@ window.addEventListener('pagehide', persist);
 // restore garden from save
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
+applyRemovedProps();
 sanitizeBuildings();
 migrateBuildingGrid();
 save.buildings.forEach((d) => spawnBuilding(d));
+ensurePantry();
 setTimeout(() => { try { buildGridLines(); } catch (e) {} }, 2600);
 ensureOrderBoard();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
