@@ -317,6 +317,9 @@
   .ab.primary { background: linear-gradient(180deg, #57b6ff, #2f7fd0); color: #fff; box-shadow: 0 3px 10px rgba(30,110,190,.42); }
   .ab.primary svg { stroke: #fff; }
   .ab em { font-style: normal; }
+  .ab.hide { display: none; }
+  .ab.danger { color: #b8352f; box-shadow: inset 0 0 0 1px rgba(225,140,135,.65); }
+  .ab.danger:active { background: rgba(255,240,238,.95); }
   .ab[disabled] { opacity: .55; }
 
   /* ---------- Move mode bar ---------- */
@@ -1614,6 +1617,35 @@
   #ppDo .ppCost { display: flex; align-items: center; gap: 3px; font-size: 15px; font-weight: 800; color: #4a2f10; font-variant-numeric: tabular-nums; }
   #ppDo .ppCost svg { width: 17px; height: 17px; }
   #ppDo em { font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; color: #6b4a22; }
+  /* decor remove confirmation, same cream card language */
+  #delCard {
+    position: fixed; left: 50%; top: 44%; z-index: 31; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.9);
+    transition: opacity 0.12s ease, transform 0.16s cubic-bezier(.2,.9,.25,1);
+    filter: drop-shadow(0 10px 20px rgba(2,14,30,0.45));
+  }
+  #delCard.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  #delCard .dcName {
+    padding: 1px 9px 2px; border-radius: 9px; font-size: 13px; font-weight: 800; letter-spacing: 0.3px;
+    color: #fff; text-shadow: 0 2px 0 #3a2109, 0 0 7px rgba(0,0,0,0.55);
+    background: rgba(32,20,8,0.55); border: 1.5px solid rgba(255,240,205,0.45);
+  }
+  #delCard .dcBox {
+    display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 9px 12px 10px; border-radius: 16px;
+    background: linear-gradient(180deg, #fdf2da 0%, #f3debb 52%, #ddc08b 100%);
+    border: 2.5px solid #6b4a22;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.95), 0 3px 0 #8a6430;
+  }
+  #delCard .dcRef { display: flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 800; color: #4a2f10; font-variant-numeric: tabular-nums; }
+  #delCard .dcRef svg { width: 16px; height: 16px; }
+  #delCard .dcBtns { display: flex; gap: 7px; }
+  #delCard button {
+    font-family: inherit; font-weight: 800; font-size: 12px; letter-spacing: 0.4px; padding: 6px 13px;
+    border-radius: 11px; border: 2px solid #6b4a22; cursor: pointer;
+  }
+  #dcNo { background: linear-gradient(180deg, #ffffff, #e8eef6); color: #4a5a70; }
+  #dcYes { background: linear-gradient(180deg, #ff9a8a, #e04a3a); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+  #delCard button:active { transform: translateY(1px); }
 </style>
 </head>
 <body>
@@ -1651,6 +1683,7 @@
     <button class="ab" data-ab="move"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><em>Move</em></button>
     <button class="ab primary" data-ab="act" id="abAct"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg><em id="abActLabel">Train</em></button>
     <button class="ab" data-ab="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><em>Turn</em></button>
+    <button class="ab danger hide" data-ab="del" id="abDel"><svg viewBox="0 0 24 24" fill="none" stroke="#b8352f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.4h5V7"/><path d="M6.6 7l1.1 13.1h8.6L17.4 7"/><path d="M10.4 10.6v6.2M13.6 10.6v6.2"/></svg><em>Remove</em></button>
   </div>
 </div>
 
@@ -1696,6 +1729,7 @@
 
 <div id="tipPop"></div>
 <div id="propPill"><span class="ppName" id="ppName">Rock</span><button id="ppDo"><span class="ppCost" id="ppCost"></span><em>Remove</em></button></div>
+<div id="delCard"><span class="dcName" id="dcName">Bench</span><div class="dcBox"><span class="dcRef" id="dcRefund"></span><div class="dcBtns"><button id="dcNo">Keep</button><button id="dcYes">Remove</button></div></div></div>
 <div id="board"><div class="bcard">
   <button id="boardClose" aria-label="Close">&times;</button>
   <h3 id="boardTitle">Garden Plot</h3>
@@ -2095,7 +2129,7 @@ const cliffMat = makeSplatMat(true);
 const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: 0xb8a890, roughness: 0.9, metalness: 0, flatShading: true });
 
 /* ---------- removable natural props: rocks, boulders and wild trees ---------- */
-const PROP_PRICE = { rock: 40, boulder: 80, tree: 60 };
+const PROP_PRICE = { rock: 40, boulder: 80, tree: 60, palm: 50 };
 const removableProps = [];
 const propById = new Map();
 const propMeshRoot = new THREE.Group();
@@ -2614,6 +2648,19 @@ function batchAdd(mat, geo, matrix, color) {
   if (!batches.has(mat)) batches.set(mat, []);
   batches.get(mat).push(g);
 }
+/* same prep as batchAdd, but hands the geometry back so one prop can be its own mesh */
+function propGeo(mat, geo, matrix, color) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+  if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+  if (!g.attributes.normal) g.computeVertexNormals();
+  g.applyMatrix4(matrix);
+  const n = g.attributes.position.count, arr = new Float32Array(n * 3);
+  const c = color || { r: 1, g: 1, b: 1 };
+  for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return g;
+}
 function flushBatches() {
   for (const [mat, list] of batches) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.matrixAutoUpdate = false; scene.add(m); }
   batches.clear();
@@ -2648,10 +2695,18 @@ const frondGeo = (() => {
 const cylGeo7 = new THREE.CylinderGeometry(1, 1, 1, 7, 1);
 const coconutGeo = new THREE.IcosahedronGeometry(1, 0);
 const UP = new THREE.Vector3(0, 1, 0);
+let palmSeq = 0;
 function palm(x, z, h = 17, y = null, leanA = null, leanAmt = null) {
   y = y ?? groundY(x, z);
   leanA = leanA ?? rand() * Math.PI * 2;
   leanAmt = leanAmt ?? rr(1.5, 4.5);
+  // palms on the island lawn stay clearable, so each one gets its own merged meshes
+  const clearable = Math.abs(x) <= 104 && Math.abs(z) <= 70;
+  const parts = clearable ? { bark: [], coco: [], frond: [] } : null;
+  const put = (mat, geo, m, col) => {
+    if (parts) parts[mat === barkMat ? 'bark' : mat === coconutMat ? 'coco' : 'frond'].push(propGeo(mat, geo, m, col));
+    else batchAdd(mat, geo, m, col);
+  };
   const pts = [];
   const S = 7;
   for (let i = 0; i <= S; i++) {
@@ -2664,22 +2719,37 @@ function palm(x, z, h = 17, y = null, leanA = null, leanAmt = null) {
     dir.normalize(); q.setFromUnitVectors(UP, dir);
     const r = lerp(0.85, 0.5, i / S);
     _o3.position.copy(a).add(b).multiplyScalar(0.5); _o3.quaternion.copy(q); _o3.scale.set(r, len + 0.15, r); _o3.updateMatrix();
-    batchAdd(barkMat, cylGeo7, _o3.matrix.clone(), grey(0.95 + (i % 2) * 0.1));
+    put(barkMat, cylGeo7, _o3.matrix.clone(), grey(0.95 + (i % 2) * 0.1));
     _o3.rotation.set(0, 0, 0);
   }
   const top = pts[S];
-  batchAdd(coconutMat, coconutGeo, mtx(top.x, top.y - 0.2, top.z, 0, 0, 0, 0.9), tint(0.5, 0.75, 0.35));
+  put(coconutMat, coconutGeo, mtx(top.x, top.y - 0.2, top.z, 0, 0, 0, 0.9), tint(0.5, 0.75, 0.35));
   for (let k = 0; k < 3; k++) {
     const a = k / 3 * Math.PI * 2 + 0.4;
-    batchAdd(coconutMat, coconutGeo, mtx(top.x + Math.cos(a) * 0.65, top.y - 0.75, top.z + Math.sin(a) * 0.65, a, a, 0, 0.55), grey(1));
+    put(coconutMat, coconutGeo, mtx(top.x + Math.cos(a) * 0.65, top.y - 0.75, top.z + Math.sin(a) * 0.65, a, a, 0, 0.55), grey(1));
   }
   const n = 8;
   for (let k = 0; k < n; k++) {
     const a = k / n * Math.PI * 2 + rr(-0.2, 0.2);
     const c = 0.85 + rand() * 0.3;
-    batchAdd(frondMat, frondGeo, mtx(top.x, top.y, top.z, rr(-0.25, 0.15), a, 0, rr(0.85, 1.1)), tint(c, c * 1.02, c * 0.9));
+    put(frondMat, frondGeo, mtx(top.x, top.y, top.z, rr(-0.25, 0.15), a, 0, rr(0.85, 1.1)), tint(c, c * 1.02, c * 0.9));
   }
-  obstacles.push({ x, z, r: 1.8 });
+  const ob = { x, z, r: 1.8 };
+  obstacles.push(ob);
+  if (!parts) return;
+  const group = new THREE.Group();
+  if (parts.bark.length) group.add(new THREE.Mesh(mergeGeometries(parts.bark), barkMat));
+  if (parts.coco.length) group.add(new THREE.Mesh(mergeGeometries(parts.coco), coconutMat));
+  if (parts.frond.length) group.add(new THREE.Mesh(mergeGeometries(parts.frond), frondMat));
+  const id = 'palm' + (palmSeq++);
+  group.traverse((o) => { o.userData.removablePropId = id; });
+  propMeshRoot.add(group);
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 1.7, h, 10).translate(0, h / 2, 0), PROP_HIT_MAT);
+  hit.position.set(x, y, z);
+  hit.userData.removablePropId = id;
+  propMeshRoot.add(hit);
+  registerProp({ id, kind: 'palm', label: 'Remove Palm', price: PROP_PRICE.palm,
+    mesh: group, hit, x, z, y: y + h * 0.62, obstacle: ob });
 }
 
 /* ---------- Fern ---------- */
@@ -4554,6 +4624,7 @@ function applyCamera(dt) {
     Math.max(ty + rig.d * Math.sin(pitch), 12),
     rig.z + rig.d * Math.cos(pitch) * Math.cos(rig.yaw));
   camera.lookAt(rig.x, ty, rig.z);
+  checkPropCardCam();
 }
 
 const activePointers = new Map();
@@ -5762,7 +5833,7 @@ function buyBuilding(type) {
 }
 
 /* ---------- Selection, rotate, drag ---------- */
-let selectedBuilding = null, petState = null;
+let selectedBuilding = null, petState = null, delTarget = null;
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const _hit = new THREE.Vector3();
 function selectBuilding(data) {
@@ -5779,6 +5850,7 @@ function deselectBuilding() {
   if (selectedBuilding && buildingViews.has(selectedBuilding.id)) showViewHighlight(buildingViews.get(selectedBuilding.id), false);
   selectedBuilding = null;
   actBuilding = null;
+  closeDelCard();
   $('actBar').classList.remove('show');
 }
 
@@ -6058,6 +6130,7 @@ function refreshActBar(data) {
     : def.plot ? 'Crops & pantry' : def.craft ? 'Chao Treats' : def.orders ? 'Rings & XP'
     : def.gold ? 'Gold berries' : def.decor ? 'Decoration' : 'Berries';
   $('abActLabel').textContent = actPrimaryLabel(data);
+  $('abDel').classList.toggle('hide', !def.decor);
 }
 function actPrimary(data) {
   if (!data) return;
@@ -6081,6 +6154,49 @@ function actPrimary(data) {
   if (def.decor) { cheerDecor(data); return; }
   openPicker(data);
 }
+/* ---------- removing placed decor for half the rings back ---------- */
+function decorRefund(data) {
+  const def = (data && BUILDING_DEFS[data.type]) || {};
+  return Math.max(1, Math.round((def.cost || 0) * 0.5));
+}
+function askRemoveDecor(data) {
+  if (!data) return;
+  const def = BUILDING_DEFS[data.type] || {};
+  if (!def.decor) return;
+  delTarget = data;
+  $('dcName').textContent = def.name;
+  $('dcRefund').innerHTML = ICON.ring + decorRefund(data) + ' back';
+  $('delCard').classList.add('show');
+}
+function closeDelCard() {
+  delTarget = null;
+  const el = $('delCard');
+  if (el) el.classList.remove('show');
+}
+function doRemoveDecor() {
+  const data = delTarget;
+  closeDelCard();
+  if (!data) return;
+  const def = BUILDING_DEFS[data.type] || {};
+  const ref = decorRefund(data);
+  const i = save.buildings.indexOf(data);
+  if (i < 0) return;
+  save.buildings.splice(i, 1);
+  removeBuildingView(data.id);
+  save.rings = (save.rings || 0) + ref;
+  save.refunded = (save.refunded || 0) + ref;
+  if (selectedBuilding === data) deselectBuilding();
+  if (actBuilding === data) actBuilding = null;
+  $('actBar').classList.remove('show');
+  clearTileCache();
+  if (gridLines) buildGridLines();
+  popSparkles(data.x, groundY(data.x, data.z) + 1.6, data.z, 8, '#ffe08a');
+  bump('pillRings'); updateHUD(); persist(); renderTab();
+  toast(`${def.name} removed — ${ref} Rings back`);
+}
+$('dcNo').addEventListener('click', closeDelCard);
+$('dcYes').addEventListener('click', doRemoveDecor);
+
 function cheerDecor(data) {
   const v = buildingViews.get(data.id);
   data.rot = (data.rot || 0) + Math.PI / 6;
@@ -6094,6 +6210,7 @@ $('actBar').addEventListener('click', (e) => {
   if (!b || !actBuilding) return;
   const k = b.dataset.ab;
   if (k === 'move') { startMove(actBuilding); return; }
+  if (k === 'del') { askRemoveDecor(actBuilding); return; }
   if (k === 'rot') {
     const v = buildingViews.get(actBuilding.id);
     actBuilding.rot = (actBuilding.rot || 0) + Math.PI / 4;
@@ -6434,7 +6551,7 @@ $('pcOk').addEventListener('click', () => endMove(true));
 $('pcNo').addEventListener('click', () => endMove(false));
 
 /* ---------- clearing natural props ---------- */
-let propPick = null, propPillTimer = 0;
+let propPick = null, propPillTimer = 0, propPillGoal = null;
 function hidePropRec(rec) {
   if (!rec || rec.gone) return;
   rec.gone = true;
@@ -6472,19 +6589,30 @@ function showPropPill(rec) {
   const el = $('propPill');
   if (!el || !rec || rec.gone) return;
   propPick = rec;
-  $('ppName').textContent = rec.kind === 'tree' ? 'Tree' : rec.kind === 'boulder' ? 'Boulder' : 'Rock';
+  $('ppName').textContent = rec.kind === 'tree' ? 'Tree' : rec.kind === 'palm' ? 'Palm'
+    : rec.kind === 'boulder' ? 'Boulder' : 'Rock';
   $('ppCost').innerHTML = ICON.ring + rec.price;
   el.classList.add('show');
+  propPillGoal = { x: goal.x, z: goal.z, d: goal.d, yaw: goal.yaw };
   // ride above the prop itself rather than the finger
-  const v = new THREE.Vector3(rec.x, (rec.y || 0) + (rec.kind === 'tree' ? 4.6 : 1.6), rec.z).project(camera);
+  const lift = rec.kind === 'tree' ? 4.6 : rec.kind === 'palm' ? 5.4 : 1.6;
+  const v = new THREE.Vector3(rec.x, (rec.y || 0) + lift, rec.z).project(camera);
   const px = (v.x * 0.5 + 0.5) * window.innerWidth;
   const py = (-v.y * 0.5 + 0.5) * window.innerHeight;
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = clamp(px, w / 2 + 8, window.innerWidth - w / 2 - 8) + 'px';
   el.style.top = Math.max(52, py - h - 8) + 'px';
 }
+/* the card is pinned to a spot in the world, so any camera move dismisses it */
+function checkPropCardCam() {
+  if (!propPick || !propPillGoal) return;
+  const g = propPillGoal;
+  if (Math.abs(goal.x - g.x) > 0.05 || Math.abs(goal.z - g.z) > 0.05
+    || Math.abs(goal.d - g.d) > 0.05 || Math.abs(goal.yaw - g.yaw) > 0.01) hidePropPill();
+}
 function hidePropPill() {
   clearTimeout(propPillTimer);
+  propPillGoal = null;
   propPick = null;
   const el = $('propPill');
   if (el) el.classList.remove('show');
@@ -6495,14 +6623,15 @@ function clearProp(rec) {
   save.rings -= rec.price;
   if (!Array.isArray(save.removedProps)) save.removedProps = [];
   if (save.removedProps.indexOf(rec.id) < 0) save.removedProps.push(rec.id);
-  popSparkles(rec.x, rec.y + 1.4, rec.z, 9, rec.kind === 'tree' ? '#8fd06a' : '#d9c9a6');
+  popSparkles(rec.x, rec.y + 1.4, rec.z, 9, (rec.kind === 'tree' || rec.kind === 'palm') ? '#8fd06a' : '#d9c9a6');
   popSparkles(rec.x, rec.y + 0.7, rec.z, 6, '#c9b48c');
   hidePropRec(rec);
   hidePropPill();
   clearTileCache();
   if (gridLines) buildGridLines();
   bump('pillRings'); updateHUD(); persist();
-  toast(rec.kind === 'tree' ? 'Tree cleared — the lawn is open' : 'Cleared — those tiles are buildable now');
+  toast(rec.kind === 'tree' ? 'Tree cleared — the lawn is open'
+    : rec.kind === 'palm' ? 'Palm cleared — the lawn is open' : 'Cleared — those tiles are buildable now');
 }
 function buildingTap(data) {
   selectBuilding(data);
@@ -6827,6 +6956,7 @@ function positionBubble(dt) {
 }
 function handleTap(sx, sy) {
   hidePropPill();
+  closeDelCard();
   if (moveMode) return;
   if (fishGame && !fishGame.over) { fishAudioReady(); fishTapAction(); return; }
   const ch = rayChao(sx, sy);
@@ -6860,6 +6990,8 @@ function handleTap(sx, sy) {
     showPropPill(tr);
     return;
   }
+  const pl = rayPropKind(sx, sy, 'palm');
+  if (pl) { showPropPill(pl); return; }
   selected = null;
   deselectBuilding();
   renderBubble();
