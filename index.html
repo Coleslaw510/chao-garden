@@ -121,9 +121,24 @@
   #drawer header { display: flex; align-items: center; padding: 12px 12px 6px 18px; }
   #drawer header h2 { margin: 0; font-size: 19px; font-weight: 800; flex: 1; color: #1f3350; }
   #closeDrawer { width: 34px; height: 34px; border-radius: 17px; border: none; background: rgba(40,90,150,0.12); color: #2a5a8a; font-size: 20px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  #tabs { display: flex; gap: 5px; padding: 4px 12px 8px; }
-  .tab { flex: 1; height: 32px; border-radius: 16px; border: none; font-family: inherit; font-weight: 700; font-size: 13px; color: #35577c; background: rgba(255,255,255,0.6); cursor: pointer; }
-  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(47,143,224,0.45); }
+  .homeGrid { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 9px; margin: 2px 0 4px; }
+  .homeBtn {
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; cursor: pointer;
+    border-radius: 17px; font-family: inherit; text-align: left;
+    background: linear-gradient(180deg, #ffffff, #dcefff); border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 #a9cfea, 0 8px 16px rgba(20, 60, 110, 0.16);
+  }
+  .homeBtn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #ffffff, 0 1px 0 #a9cfea; }
+  .homeBtn .hArt {
+    width: 42px; height: 42px; flex: 0 0 42px; display: flex; align-items: center; justify-content: center; border-radius: 13px;
+    background: radial-gradient(circle at 50% 30%, #f6fdff, #cfe9ff); box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 #b7d8ee;
+  }
+  .homeBtn .hArt svg { width: 29px; height: 29px; }
+  .homeBtn .hTxt { display: block; min-width: 0; flex: 1; }
+  .homeBtn b { display: block; font-size: 14.5px; font-weight: 800; color: var(--gc-navy); letter-spacing: 0.2px; }
+  .homeBtn .hSub { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: #5b7292; line-height: 1.2; }
+  .homeBtn .hGo { margin-left: auto; font-size: 20px; font-weight: 800; color: #8fb6d4; line-height: 1; }
+  .menuBack, #shopBack { grid-column: 1 / -1; }
   #panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 14px 14px; touch-action: pan-y; }
   #panel p.hint { margin: 4px 2px 10px; font-size: 13px; line-height: 1.35; color: #4b5d78; }
   .act {
@@ -261,9 +276,11 @@
   #raceMsg { position: absolute; left: 0; right: 0; top: 24%; text-align: center; z-index: 3; font-weight: 700; font-size: 26px; letter-spacing: 2px; color: #ffffff; text-shadow: 0 3px 0 #1a5cab, 0 0 18px rgba(255,255,255,.75); opacity: 0; transition: opacity .12s; pointer-events: none; }
   #raceMsg.show { opacity: 1; }
   #racePodium .pstep img { width: 58px; height: 58px; object-fit: contain; display: block; margin: 0 auto 3px; filter: drop-shadow(0 3px 4px rgba(20,70,130,.25)); }
-  #raceTop { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl)); }
+  #raceTop { position: relative; z-index: 6; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl)); }
   #raceTop .chip { height: 34px; padding: 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #1f3350; background: rgba(255,255,255,.86); border: 1.5px solid #fff; box-shadow: 0 3px 10px rgba(20,60,110,.2); }
   #raceClose { margin-left: auto; width: 34px; height: 34px; border-radius: 17px; border: 0; font-size: 18px; font-weight: 800; color: #2a5a8a; background: rgba(255,255,255,.86); font-family: inherit; }
+  .rclose { position: absolute; top: calc(10px + var(--st)); right: calc(12px + var(--sr)); width: 44px; height: 44px; border-radius: 22px; border: 2px solid #ffd9d2; font-size: 25px; font-weight: 900; line-height: 1; color: #ffffff; background: radial-gradient(circle at 34% 24%, #ff9a8c, #e5372a 58%, #b32418); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #8d1c12, 0 8px 20px rgba(60,10,6,.45); font-family: inherit; z-index: 7; -webkit-appearance: none; appearance: none; }
+  .rclose:active { transform: translateY(2px) scale(.96); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 1px 0 #8d1c12; }
   #racePick, #raceEnd { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; background: rgba(12,40,70,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   #racePick.show, #raceEnd.show { display: flex; }
   .rcard { width: min(430px, 88vw); border-radius: 22px; padding: 16px; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(233,245,255,.95)); border: 2px solid #fff; box-shadow: 0 16px 44px rgba(10,40,80,.4); }
@@ -481,21 +498,15 @@
     text-shadow: 0 1px 1px rgba(90, 10, 5, 0.5);
   }
   #closeDrawer:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #8d1c12; }
-  #tabs { padding: 9px 10px 5px; gap: 6px; }
-  .tab {
-    height: 34px; border-radius: 12px;
+  .homeBtn {
     background: linear-gradient(180deg, #4aa8ec, #2278c8);
     border: 2px solid #a9e2ff;
-    color: #e8f6ff; font-weight: 600; font-size: 11.5px; letter-spacing: 0.7px; text-transform: uppercase;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #0f3f80;
-    text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42), 0 4px 0 #0f3f80, 0 8px 18px rgba(6, 30, 66, 0.42);
   }
-  .tab.active {
-    background: var(--gc-gold);
-    border-color: #fff3c4;
-    color: #4a2c00; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #a35f00, 0 0 14px rgba(255, 200, 60, 0.55);
-  }
+  .homeBtn:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 1px 0 #0f3f80; }
+  .homeBtn b { color: #ffffff; text-shadow: 0 1px 0 rgba(8, 44, 92, 0.5); }
+  .homeBtn .hSub { color: #d8f2ff; }
+  .homeBtn .hGo { color: #d8f2ff; }
   #panel {
     margin: 7px 9px 9px; padding: 8px; border-radius: 16px;
     background: var(--gc-tray);
@@ -1104,13 +1115,6 @@
     <svg class="hdrStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.9-5 4.7 1.2 6.7L12 17.5 6.1 20.7l1.2-6.7-5-4.7 6.8-.9z" fill="#fff6c4" stroke="#a35f00" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h2 id="drawerTitle">Garden</h2><button id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#2a5a8a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="closeDrawer" aria-label="Close">&times;</button>
   </header>
-  <nav id="tabs">
-    <button class="tab active" data-tab="garden">Garden</button>
-    <button class="tab" data-tab="build">Build</button>
-    <button class="tab" data-tab="train">Train</button>
-    <button class="tab" data-tab="race">Race</button>
-    <button class="tab" data-tab="shop">Shop</button>
-  </nav>
   <div id="panel"></div>
 </aside>
 
@@ -1165,8 +1169,8 @@
   <div id="racePulse"><div class="pz" id="raceZone"></div><div class="pm" id="raceMark"></div></div>
   <button id="raceBoost">BOOST</button>
   <div id="raceMsg"></div>
-  <div id="racePick"><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
-  <div id="raceEnd"><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
+  <div id="racePick"><button class="rclose" id="racePickClose" aria-label="Close">&times;</button><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
+  <div id="raceEnd"><button class="rclose" id="raceEndClose" aria-label="Close">&times;</button><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
   <div id="raceTapHint">Tap anywhere to boost · hit the gold zone for a surge</div>
 </div>
 
@@ -1526,7 +1530,7 @@ function makeLand(o) {
 /* =====================================================================
    ISLAND LAYOUT
    ===================================================================== */
-const ISLE = { cx: 0, cz: -4, rx: 110, rz: 70 };
+const ISLE = { cx: 0, cz: -4, rx: 118, rz: 74 };
 
 // Winding dirt path network
 const PATHS = [
@@ -1575,7 +1579,7 @@ function mainTint(x, z) {
   return p > 0 ? lerp(1, 0.75, smooth(0, 0.5, p)) : 1;
 }
 
-const island = makeLand({ ...ISLE, nAmp: 0.06, nSeed: 3.1, rings: 70, segs: 280, rows: 6, bottom: -9, flare: 1.1, bulge: 2.2, lip: 0.9,
+const island = makeLand({ ...ISLE, nAmp: 0.06, nSeed: 3.1, rings: 74, segs: 288, rows: 6, bottom: -9, flare: 1.1, bulge: 2.2, lip: 0.9,
   top: mainTop, splat: mainSplat, tint: mainTint });
 
 // Upper-left waterfall plateau (two tiers) + connecting rocky ridge + race-cave hill
@@ -1834,13 +1838,28 @@ updaters.push((t) => {
   }
 });
 
-// upper fall: tierB -> tierA, stream across tierA, lower fall: tierA -> pond
-const fallUpper = makeFall(tierB, -50, -24, B + 24.2, B + 14.1, 5.5, 0.4);
-makeSplash(fallUpper.x, B + 14.25, fallUpper.z, 1.8);
-const lowerEdge = tierA.edgeToward(-49, -10);
-makeStream(fallUpper.x, fallUpper.z, lowerEdge[0], lowerEdge[1], B + 14.5, 5);
-const fallLower = makeFall(tierA, -49, -10, B + 14.3, POND_Y, 7.5, 0.4);
-makeSplash(fallLower.x, POND_Y + 0.1, fallLower.z, 2.6);
+// lower cascade first so the shelf stream can meet its lip exactly
+const fallLower = makeFall(tierA, -49, -10, B + 14.9, POND_Y, 7.5, 1.9);
+makeSplash(fallLower.x, POND_Y + 0.12, fallLower.z, 2.6);
+// upper ribbon pushed clear of the top cliff face so it never cuts the ledge
+const fallUpper = makeFall(tierB, -50, -24, B + 24.7, B + 14.25, 5.5, 1.8);
+makeSplash(fallUpper.x, B + 14.4, fallUpper.z, 1.8);
+makeStream(fallUpper.x, fallUpper.z, fallLower.ex + fallLower.nx * 1.9, fallLower.ez + fallLower.nz * 1.9, B + 14.6, 5.2);
+// rounded spring lip where the water starts at the very top
+{
+  const [sx, sz] = tierB.edgeToward(-50, -24);
+  const [snx, snz] = tierB.outward(tierB.angleOf(-50, -24));
+  const cx = sx + snx * 1.5, cz = sz + snz * 1.5;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.5, 8, 24).rotateX(-Math.PI / 2), lam('#cfe9f2'));
+  rim.position.set(cx, B + 24.18, cz);
+  scene.add(rim);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 28).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#8fdcff', transparent: true, opacity: 0.92 }));
+  pool.position.set(cx, B + 24.12, cz);
+  scene.add(pool);
+  const swirl = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.2, 8, 20).rotateX(-Math.PI / 2), lam('#eaf9ff'));
+  swirl.position.set(cx, B + 24.24, cz);
+  scene.add(swirl);
+}
 
 /* =====================================================================
    RACE CAVE ARCHWAY (recessed tunnel portal)
@@ -2802,13 +2821,13 @@ const TOOL_ICONS = {
 const LOCK_ICON = '<svg viewBox="0 0 32 32"><rect x="8" y="14" width="16" height="13" rx="3.4" fill="#ffd86b" stroke="#c98a00" stroke-width="1.6"/><path d="M11.6 14v-3.6a4.4 4.4 0 0 1 8.8 0V14" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="20.2" r="2.2" fill="#8a5a00"/></svg>';
 
 const ZONE_DEFS = [
-  { id: 'cove', name: 'Waterfall Cove', x: -80, z: -10, r: 15, lv: 3, need: { axe: 1, shovel: 1, bolt: 1 },
+  { id: 'cove', name: 'Waterfall Cove', x: -96, z: -16, r: 13, lv: 3, need: { axe: 1, shovel: 1, bolt: 1 },
     decal: '#63d6c4', glow: '#bff4ff',
     blurb: 'A misty inlet tucked under the falls. Clear the boulders and the cove becomes solid ground you can build on.' },
-  { id: 'terrace', name: 'Flower Terrace', x: 84, z: 2, r: 15, lv: 5, need: { axe: 2, shovel: 2, bolt: 1 },
+  { id: 'terrace', name: 'Flower Terrace', x: 96, z: 2, r: 13, lv: 5, need: { axe: 2, shovel: 2, bolt: 1 },
     decal: '#a8e070', glow: '#e8ffb4',
     blurb: 'A sun-warmed meadow full of wildflowers. Tidy the brambles and the terrace opens up for a second row of buildings.' },
-  { id: 'beach', name: 'Sunny Beach', x: 28, z: 46, r: 16, lv: 7, need: { axe: 2, shovel: 2, bolt: 2 },
+  { id: 'beach', name: 'Sunny Beach', x: 34, z: 52, r: 14, lv: 7, need: { axe: 2, shovel: 2, bolt: 2 },
     decal: '#ffdf9a', glow: '#fff3c0',
     blurb: 'A bright sandy corner of the shore. Sweep the driftwood aside and you get a beachfront plot for the garden.' },
 ];
@@ -3145,41 +3164,79 @@ function showLandmarkBadge(lm) {
   popSparkles(lm.x, lm.y - 2.6, lm.z, 9, lm.glow || '#ffd86b');
 }
 {
-  // Tails' airstrip pier on the south shore
+  // Tails' airstrip pier — level with the south lip, running out over the sea
   const g = new THREE.Group();
-  const px = -2, z0 = 51, z1 = 74, w = 5.8;
-  const y0 = groundY(px, z0) + 0.16;
-  for (let i = 0; i < 14; i++) {
-    const t = i / 13, z = lerp(z0, z1, t), y = y0 - t * 1.5;
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(w, 0.26, 1.4), lam(i % 2 ? '#bb8b52' : '#a97a46'));
-    plank.position.set(px + rr(-0.07, 0.07), y, z);
-    plank.rotation.y = rr(-0.02, 0.02);
+  const px = -2, w = 6.2;
+  const [shx, shz] = island.edgeToward(px, 400);     // where the south shore meets the sea
+  const shoreY = groundY(shx, shz - 8);
+  const deckY = shoreY + 0.5;                        // flush with the grass lip, never sunk
+  const z0 = shz - 10, z1 = shz + 18;
+  const nPlank = Math.round((z1 - z0) / 1.32);
+  for (let i = 0; i < nPlank; i++) {
+    const t = (i + 0.5) / nPlank;
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, 1.3), lam(i % 2 ? '#bb8b52' : '#a97a46'));
+    plank.position.set(px + rr(-0.06, 0.06), deckY, lerp(z0, z1, t));
+    plank.rotation.y = rr(-0.015, 0.015);
     g.add(plank);
   }
-  for (let i = 0; i < 4; i++) {
-    const t = i / 3, z = lerp(z0 + 3, z1 - 2, t), y = y0 - t * 1.5;
+  for (const sdx of [-1, 1]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, z1 - z0), lam('#8a6238'));
+    beam.position.set(px + sdx * (w / 2 - 0.2), deckY - 0.3, (z0 + z1) / 2);
+    g.add(beam);
+  }
+  // support pilings reaching down into the sea
+  for (let i = 0; i < 6; i++) {
+    const z = lerp(z0 + 1.5, z1 - 1, i / 5);
+    const h = deckY + 0.7;
     for (const sdx of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 8.4, 6), lam('#8f6738'));
-      post.position.set(px + sdx * (w / 2 - 0.35), y - 4.1, z);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, h, 7), lam(i % 2 ? '#8f6738' : '#7d5a30'));
+      post.position.set(px + sdx * (w / 2 - 0.35), deckY - 0.4 - h / 2 + 0.4, z);
       g.add(post);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 7), lam('#6f4f2b'));
+      cap.position.set(px + sdx * (w / 2 - 0.35), deckY - 0.45, z);
+      g.add(cap);
     }
   }
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 6.6, 6), lam('#e6eef7'));
-  mast.position.set(px + w / 2 - 0.4, y0 - 1.5 + 3.3, z1 - 1.2);
-  g.add(mast);
-  const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.85, 2.1, 8, 1, true), new THREE.MeshLambertMaterial({ color: '#ff8a3c', side: THREE.DoubleSide }));
-  sock.rotation.z = Math.PI / 2;
-  sock.position.set(px + w / 2 - 0.4 + 1.4, y0 - 1.5 + 6.4, z1 - 1.2);
-  g.add(sock);
+  // low rope rails
+  for (const sdx of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const z = lerp(z0 + 1, z1 - 1.5, i / 4);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.15, 6), lam('#c8a06a'));
+      post.position.set(px + sdx * (w / 2 - 0.18), deckY + 0.7, z);
+      g.add(post);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, z1 - z0 - 2.5), lam('#ecd9ac'));
+    rail.position.set(px + sdx * (w / 2 - 0.18), deckY + 1.18, (z0 + z1) / 2 - 0.25);
+    g.add(rail);
+  }
+  // painted landing stripes
   for (let i = 0; i < 6; i++) {
-    const t = i / 5, z = lerp(z0 + 4, z1 - 4, t);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.05, 1.2), lam('#f4f8fc'));
-    stripe.position.set(px, y0 - t * 1.5 + 0.16, z);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 1.15), lam('#f6fafd'));
+    stripe.position.set(px, deckY + 0.14, lerp(z0 + 5, z1 - 5, i / 5));
     g.add(stripe);
   }
-  addLandmark(g, { title: "Tails' Plane Pad", glow: '#ffd86b', x: px, y: y0 + 4.2, z: lerp(z0, z1, 0.55),
+  // steps from the grass up onto the deck
+  for (let i = 0; i < 3; i++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(w - 0.6, 0.22, 0.7), lam(i % 2 ? '#a97a46' : '#bb8b52'));
+    step.position.set(px, deckY - 0.16 - i * 0.2, z0 - 0.5 - i * 0.62);
+    g.add(step);
+  }
+  // windsock mast standing beside the deck at the outer end
+  const mx = px + w / 2 + 1.6, mz = z1 - 3.4;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 7.4, 7), lam('#e8f0f8'));
+  mast.position.set(mx, deckY + 3.7, mz);
+  g.add(mast);
+  const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.82, 2.2, 9, 1, true), new THREE.MeshLambertMaterial({ color: '#ff8a3c', side: THREE.DoubleSide }));
+  sock.rotation.z = Math.PI / 2;
+  sock.position.set(mx + 1.5, deckY + 6.5, mz);
+  g.add(sock);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.84, 0.32, 9, 1, true), new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
+  band.rotation.z = Math.PI / 2;
+  band.position.set(mx + 2.42, deckY + 6.5, mz);
+  g.add(band);
+  addLandmark(g, { title: "Tails' Plane Pad", glow: '#ffd86b', x: px, y: deckY + 5.4, z: lerp(z0, z1, 0.6),
     sub: () => (save.lv >= 7 ? 'Arriving in the next update' : 'Coming at LV 7') });
-  obstacles.push({ x: px, z: lerp(z0, z1, 0.55), r: 5 });
+  obstacles.push({ x: px, z: lerp(z0, z1, 0.6), r: 5 });
 }
 {
   // carved crystal cave archway tucked into the ridge
@@ -3238,7 +3295,7 @@ let flying = null;
 function resetCamera() { Object.assign(goal, { x: HOME.x, z: HOME.z, d: fitDistance(), yaw: HOME.yaw, pitch: HOME.pitch }); vel.x = vel.z = 0; }
 function flyTo(x, z, d, yaw = goal.yaw) { Object.assign(goal, { x, z, d, yaw }); vel.x = vel.z = 0; }
 function clampGoal() {
-  const ex = goal.x / 100, ez = (goal.z + 4) / 68, k = Math.hypot(ex, ez);
+  const ex = goal.x / 108, ez = (goal.z + 4) / 72, k = Math.hypot(ex, ez);
   if (k > 1) { goal.x /= k; goal.z = (goal.z + 4) / k - 4; }
   goal.d = clamp(goal.d, MIN_D, MAX_D);
   goal.pitch = clamp(goal.pitch, MIN_P, MAX_P);
@@ -4584,7 +4641,7 @@ function moveDragTo(sx, sy) {
   setRay(sx, sy);
   dragPlane.constant = -groundY(moveMode.data.x, moveMode.data.z);
   if (!raycaster.ray.intersectPlane(dragPlane, _hit)) return;
-  const nx = snapGrid(clamp(_hit.x, -100, 100)), nz = snapGrid(clamp(_hit.z, -60, 56));
+  const nx = snapGrid(clamp(_hit.x, -108, 108)), nz = snapGrid(clamp(_hit.z, -64, 62));
   if (nx === moveMode.data.x && nz === moveMode.data.z) return;
   moveMode.data.x = nx; moveMode.data.z = nz; moveMode.moved = true;
   moveMode.view.group.position.set(nx, groundY(nx, nz), nz);
@@ -5078,7 +5135,7 @@ window.addEventListener('pointerup', endPointerInteraction);
    MENU DRAWER (tabs gated by the level ladder)
    ===================================================================== */
 const drawer = $('drawer'), drawerBack = $('drawerBack'), panel = $('panel');
-let currentTab = 'garden', resetArmed = false;
+let currentTab = 'home', resetArmed = false;
 function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
   const locked = lockLv && save.lv < lockLv;
   const badge = lockLv ? `<span class="lvbadge">LV ${lockLv}</span>` : '';
@@ -5100,14 +5157,15 @@ function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star;
 let shopCat = null;
 const SHOP_CATS = [
   { id: 'eggs', name: 'Eggs', sub: 'Hatch a new Chao', art: () => ICON.egg(EGG_ART.sky) },
-  { id: 'farming', name: 'Farming', sub: 'Crops, treats & fruit', art: () => ICON.sprout },
-  { id: 'training', name: 'Training', sub: 'Stat buildings & Drives', art: () => ICON.run },
-  { id: 'toys', name: 'Toys & Decor', sub: 'Playthings & berries', art: () => ICON.toybox },
+  { id: 'plots', name: 'Garden Plots', sub: 'Plant, grow & harvest', art: () => ICON.sprout },
+  { id: 'buildings', name: 'Buildings', sub: 'Juice stand, orders & training', art: () => ICON.board },
+  { id: 'toys', name: 'Toys & Decor', sub: 'Playthings & berry patches', art: () => ICON.toybox },
+  { id: 'treats', name: 'Treats & Tools', sub: 'Fruit & Chaos Drives', art: () => ICON.fruit },
 ];
 const SHOP_BUILDINGS = {
-  farming: ['gardenPlot', 'juiceStand'],
-  training: ['swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
-  toys: ['berryPatch', 'goldBerryPatch', 'toybox', 'hammock', 'orderBoard'],
+  plots: ['gardenPlot'],
+  buildings: ['juiceStand', 'orderBoard', 'swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
+  toys: ['berryPatch', 'goldBerryPatch', 'toybox', 'hammock'],
 };
 function shopItems(cat) {
   const out = [];
@@ -5122,8 +5180,10 @@ function shopItems(cat) {
       out.push({ lv: d.lv, html: () => actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k) });
     }
   }
-  if (cat === 'farming') out.push({ lv: 1, html: () => actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings') });
-  if (cat === 'training') out.push({ lv: 1, html: () => actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings') });
+  if (cat === 'treats') {
+    out.push({ lv: 1, html: () => actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings') });
+    out.push({ lv: 1, html: () => actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings') });
+  }
   return out;
 }
 function shopList(cat) {
@@ -5131,7 +5191,16 @@ function shopList(cat) {
   const open = items.filter((i) => save.lv >= i.lv), locked = items.filter((i) => save.lv < i.lv);
   return `${open.map((i) => i.html()).join('')}${locked.length ? `<div class="unlockDiv">Unlock Later</div>${locked.map((i) => i.html()).join('')}` : ''}`;
 }
+const HOME_TABS = [
+  { id: 'garden', name: 'Garden', sub: 'Feed, pet & harvest', art: () => ICON.sprout },
+  { id: 'build', name: 'Build', sub: 'Place buildings on the lawn', art: () => ICON.board },
+  { id: 'train', name: 'Train', sub: 'Chaos Drives & stat XP', art: () => ICON.run },
+  { id: 'race', name: 'Race', sub: 'Cave sessions & Stadium cups', art: () => ICON.trophy },
+  { id: 'shop', name: 'Shop', sub: 'Eggs, plots, buildings & treats', art: () => ICON.ring },
+];
 const TABS = {
+  home: () => `<div class="homeGrid">${HOME_TABS.map((t) => `<button class="homeBtn" data-tab="${t.id}"><span class="hArt">${t.art()}</span><span class="hTxt"><b>${t.name}</b><span class="hSub">${t.sub}</span></span><span class="hGo">&#8250;</span></button>`).join('')}</div>
+    <p class="hint">LV ${save.lv} · ${save.rings} rings · ${chaos.length}/${chaoCap()} Chao</p>`,
   garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
     ${actBtn('drop', '#ff5a3a', ICON.fruit, 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
     ${actBtn('pet', '#ff7fb0', ICON.heart, 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
@@ -5155,7 +5224,7 @@ const TABS = {
   shop: () => {
     if (!shopCat) {
       return `<p class="hint">Rings: ${save.rings} · Nest ${save.eggs.length}/${nestSlots()} · Chao ${chaos.length}/${chaoCap()}</p>
-        <div class="catGrid">${SHOP_CATS.map((c) => `<button class="catBtn" data-cat="${c.id}"><span class="catArt">${c.art()}</span><b>${c.name}</b><span>${c.sub}</span></button>`).join('')}</div>`;
+        <div class="homeGrid">${SHOP_CATS.map((c) => `<button class="homeBtn" data-cat="${c.id}"><span class="hArt">${c.art()}</span><span class="hTxt"><b>${c.name}</b><span class="hSub">${c.sub}</span></span><span class="hGo">&#8250;</span></button>`).join('')}</div>`;
     }
     const c = SHOP_CATS.find((x) => x.id === shopCat) || SHOP_CATS[0];
     return `<button id="shopBack" class="shopBack">&#8249; All categories</button>
@@ -5163,7 +5232,7 @@ const TABS = {
       ${shopList(shopCat)}`;
   },
 };
-function openDrawer(tab = currentTab) {
+function openDrawer(tab = 'home') {
   closePop();
   currentTab = tab; resetArmed = false;
   if (tab === 'shop') shopCat = null;
@@ -5172,10 +5241,12 @@ function openDrawer(tab = currentTab) {
 }
 function closeDrawer() { drawer.classList.remove('open'); drawerBack.classList.remove('open'); resetArmed = false; }
 function renderTab() {
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
   const shopName = shopCat ? (SHOP_CATS.find((c) => c.id === shopCat) || {}).name : null;
-  $('drawerTitle').textContent = currentTab === 'shop' && shopName ? shopName : { garden: 'Garden', build: 'Build', train: 'Train', race: 'Race', shop: 'Shop' }[currentTab];
-  panel.innerHTML = TABS[currentTab]();
+  const names = { home: 'Menu', garden: 'Garden', build: 'Build', train: 'Train', race: 'Race', shop: shopName || 'Shop' };
+  $('drawerTitle').textContent = names[currentTab] || 'Menu';
+  const fn = TABS[currentTab] || TABS.home;
+  const body = fn();
+  panel.innerHTML = currentTab === 'home' ? body : `<button class="shopBack menuBack" data-back="1">&#8249; Menu</button>${body}`;
 }
 $('menuBtn').addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : openDrawer()));
 let setArmed = false;
@@ -5202,7 +5273,7 @@ $('setReset').addEventListener('click', () => {
 });
 $('closeDrawer').addEventListener('click', closeDrawer);
 drawerBack.addEventListener('click', closeDrawer);
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { currentTab = b.dataset.tab; resetArmed = false; renderTab(); }));
+
 
 function buyEgg(type) {
   const d = EGG_DEFS[type];
@@ -5234,6 +5305,9 @@ function hardReset() {
   location.reload();
 }
 panel.addEventListener('click', (e) => {
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) { currentTab = tabBtn.dataset.tab; resetArmed = false; if (currentTab === 'shop') shopCat = null; renderTab(); return; }
+  if (e.target.closest('[data-back]')) { currentTab = 'home'; resetArmed = false; renderTab(); return; }
   const cat = e.target.closest('[data-cat]');
   if (cat) { shopCat = cat.dataset.cat; renderTab(); return; }
   if (e.target.closest('#shopBack')) { shopCat = null; renderTab(); return; }
@@ -5312,13 +5386,6 @@ function syncAllBadges() {
       if (left <= 0) syncBadge(key, '', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
       else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
-  }
-  // locked expansion zones keep a name plate with a padlock
-  for (const zn of ZONE_DEFS) {
-    if (save.zones[zn.id]) continue;
-    const key = 'zone:' + zn.id;
-    active.add(key);
-    syncBadge(key, zn.name, 'zone', () => _world.set(zn.x, groundY(zn.x, zn.z) + 5.6, zn.z).clone(), () => openZoneUI(zn), LOCK_ICON);
   }
   pruneBadges(active);
 }
@@ -5860,6 +5927,8 @@ $('raceCourses').addEventListener('click', (e) => {
   if (b) startRace(b.dataset.course);
 });
 $('raceClose').addEventListener('click', closeRace);
+$('racePickClose').addEventListener('click', (e) => { e.stopPropagation(); closeRace(); });
+$('raceEndClose').addEventListener('click', (e) => { e.stopPropagation(); closeRace(); });
 $('raceBtn').addEventListener('click', closeRace);
 $('raceBoost').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); raceTap(); });
 $('raceTap').addEventListener('pointerdown', (e) => { e.preventDefault(); raceTap(); });
