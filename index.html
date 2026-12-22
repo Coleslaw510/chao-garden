@@ -1045,6 +1045,62 @@
   .act .own { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.35px; color: #93aec8; font-variant-numeric: tabular-nums; }
   .act.maxed .own { color: #ffd86b; }
   .act .cost.maxed { background: rgba(255, 216, 107, 0.22); color: #ffe9a8; border: 1.5px solid rgba(255, 216, 107, 0.5); }
+  #cave {
+    position: fixed; inset: 0; z-index: 21; display: none; align-items: center; justify-content: center;
+    padding: 12px; background: rgba(6, 18, 38, 0.62);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #cave.show { display: flex; }
+  #cave .caveCard { position: relative; width: min(560px, 96vw); max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .caveHead { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .caveStat {
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 11px;
+    background: rgba(6, 32, 64, 0.34); border: 1.5px solid rgba(169, 226, 255, 0.4); text-align: left;
+  }
+  .caveStat svg { width: 19px; height: 19px; flex: none; }
+  .caveStat b { display: block; font-size: 13px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .caveStat em { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #bfe2ff; }
+  .caveGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 9px; }
+  .digTile {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 10px; cursor: pointer; font-family: inherit;
+    border: 1.5px solid rgba(169, 226, 255, 0.35);
+    background: radial-gradient(circle at 34% 26%, #6d7a8c, #3b4657 62%, #2a3341);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    display: grid; place-items: center;
+  }
+  .digTile:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+  .digTile:disabled { cursor: default; }
+  .digTile i { position: absolute; inset: 6px; border-radius: 6px; background: linear-gradient(115deg, transparent 44%, rgba(143, 216, 255, 0.5) 47%, transparent 52%); opacity: 0.55; }
+  .digTile.done { background: radial-gradient(circle at 40% 30%, #2f3a4a, #1c2530); border-color: rgba(143, 216, 255, 0.22); }
+  .digTile.done svg { width: 26px; height: 26px; }
+  .digTile.stairs { background: radial-gradient(circle at 40% 30%, #4a3a6a, #221a33); border-color: rgba(255, 216, 107, 0.7); box-shadow: 0 0 12px rgba(255, 216, 107, 0.45); }
+  .digTile .lootN { position: absolute; bottom: 2px; right: 4px; font-size: 9px; font-weight: 800; color: #ffe9a8; }
+  .msHead {
+    margin: 2px 2px 7px; padding: 8px 10px; border-radius: 12px; text-align: center;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px; color: #5a3200;
+    background: var(--gc-gold); border: 2px solid #fff3c4;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 var(--gc-gold-lip);
+  }
+  .msList { display: grid; gap: 5px; margin-bottom: 9px; }
+  .msRow {
+    display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 11px;
+    background: rgba(6, 32, 64, 0.3); border: 1.5px solid rgba(169, 226, 255, 0.32);
+  }
+  .msRow b { font-size: 10px; font-weight: 800; color: #9fc6e8; min-width: 34px; }
+  .msRow span { font-size: 11px; font-weight: 700; color: #eaf7ff; }
+  .msRow em { margin-left: auto; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #ffb3ae; }
+  .msRow.on { border-color: rgba(155, 240, 166, 0.5); }
+  .msRow.on b { color: #9bf0a6; }
+  .msRow.on em { color: #9bf0a6; }
+  .caveDrives { display: grid; gap: 5px; margin-bottom: 9px; }
+  .caveDriveRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .caveDrive {
+    display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; border-radius: 10px;
+    border: 1.5px solid rgba(169, 226, 255, 0.45); background: rgba(6, 32, 64, 0.34);
+    color: #ffffff; font-family: inherit; font-weight: 800; font-size: 10.5px; cursor: pointer;
+  }
+  .caveDrive:disabled { cursor: default; filter: grayscale(0.55) brightness(0.85); }
+  .caveDrive span.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
   #plane {
     position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
     padding: 16px; background: rgba(8, 30, 58, 0.5);
@@ -1174,6 +1230,16 @@
   <div class="zReq" id="zReq"></div>
   <button id="zGo" class="zBtn">Unlock zone</button>
   <button id="zClose" class="zClose">Close</button>
+</div></div>
+
+<div id="cave"><div class="zoneCard caveCard">
+  <button id="caveClose" class="rclose" aria-label="Close">&times;</button>
+  <h3>Knuckles' Crystal Cave</h3>
+  <div class="caveHead" id="caveHead"></div>
+  <div class="caveGrid" id="caveGrid"></div>
+  <div class="caveDrives" id="caveDrives"></div>
+  <button id="caveFuse" class="zBtn">Fuse Rare Special Egg</button>
+  <button id="caveShut" class="zClose">Back to Garden</button>
 </div></div>
 
 <div id="plane"><div class="zoneCard">
@@ -2498,12 +2564,13 @@ function pickTarget(ch) {
 /* ---------- Save schema, level ladder & quests ---------- */
 const SAVE_KEY = 'chaoGarden.v2';
 const TOOL_KEYS = ['axe', 'shovel', 'bolt', 'pickaxe'];
+const BAKERY_KEYS = ['pie', 'muffin', 'donut'];   // bakery treats, also used by save migration
 const LEVELS = [
   { lv: 1, xpNext: 100, cap: 2, nest: 1, unlocks: ['Starter Egg', 'Berry Patch', 'Toy Box'] },
   { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Hammock', 'Yellow & Pink Eggs', 'Chao Cottage'] },
   { lv: 3, xpNext: 480, cap: 4, nest: 2, tools: { axe: 2, shovel: 2, bolt: 2 }, unlocks: ['Fly Hoop', 'Run Hurdle', 'Mint Egg', 'Expansion Tools'] },
   { lv: 4, xpNext: 760, cap: 5, nest: 2, unlocks: ['Power Weight Bench', 'Lavender Egg', 'Stat Fruit Tree'] },
-  { lv: 5, xpNext: 1100, cap: 6, nest: 2, tools: { axe: 2, shovel: 2, bolt: 1 }, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Second Chao Cottage', 'Expansion Tools'] },
+  { lv: 5, xpNext: 1100, cap: 6, nest: 2, tools: { axe: 2, shovel: 2, bolt: 1, pickaxe: 5 }, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Second Chao Cottage', 'Crystal Cave'] },
   { lv: 6, xpNext: 1500, cap: 7, nest: 3, unlocks: ['Bigger Chao Garden', '+1 Nest Slot'] },
   { lv: 7, xpNext: 2400, cap: 8, nest: 3, tools: { axe: 3, shovel: 3, bolt: 3 }, unlocks: ['Master Gardener', 'Expansion Tools', 'Golden Garden Badge'] },
   { lv: 8, xpNext: Infinity, cap: 8, nest: 3, unlocks: ['Third Chao Cottage', 'Shell Hut Master'] },
@@ -2579,6 +2646,19 @@ if (typeof save.plane.returnAt !== 'number' || !isFinite(save.plane.returnAt)) s
 if (typeof save.plane.trips !== 'number') save.plane.trips = 0;
 if (save.plane.phase === 'away' && save.plane.returnAt <= Date.now()) save.plane.phase = 'cargo';
 if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = rollCrates();
+/* Chao Bakery queue + finished treats */
+if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = [];
+save.bakeryQueue = save.bakeryQueue.filter((q) => q && BAKERY_KEYS.indexOf(q.recipe) >= 0 && typeof q.doneAt === 'number').slice(0, 3);
+if (!save.bakeryStock || typeof save.bakeryStock !== 'object') save.bakeryStock = { pie: 0, muffin: 0, donut: 0 };
+for (const k of BAKERY_KEYS) if (typeof save.bakeryStock[k] !== 'number' || !isFinite(save.bakeryStock[k]) || save.bakeryStock[k] < 0) save.bakeryStock[k] = 0;
+/* Crystal Cave chaos drives, egg shards and dig state */
+if (!save.chaosDrives || typeof save.chaosDrives !== 'object') save.chaosDrives = { run: 0, swim: 0, power: 0, fly: 0 };
+for (const k of ['run', 'swim', 'power', 'fly']) if (typeof save.chaosDrives[k] !== 'number' || save.chaosDrives[k] < 0) save.chaosDrives[k] = 0;
+if (typeof save.eggShards !== 'number' || !isFinite(save.eggShards) || save.eggShards < 0) save.eggShards = 0;
+if (!save.cave || typeof save.cave !== 'object') save.cave = defaultCave();
+if (typeof save.cave.depth !== 'number' || save.cave.depth < 1) save.cave.depth = 1;
+if (typeof save.cave.digs !== 'number') save.cave.digs = 0;
+if (!Array.isArray(save.cave.grid) || save.cave.grid.length !== 20) save.cave.grid = rollCaveGrid();
 if (!save.zones || typeof save.zones !== 'object') save.zones = { cove: false, terrace: false, beach: false };
 for (const k of ['cove', 'terrace', 'beach']) save.zones[k] = !!save.zones[k];
 if (!Array.isArray(save.toolGrants)) save.toolGrants = [];
@@ -2606,6 +2686,11 @@ function sanitizeBuildings() {
   }
 }
 grantToolsUpTo(save.lv);
+/* players already past LV 5 still get the starter pickaxe bundle once */
+if (save.lv >= 5 && !save.pickGrant) {
+  save.pickGrant = true;
+  if ((save.tools.pickaxe || 0) === 0) save.tools.pickaxe = 5;
+}
 let saveTimer = 0;
 function persist() { save.last = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -2963,8 +3048,10 @@ function grantToolsUpTo(lv) {
     if (save.toolGrants.indexOf(i) >= 0) continue;
     save.toolGrants.push(i);
     const row = LEVELS[i - 1];
-    if (row && row.tools) for (const k of ['axe', 'shovel', 'bolt']) {
-      save.tools[k] = (save.tools[k] || 0) + (row.tools[k] || 0);
+    if (row && row.tools) for (const k of TOOL_KEYS) {
+      const n = row.tools[k] || 0;
+      if (!n) continue;
+      save.tools[k] = (save.tools[k] || 0) + n;
       got = true;
     }
   }
@@ -3181,17 +3268,116 @@ function closeZoneUI() {
   zoneOpen = null;
   $('zoneModal').classList.remove('show');
 }
+/* ---------- Knuckles' Crystal Cave: dig grid, loot, shards, drives ---------- */
+function caveChao() { return selected && chaos.includes(selected) ? selected : (chaos[0] || null); }
+function openCaveUI() {
+  if (save.lv < 5) { toast('Crystal Cave unlocks at LV 5'); return; }
+  renderCave();
+  $('cave').classList.add('show');
+}
+function closeCaveUI() { $('cave').classList.remove('show'); }
+function renderCave() {
+  const c = save.cave;
+  $('caveHead').innerHTML = `
+    <div class="caveStat">${TOOL_ICONS.pickaxe}<span><b>${save.tools.pickaxe || 0}</b><em>Pickaxes</em></span></div>
+    <div class="caveStat">${ICON.shard}<span><b>${save.eggShards || 0} / 5</b><em>Egg shards</em></span></div>
+    <div class="caveStat">${ICON.crystal}<span><b>Depth ${c.depth}</b><em>Cave depth</em></span></div>`;
+  const pick = save.tools.pickaxe || 0;
+  $('caveGrid').innerHTML = c.grid.map((t, i) => {
+    if (!t.dug) return `<button class="digTile" data-dig="${i}" ${pick > 0 ? '' : 'disabled'}><i></i></button>`;
+    if (t.stairs) return `<button class="digTile done stairs" data-descend="1" aria-label="Descend">${ICON.crystal}</button>`;
+    const art = t.loot === 'rings' ? ICON.ring : t.loot === 'shard' ? ICON.shard : t.loot === 'tool' ? TOOL_ICONS[t.tool || 'axe'] : t.loot === 'drive' ? ICON.drive : '';
+    return `<button class="digTile done" data-dug="${i}" disabled>${art}${t.n ? `<span class="lootN">${t.n}</span>` : ''}</button>`;
+  }).join('');
+  const ch = caveChao();
+  const driveRow = ['run', 'swim', 'power', 'fly'].map((k) => `<button class="caveDrive" data-drive="${k}" ${(save.chaosDrives[k] || 0) > 0 && ch ? '' : 'disabled'}><span class="dot" style="background:${DRIVE_COLORS[k]}"></span>${k[0].toUpperCase() + k.slice(1)} ${save.chaosDrives[k] || 0}</button>`).join('');
+  $('caveDrives').innerHTML = `<div class="bstock">Chaos Drives — tap to feed ${ch ? ch.name : 'a Chao (hatch one first)'}</div><div class="caveDriveRow">${driveRow}</div>`;
+  const fuse = $('caveFuse');
+  const shards = save.eggShards || 0;
+  fuse.disabled = shards < 5;
+  fuse.textContent = shards >= 5 ? 'Fuse Rare Special Egg' : `Rare Egg · ${shards} / 5 shards`;
+}
+function digCaveTile(i) {
+  const c = save.cave, t = c.grid[i];
+  if (!t || t.dug) return;
+  if ((save.tools.pickaxe || 0) <= 0) { toast("No pickaxes — Tails' Tornado brings more, or level up"); return; }
+  save.tools.pickaxe--;
+  t.dug = true;
+  const depth = c.depth;
+  const shardChance = 0.14 + depth * 0.025;
+  const roll = Math.random();
+  if (t.stairs) {
+    t.loot = 'stairs';
+    toast(`Stairs uncovered — tap the crystal to reach Depth ${depth + 1}`);
+  } else if (roll < shardChance) {
+    t.loot = 'shard'; t.n = 1; save.eggShards = (save.eggShards || 0) + 1;
+    toast(`Rare Egg Shard! ${save.eggShards} / 5`);
+  } else if (roll < shardChance + 0.13) {
+    const k = ['run', 'swim', 'power', 'fly'][(Math.random() * 4) | 0];
+    t.loot = 'drive'; t.drive = k; save.chaosDrives[k] = (save.chaosDrives[k] || 0) + 1;
+    toast(`${k[0].toUpperCase() + k.slice(1)} Chaos Drive found!`);
+  } else if (roll < shardChance + 0.19) {
+    const k = ['axe', 'shovel', 'bolt'][(Math.random() * 3) | 0];
+    t.loot = 'tool'; t.tool = k; save.tools[k] = (save.tools[k] || 0) + 1;
+    toast(`Expansion tool found: +1 ${k[0].toUpperCase() + k.slice(1)}`);
+  } else {
+    const n = 30 + ((Math.random() * 35) | 0) + depth * 12;
+    t.loot = 'rings'; t.n = n; addRings(n);
+    toast(`Struck a ring vein · +${n} rings`);
+  }
+  c.digs = (c.digs || 0) + 1;
+  gainXP(4);
+  persist(); updateHUD(); renderCave();
+}
+function caveDescend() {
+  const c = save.cave;
+  c.depth = Math.min(12, (c.depth || 1) + 1);
+  c.grid = rollCaveGrid();
+  persist(); renderCave();
+  toast(`Descended to Depth ${c.depth} — richer crystals below`);
+}
+function applyCaveDrive(k) {
+  const ch = caveChao();
+  if (!ch) { toast('Hatch a Chao first'); return; }
+  if ((save.chaosDrives[k] || 0) <= 0) return;
+  save.chaosDrives[k]--;
+  addStat(ch, k, 40);
+  ch.data.happy = clamp(ch.data.happy + 4, 0, 100);
+  ch.happyT = 2.2; happyHop(ch, true);
+  popSparkles(ch.root.position.x, ch.root.position.y + 4, ch.root.position.z, 8, DRIVE_COLORS[k]);
+  gainXP(8); persist(); updateHUD(); renderCave();
+  toast(`${ch.name} absorbed a ${k[0].toUpperCase() + k.slice(1)} Drive!`);
+}
+function fuseRareEgg() {
+  const shards = save.eggShards || 0;
+  if (shards < 5) { toast(`Need ${5 - shards} more shards`); return; }
+  if (chaos.length + save.eggs.length >= chaoCap()) {
+    toast(`Chao ${chaos.length} / ${chaoCap()} — build a Chao Cottage for more space`);
+    return;
+  }
+  if (save.eggs.length >= nestSlots()) { toast('The nest is full — hatch an egg first'); return; }
+  save.eggShards = shards - 5;
+  const d = EGG_DEFS.twoTone;
+  save.eggs.push({ id: 'e' + Date.now().toString(36) + ((Math.random() * 99) | 0), type: 'twoTone', dur: d.dur, readyAt: Date.now() + d.dur });
+  syncEggMeshes(); persist(); updateHUD(); renderCave();
+  toast('Rare Special Egg fused — it is warming in the nest');
+}
+
 /* ---------- Tails' Tornado: crates, launch, cargo ---------- */
-const CRATE_LABEL = { berry: 'Garden Berries', peach: 'Sun Peaches', grain: 'Star Grain', fish: 'Fresh Fish', juice: 'Berry Juice' };
+const CRATE_LABEL = { berry: 'Garden Berries', peach: 'Sun Peaches', grain: 'Star Grain', fish: 'Fresh Fish', juice: 'Berry Juice', pie: 'Berry Pie', muffin: 'Peach Muffin', donut: 'Golden Donut' };
 function crateArt(k) {
   if (k === 'berry') return ICON.berry(false);
   if (k === 'peach') return ICON.peach;
   if (k === 'grain') return ICON.grain;
   if (k === 'fish') return ICON.fish;
+  if (k === 'pie') return ICON.pie;
+  if (k === 'muffin') return ICON.muffin;
+  if (k === 'donut') return ICON.donut;
   return ICON.juice;
 }
 function rollCrates() {
   const bag = [{ k: 'berry', n: 4 }, { k: 'peach', n: 4 }, { k: 'grain', n: 3 }, { k: 'fish', n: 2 }, { k: 'juice', n: 2 }];
+  if (save.buildings && save.buildings.some((b) => b && b.type === 'chaoBakery')) bag.push({ k: 'pie', n: 1 }, { k: 'muffin', n: 1 }, { k: 'donut', n: 1 });
   const out = [];
   while (out.length < 3 && bag.length) out.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
   return out.map((c) => ({ k: c.k, n: c.n, filled: false }));
@@ -3605,7 +3791,15 @@ const TORNADO = (() => {
     const st = new THREE.Mesh(new THREE.BoxGeometry(3.6 - i * 0.35, 0.32, 1.15), lam('#8f887c'));
     st.position.set(0, 0.16 + i * 0.32, 1.7 + i * 0.95); g.add(st);
   }
-  addLandmark(g, { title: "Knuckles' Crystal Cave", glow: '#b58cff', x: ax, y: ay + 9, z: az, sub: () => 'Unlocks soon' });
+  const CAVE_LM = {
+    title: "Knuckles' Crystal Cave", glow: '#b58cff', x: ax, y: ay + 9, z: az,
+    sub: () => (save.lv >= 5 ? 'Tap to dig for crystals' : 'Crystal Cave unlocks at LV 5'),
+    onTap: () => {
+      if (save.lv < 5) { showLandmarkBadge(CAVE_LM); toast('Crystal Cave unlocks at LV 5'); return; }
+      openCaveUI();
+    },
+  };
+  addLandmark(g, CAVE_LM);
   obstacles.push({ x: ax, z: az, r: 5.4 });
 }
 
@@ -3800,6 +3994,12 @@ const ICON = {
   board: '<svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" rx="3" fill="#c8a06a"/><rect x="8" y="8" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="15" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="22" width="10" height="3.4" rx="1.4" fill="#fffdf2"/></svg>',
 };
 ICON.cottage = '<svg viewBox="0 0 32 32"><path d="M4 27V17a12 12 0 0 1 24 0v10z" fill="#f7b6cd" stroke="#e08aa8" stroke-width="1.5"/><path d="M8.4 27V17a7.6 7.6 0 0 1 15.2 0v10" fill="#ffd9e6" opacity=".72"/><path d="M12.4 27v-6.2a3.6 3.6 0 0 1 7.2 0V27z" fill="#8a5a30"/><circle cx="16" cy="8.6" r="1.9" fill="#fff3c4"/><circle cx="7.6" cy="24" r="1.2" fill="#ffe04a"/><circle cx="24.6" cy="24.4" r="1.2" fill="#ff8fb0"/></svg>';
+ICON.pie = '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="27" rx="12" ry="2.6" fill="#5a2a10" opacity=".18"/><path d="M3.6 18h24.8l-2.4 8.4a3 3 0 0 1-2.9 2.2H8.9a3 3 0 0 1-2.9-2.2z" fill="#e8a35a"/><ellipse cx="16" cy="18" rx="12.4" ry="4.4" fill="#f7c97a"/><g fill="#d62b26"><circle cx="11" cy="17.4" r="2.2"/><circle cx="16.4" cy="19" r="2.4"/><circle cx="21.4" cy="17.2" r="2.1"/></g><path d="M8 13.4c1.6-2.6 4.4-4 8-4s6.4 1.4 8 4" stroke="#f7c97a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+ICON.muffin = '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="9" ry="2.2" fill="#5a2a10" opacity=".18"/><path d="M7.4 15h17.2l-1.6 10.4a2.6 2.6 0 0 1-2.6 2.2H11.6a2.6 2.6 0 0 1-2.6-2.2z" fill="#c58a4a"/><path d="M8.6 17.4h14.8M9.4 21h13.2M10.2 24.6h11.6" stroke="#a8702f" stroke-width="1.4" stroke-linecap="round"/><path d="M6.4 15c0-5 4.3-9 9.6-9s9.6 4 9.6 9z" fill="#ffb06a"/><circle cx="12" cy="11" r="1.6" fill="#ff8a3c"/><circle cx="18" cy="9.6" r="1.4" fill="#ffd08a"/><circle cx="20.4" cy="12.4" r="1.2" fill="#ff8a3c"/></svg>';
+ICON.donut = '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="10" ry="2.4" fill="#5a3a10" opacity=".18"/><circle cx="16" cy="16" r="11.4" fill="#e8a35a"/><circle cx="16" cy="16" r="11.4" fill="none" stroke="#c58a4a" stroke-width="1.6"/><circle cx="16" cy="16" r="7.6" fill="#ffd86b"/><circle cx="16" cy="16" r="3.4" fill="#ffffff" opacity=".95"/><g fill="#ff5f8f"><circle cx="11" cy="12" r="1.1"/><circle cx="19.4" cy="10.4" r="1"/><circle cx="22" cy="17" r="1.1"/><circle cx="12" cy="20.6" r="1"/><circle cx="17.6" cy="22.4" r="1.1"/></g><g fill="#3fc46a"><circle cx="14.4" cy="8.6" r=".9"/><circle cx="21" cy="13.4" r=".9"/><circle cx="10.6" cy="16.4" r=".9"/></g></svg>';
+ICON.bakery = '<svg viewBox="0 0 32 32"><path d="M3.4 17.6 16 4.8l12.6 12.8z" fill="#f7c97a" stroke="#e0a800" stroke-width="1.4" stroke-linejoin="round"/><rect x="6" y="17" width="20" height="10.4" rx="2" fill="#ffe9c9" stroke="#e0a800" stroke-width="1.4"/><rect x="13" y="20.4" width="6" height="7" rx="1" fill="#c58a4a"/><circle cx="16" cy="12.6" r="1.5" fill="#ff8a3c"/></svg>';
+ICON.crystal = '<svg viewBox="0 0 32 32"><path d="M16 3.2 24 12l-3.6 16.4h-8.8L8 12z" fill="#8fd8ff" stroke="#3fa9ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 3.2 18.8 12l-2.2 16.4h-1.4L13.2 12z" fill="#e8f7ff" opacity=".8"/></svg>';
+ICON.shard = '<svg viewBox="0 0 32 32"><path d="M16 4 22 13l-6 15-6-15z" fill="#ffd86b" stroke="#c98a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 4 18.4 13 16 28l-2.4-15z" fill="#fff3c4" opacity=".85"/></svg>';
 const EGG_ART = { sky: '#8fd8f5', yellow: '#ffe04a', pink: '#ff9aa6', mint: '#8fe8b6', lavender: '#c3aaff', twoTone: '#a9e4ff' };
 const UNLOCK_ART = {
   'Starter Egg': () => ICON.egg(EGG_ART.sky),
@@ -4033,9 +4233,19 @@ function updateQuestBadge() {
   el.textContent = ready;
   el.style.display = ready > 0 ? 'flex' : 'none';
 }
+const MILESTONES = [
+  { lv: 2, label: 'Stadium & Cottage #1' },
+  { lv: 3, label: "Tails' Tornado Plane" },
+  { lv: 4, label: 'Chao Bakery' },
+  { lv: 5, label: 'Crystal Cave & Cottage #2' },
+  { lv: 8, label: 'Champion Cup & Cottage #3' },
+];
 function renderQuestPanel() {
   const q = save.quests;
-  $('questPanel').innerHTML = q.active.map((id) => {
+  const next = MILESTONES.find((m) => save.lv < m.lv) || null;
+  const ms = `<div class="msHead">${next ? `Next unlock · LV ${next.lv} ${next.label}` : 'Every milestone unlocked — Champion of the garden'}</div>
+    <div class="msList">${MILESTONES.map((m) => `<div class="msRow ${save.lv >= m.lv ? 'on' : ''}"><b>LV ${m.lv}</b><span>${m.label}</span><em>${save.lv >= m.lv ? 'Done' : `${Math.max(0, m.lv - save.lv)} to go`}</em></div>`).join('')}</div>`;
+  $('questPanel').innerHTML = ms + q.active.map((id) => {
     const def = QUEST_POOL.find((d) => d.id === id);
     if (!def) return '';
     const cur = Math.min(q.prog[id] || 0, def.target), done = cur >= def.target;
@@ -4308,6 +4518,7 @@ const BUILDING_DEFS = {
   juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, maxOwned: 1, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
   orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, maxOwned: 1, blurb: 'Fill orders for rings', color: '#b98a52' },
   chaoCottage: { name: 'Chao Cottage', lv: 2, cost: 260, r: 4.5, cottage: true, maxOwned: 3, blurb: 'Housing · +2 Chao cap · fast rest', color: '#f2a6c6' },
+  chaoBakery: { name: 'Chao Bakery', lv: 4, cost: 340, r: 4.7, bake: true, maxOwned: 1, blurb: 'Bake high-value Chao treats', color: '#e8a35a' },
 };
 /* ---------- ownership limits (Township-style) ---------- */
 function ownedOf(type) { return save.buildings.filter((b) => b && b.type === type).length; }
@@ -4329,6 +4540,56 @@ const caveData = { id: 'cave', type: 'raceCave', x: CAVE.x, z: CAVE.z, rot: 0, t
 function lam(c, extra) { return new THREE.MeshLambertMaterial(Object.assign({ color: c, flatShading: true }, extra || {})); }
 function makeBuildingModel(type) {
   const g = new THREE.Group();
+  if (type === 'chaoBakery') {
+    // warm little bakery: cream walls, rounded frosting roof, scalloped awning, glowing oven
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.6, 0.5, 12), lam('#e8d3b4'));
+    base.position.y = 0.25; g.add(base);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.2, 5.2), lam('#ffe9c9'));
+    wall.position.y = 1.9; g.add(wall);
+    const roof = new THREE.Mesh(new THREE.SphereGeometry(4.3, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lam('#f7c97a'));
+    roof.scale.set(1.05, 0.72, 0.92); roof.position.y = 3.4; g.add(roof);
+    // frosting drips along the roof edge
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const drip = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), lam(i % 2 ? '#fff6e2' : '#ffe0f0'));
+      drip.position.set(Math.cos(a) * 4.0, 3.4, Math.sin(a) * 3.5);
+      drip.scale.y = 1.5; g.add(drip);
+    }
+    // scalloped awning over the door
+    for (let i = 0; i < 5; i++) {
+      const scallop = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.28, 10, 1, false, 0, Math.PI), lam(i % 2 ? '#ff9aa6' : '#ffffff'));
+      scallop.rotation.x = Math.PI / 2;
+      scallop.position.set(-1.9 + i * 0.95, 2.9, 2.72);
+      g.add(scallop);
+    }
+    const awnBar = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.22, 0.5), lam('#ff8a96'));
+    awnBar.position.set(0, 3.15, 2.72); g.add(awnBar);
+    // glowing oven window + door
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.3, 0.4), lam('#c58a4a'));
+    door.position.set(0, 1.6, 2.62); g.add(door);
+    const oven = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3), new THREE.MeshBasicMaterial({ color: '#ffb347' }));
+    oven.position.set(0, 1.45, 2.84); g.add(oven);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), lam('#8a5a30'));
+    knob.position.set(0.72, 1.5, 2.86); g.add(knob);
+    // side window with warm light
+    for (const sx of [-1, 1]) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ color: '#ffe9a8' }));
+      win.position.set(sx * 3.22, 2.1, 0.4); win.rotation.y = sx * Math.PI / 2; g.add(win);
+    }
+    // chimney with steam puffs
+    const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 2.6, 8), lam('#d9c3a4'));
+    chim.position.set(1.9, 4.4, -1.3); g.add(chim);
+    for (let i = 0; i < 3; i++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.5 + i * 0.16, 8, 6), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.36 - i * 0.07 }));
+      puff.position.set(1.9 + i * 0.35, 5.9 + i * 0.85, -1.3); g.add(puff);
+    }
+    // bread basket by the door
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 0.6, 9), lam('#c58a4a'));
+    basket.position.set(-2.1, 0.8, 2.5); g.add(basket);
+    const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), lam('#e8a35a'));
+    loaf.scale.set(1.3, 0.8, 1); loaf.position.set(-2.1, 1.2, 2.5); g.add(loaf);
+    return g;
+  }
   if (type === 'chaoCottage') {
     // rounded pastel shell hut: warm doorway, leaf roof trim, flowers, chimney puff
     const base = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.3, 0.5, 12), lam('#e8d3b4'));
@@ -4918,6 +5179,7 @@ function actPrimary(data) {
     else openBoardUI('plot', data);
     refreshActBar(data); return;
   }
+  if (def.bake) { openBoardUI('bakery', data); return; }
   if (def.craft) { openBoardUI('stand', data); return; }
   if (def.orders) { openBoardUI('board', data); return; }
   if (def.farm) {
@@ -5087,6 +5349,7 @@ function buildingTap(data) {
   selectBuilding(data);
   const def = BUILDING_DEFS[data.type] || {};
   if (def.plot) openBoardUI('plot', data);
+  else if (def.bake) openBoardUI('bakery', data);
   else if (def.craft) openBoardUI('stand', data);
   else if (def.orders) openBoardUI('board', data);
 }
@@ -5579,7 +5842,7 @@ function shopBuildCard(k) {
   if (k === 'orderBoard' && n >= 1) sub = 'Your order board is already out';
   return actBtn('build:' + k, d.color, buildArt(k), d.name, sub, d.cost + ' rings', d.lv, full, 'build:' + k, { n, max: mx, full });
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage };
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage, chaoBakery: () => ICON.bakery };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 let shopCat = null;
 const SHOP_CATS = [
@@ -5591,7 +5854,7 @@ const SHOP_CATS = [
 ];
 const SHOP_BUILDINGS = {
   plots: ['gardenPlot'],
-  buildings: ['chaoCottage', 'juiceStand', 'orderBoard', 'swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
+  buildings: ['chaoCottage', 'chaoBakery', 'juiceStand', 'orderBoard', 'swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
   toys: ['berryPatch', 'goldBerryPatch', 'toybox', 'hammock'],
 };
 function shopItems(cat) {
@@ -5795,6 +6058,11 @@ function syncAllBadges() {
       const key = 'craft:' + d.id;
       active.add(key);
       syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.2, d.z).clone(), () => openBoardUI('stand', d), ICON.juice);
+    }
+    if (d.type === 'chaoBakery' && save.bakeryQueue.some((q) => q.doneAt <= now)) {
+      const key = 'bake:' + d.id;
+      active.add(key);
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.8, d.z).clone(), () => openBoardUI('bakery', d), ICON.bakery);
     }
     if (d.type === 'orderBoard') {
       ensureOrders();
@@ -6903,11 +7171,33 @@ const TREAT_ART = {
 const TREAT_ICON = { juice: TREAT_ART.juice, swim: TREAT_ART.swim, speed: TREAT_ART.speed };
 Object.assign(PANTRY_ICON, { juice: TREAT_ICON.juice, swim: TREAT_ICON.swim, speed: TREAT_ICON.speed });
 const ORDER_KEYS = ['berry', 'peach', 'grain', 'fish'];
+/* ---------- Chao Bakery: second crafting building ---------- */
+const BAKERY_RECIPES = {
+  pie: { name: 'Berry Pie', need: { berry: 1, apple: 1 }, dur: 40, rings: 120, xp: 26, stat: 'swim', pts: 22, mood: 16, stam: 12, blurb: 'Swim + mood' },
+  muffin: { name: 'Peach Muffin', need: { peach: 1, grain: 1 }, dur: 55, rings: 170, xp: 34, stat: 'run', pts: 26, mood: 18, stam: 34, blurb: 'Run + stamina' },
+  donut: { name: 'Golden Donut', need: { grain: 1, berry: 1, peach: 1 }, dur: 75, rings: 260, xp: 48, stat: 'power', pts: 34, mood: 22, stam: 55, blurb: 'Power + big stamina' },
+};
+const BAKERY_ART = { pie: () => ICON.pie, muffin: () => ICON.muffin, donut: () => ICON.donut };
+const ITEM_VALUE = { berry: 14, peach: 14, grain: 20, fish: 26, apple: 16, juice: 55, swim: 60, speed: 60, pie: 95, muffin: 120, donut: 170 };
+Object.assign(GOOD_NAME, { apple: 'Apple', pie: 'Berry Pie', muffin: 'Peach Muffin', donut: 'Golden Donut' });
+Object.assign(PANTRY_ICON, { apple: ICON.fruit, pie: ICON.pie, muffin: ICON.muffin, donut: ICON.donut });
+function hasBakery() { return save.buildings.some((b) => b && b.type === 'chaoBakery'); }
+function bakeryStockOf(k) { return (save.bakeryStock && save.bakeryStock[k]) || 0; }
+/* ---------- Knuckles' Crystal Cave ---------- */
+const DRIVE_COLORS = { run: '#ff8a2a', swim: '#3fa9ff', power: '#ff4d5e', fly: '#a77bff' };
+function rollCaveGrid() {
+  const grid = [];
+  const stairs = Math.floor(Math.random() * 20);
+  for (let i = 0; i < 20; i++) grid.push({ dug: false, loot: null, n: 0, stairs: i === stairs });
+  return grid;
+}
+function defaultCave() { return { depth: 1, grid: rollCaveGrid(), digs: 0 }; }
 function orderLabel(k) { return GOOD_NAME[k] || 'Pantry item'; }
 function orderIcon(k) { return PANTRY_ICON[k] || TREAT_ICON[k] || PANTRY_ICON.treats; }
 function pantryHTML() {
   const treats = (save.treats.juice || 0) + (save.treats.swim || 0) + (save.treats.speed || 0);
-  const items = [['berry', 'Garden Berry', save.pantry.berry || 0], ['peach', 'Sun Peach', save.pantry.peach || 0], ['grain', 'Star Grain', save.pantry.grain || 0], ['fish', 'Fish', save.fishStock || 0], ['treats', 'Treats', treats]];
+  const items = [['berry', 'Garden Berry', save.pantry.berry || 0], ['peach', 'Sun Peach', save.pantry.peach || 0], ['grain', 'Star Grain', save.pantry.grain || 0], ['fish', 'Fish', save.fishStock || 0], ['apple', 'Apple', save.fruit || 0], ['treats', 'Treats', treats]];
+  if (hasBakery()) for (const k of BAKERY_KEYS) items.push([k, BAKERY_RECIPES[k].name, bakeryStockOf(k)]);
   return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" data-tip="${k}" role="button" tabindex="0">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
 }
 const TIP_INFO = {
@@ -6919,6 +7209,10 @@ const TIP_INFO = {
   juice: ['Berry Juice', 'Craft at the Juice Stand · 2 Garden Berries'],
   swim: ['Swim Snack', 'Craft at the Juice Stand · 1 Sun Peach + 1 Fish'],
   speed: ['Speed Shake', 'Craft at the Juice Stand · 2 Star Grain + 1 Berry'],
+  apple: ['Apple', 'Shake a fruit tree on the island'],
+  pie: ['Berry Pie', 'Bake at the Chao Bakery · 1 Garden Berry + 1 Apple'],
+  muffin: ['Peach Muffin', 'Bake at the Chao Bakery · 1 Sun Peach + 1 Star Grain'],
+  donut: ['Golden Donut', 'Bake at the Chao Bakery · Star Grain + Berry + Peach'],
 };
 let tipTimer = 0;
 function showTip(el, key) {
@@ -6943,12 +7237,22 @@ function hideTip() { const pop = $('tipPop'); if (pop) pop.classList.remove('sho
 
 function stockOf(k) {
   if (k === 'fish') return save.fishStock || 0;
+  if (k === 'apple') return save.fruit || 0;
   if (RECIPES[k]) return save.treats[k] || 0;
+  if (BAKERY_KEYS.indexOf(k) >= 0) return bakeryStockOf(k);
   return save.pantry[k] || 0;
 }
 function takeStock(k, n) {
   if (k === 'fish') { save.fishStock = Math.max(0, (save.fishStock || 0) - n); return; }
+  if (k === 'apple') {
+    const take = Math.min(n, save.fruit || 0);
+    save.fruit = Math.max(0, (save.fruit || 0) - take);
+    const m = fruitMix();
+    for (let i = 0; i < take; i++) for (const kind of ['round', 'berry', 'gold']) if (m[kind] > 0) { m[kind]--; break; }
+    return;
+  }
   if (RECIPES[k]) { save.treats[k] = Math.max(0, (save.treats[k] || 0) - n); return; }
+  if (BAKERY_KEYS.indexOf(k) >= 0) { save.bakeryStock[k] = Math.max(0, bakeryStockOf(k) - n); return; }
   save.pantry[k] = Math.max(0, (save.pantry[k] || 0) - n);
 }
 function canCraft(key) {
@@ -7210,19 +7514,64 @@ function feedTreat(chId, key) {
   persist(); updateHUD();
 }
 
+/* ---------- Chao Bakery queue ---------- */
+function canBake(key) {
+  const r = BAKERY_RECIPES[key];
+  return !!r && Object.entries(r.need).every(([k, n]) => stockOf(k) >= n);
+}
+function bakeStart(key) {
+  const r = BAKERY_RECIPES[key];
+  if (!r || !hasBakery()) return;
+  if (save.bakeryQueue.length >= 3) { toast('All 3 oven slots are busy'); return; }
+  if (!canBake(key)) { toast('Missing ingredients — harvest crops or shake an apple tree'); return; }
+  for (const [k, n] of Object.entries(r.need)) takeStock(k, n);
+  save.bakeryQueue.push({ id: 'q' + Date.now().toString(36) + ((Math.random() * 99) | 0), recipe: key, doneAt: Date.now() + r.dur * 1000 });
+  persist(); updateHUD();
+  toast(`${r.name} is in the oven`);
+}
+function collectBake(id) {
+  const i = save.bakeryQueue.findIndex((q) => q.id === id);
+  if (i < 0) return;
+  const q = save.bakeryQueue[i];
+  if (q.doneAt > Date.now()) return;
+  const r = BAKERY_RECIPES[q.recipe];
+  save.bakeryQueue.splice(i, 1);
+  save.bakeryStock[q.recipe] = bakeryStockOf(q.recipe) + 1;
+  addRings(r.rings); gainXP(r.xp);
+  persist(); updateHUD();
+  toast(`+1 ${r.name} · +${r.rings} rings · +${r.xp} XP`);
+}
+function feedBake(chId, key) {
+  const ch = chaos.find((c) => c.id === chId);
+  const r = BAKERY_RECIPES[key];
+  if (!ch || !r || bakeryStockOf(key) <= 0) return;
+  save.bakeryStock[key]--;
+  addStat(ch, r.stat, r.pts);
+  ch.data.happy = clamp(ch.data.happy + r.mood, 0, 100);
+  ch.data.hunger = clamp(ch.data.hunger - 16, 0, 100);
+  ch.data.stam = clamp((typeof ch.data.stam === 'number' ? ch.data.stam : 100) + r.stam, 0, 100);
+  ch.happyT = 2.8; happyHop(ch, true);
+  popHearts(ch.root.position.x, ch.root.position.y + 5, ch.root.position.z, 4);
+  popSparkles(ch.root.position.x, ch.root.position.y + 3.6, ch.root.position.z, 10, '#ffe9a8');
+  gainXP(Math.round(r.xp * 0.6)); questEvent('feed');
+  toast(`${ch.name} loved the ${r.name}! +${r.pts} ${statLabel(r.stat)} · stamina +${r.stam}`);
+  persist(); updateHUD();
+}
+
 /* ---------- orders ---------- */
 function makeOrder() {
   const now = Date.now();
   const pool = ORDER_KEYS.filter((k) => !CROPS[k] || save.lv >= CROPS[k].lv);
+  if (hasBakery()) pool.push('pie', 'muffin', 'donut');
   if (!pool.length) pool.push('berry');
   const items = [];
   const count = Math.random() < 0.5 ? 1 : 2;
   for (let i = 0; i < count; i++) {
     const k = pool.splice((Math.random() * pool.length) | 0, 1)[0];
-    const cap = k === 'berry' || k === 'peach' ? 3 : 2;
+    const cap = ITEM_VALUE[k] >= 90 ? 1 : (k === 'berry' || k === 'peach' ? 3 : 2);
     items.push({ k, n: 1 + ((Math.random() * cap) | 0) });
   }
-  const value = items.reduce((a, it) => a + it.n * (it.k === 'berry' || it.k === 'peach' ? 14 : it.k === 'grain' ? 20 : it.k === 'fish' ? 26 : 55), 0);
+  const value = items.reduce((a, it) => a + it.n * (ITEM_VALUE[it.k] || 20), 0);
   return { id: 'o' + now.toString(36) + ((Math.random() * 99) | 0), items, rings: Math.round(value * (1.1 + Math.random() * 0.5)), xp: Math.round(value * 0.35) };
 }
 let ordersClean = false;
@@ -7233,7 +7582,7 @@ function ensureOrders() {
     // one-time migration: drop saved orders that carry unknown or malformed ingredients
     save.orders = save.orders.filter((o) => {
       if (!o || typeof o !== 'object' || !Array.isArray(o.items) || !o.items.length) return false;
-      if (!o.items.every((it) => it && ORDER_KEYS.includes(it.k) && Number(it.n) > 0)) return false;
+      if (!o.items.every((it) => it && (ORDER_KEYS.includes(it.k) || BAKERY_KEYS.indexOf(it.k) >= 0) && Number(it.n) > 0)) return false;
       o.items = o.items.map((it) => ({ k: it.k, n: Math.max(1, Math.round(Number(it.n))) }));
       o.rings = Number(o.rings) > 0 ? Math.round(Number(o.rings)) : 40;
       o.xp = Number(o.xp) > 0 ? Math.round(Number(o.xp)) : 15;
@@ -7340,6 +7689,43 @@ function renderBoard() {
     $('boardBody').innerHTML = harvest + rows;
     return;
   }
+  if (c.kind === 'bakery') {
+    const q = save.bakeryQueue;
+    $('boardTitle').textContent = 'Chao Bakery';
+    $('boardSub').textContent = 'Bake crops and apples into big-value treats for your Chao!';
+    const stock = pantryHTML();
+    const slotsLine = `<div class="bslots">${q.length}/3 oven slots busy</div>`;
+    const slots = q.map((sl) => {
+      const r = BAKERY_RECIPES[sl.recipe];
+      if (!r) return '';
+      const left = Math.max(0, sl.doneAt - now);
+      const pct = clamp(100 - (left / (r.dur * 1000)) * 100, 0, 100);
+      return `<div class="brow"><span class="ic">${BAKERY_ART[sl.recipe]()}</span>
+        <span class="meta"><b>${r.name}</b><span>${left > 0 ? fmtTime(left) + ' left' : 'Ready to collect'}</span><span class="bar"><i style="width:${pct.toFixed(0)}%"></i></span></span>
+        <button data-bakecollect="${sl.id}" ${left > 0 ? 'disabled' : ''}>${left > 0 ? 'Baking' : 'Collect'}</button></div>`;
+    }).join('');
+    const recipes = Object.entries(BAKERY_RECIPES).map(([k, r]) => {
+      const pills = Object.entries(r.need).map(([n, qty]) => {
+        const have = stockOf(n), ok = have >= qty;
+        return `<span class="ing ${ok ? 'ok' : 'short'}" title="${orderLabel(n)} — ${have} owned, ${qty} needed">${orderIcon(n)}<b>${Math.min(have, qty)}/${qty}</b></span>`;
+      }).join('');
+      const ok = canBake(k) && q.length < 3;
+      return `<div class="brow"><span class="ic">${BAKERY_ART[k]()}</span>
+        <span class="meta"><b>${r.name} ×${bakeryStockOf(k)}</b><span class="ingline">${pills}</span><span>${r.dur}s · ${r.blurb} · +${r.rings} rings</span></span>
+        <button data-bake="${k}" ${ok ? '' : 'disabled'}>Bake</button></div>`;
+    }).join('');
+    const chaoRow = chaos.length
+      ? `<div class="bstock">Feed a treat to:</div><div class="bchao">${chaos.map((ch) => {
+          const art = chaoPortrait(ch);
+          return `<button data-sel="${ch.id}" class="${c.sel === ch.id ? 'on' : ''}">${art ? `<img src="${art}" alt="">` : ''}<span>${ch.name}</span></button>`;
+        }).join('')}</div>`
+      : '<div class="bstock">Hatch a Chao to feed treats.</div>';
+    const feeds = Object.entries(BAKERY_RECIPES).map(([k, r]) => `<div class="brow"><span class="ic">${BAKERY_ART[k]()}</span>
+      <span class="meta"><b>${r.name} ×${bakeryStockOf(k)}</b><span>+${r.pts} ${statLabel(r.stat)} · +${r.mood} mood · stamina +${r.stam}</span></span>
+      <button data-feedbake="${k}" ${bakeryStockOf(k) > 0 && c.sel ? '' : 'disabled'}>Feed</button></div>`).join('');
+    $('boardBody').innerHTML = stock + slotsLine + slots + recipes + chaoRow + feeds;
+    return;
+  }
   if (c.kind === 'stand') {
     const d = c.data;
     d.craft = d.craft || [];
@@ -7405,6 +7791,9 @@ $('boardBody').addEventListener('click', (e) => {
   const d = boardCtx.data;
   if (b.dataset.plant) plantCrop(d, b.dataset.plant);
   else if (b.dataset.harvest) harvestPlot(d);
+  else if (b.dataset.bake) bakeStart(b.dataset.bake);
+  else if (b.dataset.bakecollect) collectBake(b.dataset.bakecollect);
+  else if (b.dataset.feedbake) feedBake(boardCtx.sel, b.dataset.feedbake);
   else if (b.dataset.craft) startCraft(d, b.dataset.craft);
   else if (b.dataset.collect) collectCraft(d, b.dataset.collect);
   else if (b.dataset.feed) feedTreat(boardCtx.sel, b.dataset.feed);
@@ -7565,6 +7954,19 @@ for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chao
 $('zGo').addEventListener('click', () => { if (zoneOpen) unlockZone(zoneOpen); });
 $('zClose').addEventListener('click', closeZoneUI);
 $('zoneModal').addEventListener('click', (e) => { if (e.target === $('zoneModal')) closeZoneUI(); });
+$('caveShut').addEventListener('click', closeCaveUI);
+$('caveClose').addEventListener('click', closeCaveUI);
+$('cave').addEventListener('click', (e) => { if (e.target === $('cave')) closeCaveUI(); });
+$('caveGrid').addEventListener('click', (e) => {
+  const dig = e.target.closest('[data-dig]');
+  if (dig && !dig.disabled) { digCaveTile(+dig.dataset.dig); return; }
+  if (e.target.closest('[data-descend]')) caveDescend();
+});
+$('caveDrives').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-drive]');
+  if (b && !b.disabled) applyCaveDrive(b.dataset.drive);
+});
+$('caveFuse').addEventListener('click', fuseRareEgg);
 $('planeShut').addEventListener('click', closePlaneUI);
 $('planeClose').addEventListener('click', closePlaneUI);
 $('plane').addEventListener('click', (e) => { if (e.target === $('plane')) closePlaneUI(); });
