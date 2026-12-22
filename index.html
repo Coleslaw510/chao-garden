@@ -1127,6 +1127,186 @@
   .pTools .pcrate { padding: 5px 9px; }
   .pTools .pcrate b { font-size: 11px; color: #d9f2ff; }
   .pTools .pcrate span { color: #ffffff; }
+  /* ================= Clash-style Shop + corner utility buttons ================= */
+  #shopBtn {
+    position: fixed; right: calc(14px + var(--sr)); bottom: calc(12px + var(--sb));
+    width: 88px; height: 84px; border-radius: 20px; z-index: 6; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-family: inherit; font-weight: 800; font-size: 12.5px; letter-spacing: 1.6px; color: #4a2c00; cursor: pointer;
+    background: linear-gradient(180deg, #ffeaa2 0%, #f9c33f 44%, #dd8808 100%);
+    border: 2.5px solid #fff6cf;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -3px 0 rgba(150,80,0,0.32), 0 5px 0 #a35f00, 0 11px 20px rgba(6,30,60,0.42);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+    transition: transform 0.1s ease;
+  }
+  #shopBtn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 2px 0 #a35f00, 0 5px 10px rgba(6,30,60,0.42); }
+  #shopBtn svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 1px rgba(90,50,0,0.35)); }
+  #cornerBtns {
+    position: fixed; right: calc(14px + var(--sr)); bottom: calc(104px + var(--sb)); z-index: 6;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .cBtn {
+    width: 40px; height: 40px; border-radius: 12px; padding: 0; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(208,234,252,0.86));
+    border: 1.5px solid #ffffff;
+    box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #8fbcd8, 0 6px 12px rgba(6,30,60,0.28);
+    color: #1f4a7a;
+  }
+  .cBtn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 #8fbcd8; }
+  .cBtn svg { width: 21px; height: 21px; }
+
+  /* ---------------- Shop overlay ---------------- */
+  #shop {
+    position: fixed; inset: 0; z-index: 34; display: none; align-items: center; justify-content: center;
+    padding: calc(6px + var(--st)) calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
+    background: radial-gradient(circle at 50% 24%, rgba(46,132,208,0.55), rgba(5,22,44,0.8));
+    -webkit-backdrop-filter: blur(7px) saturate(1.2); backdrop-filter: blur(7px) saturate(1.2);
+  }
+  #shop.show { display: flex; }
+  .shopShell {
+    position: relative; width: min(1020px, 100%); height: 100%; max-height: 100%;
+    display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
+    background: linear-gradient(180deg, #3aa0e6 0%, #1f6cbb 42%, #14508f 100%);
+    border: 2.5px solid rgba(186,236,255,0.9);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 18px 46px rgba(4,20,44,0.62);
+  }
+  .shopHead {
+    position: relative; flex: none; height: 42px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #63c2f7 0%, #2f88d4 55%, #2068b4 100%);
+    border-bottom: 2px solid rgba(8,40,80,0.4);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.6);
+  }
+  .shopHead h2 {
+    margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 2.6px; color: #ffffff;
+    text-shadow: 0 2px 0 #11457e, 0 0 12px rgba(180,232,255,0.6);
+  }
+  .shopX {
+    position: absolute; right: 7px; top: 5px; width: 32px; height: 32px; padding: 0; cursor: pointer;
+    border-radius: 10px; font-family: inherit; font-size: 21px; font-weight: 800; line-height: 1; color: #ffffff;
+    background: linear-gradient(180deg, #ff7c68 0%, #ec3b26 55%, #c22012 100%);
+    border: 2px solid #ffd4c8;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 3px 0 #8d1a0e;
+    text-shadow: 0 1px 1px rgba(90,10,0,0.6);
+  }
+  .shopX:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 1px 0 #8d1a0e; }
+  .shopBackBtn {
+    position: absolute; left: 7px; top: 5px; width: 46px; height: 32px; padding: 0 0 2px; cursor: pointer;
+    display: none; align-items: center; justify-content: center; border-radius: 10px;
+    font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1; color: #4a2c00;
+    background: linear-gradient(180deg, #ffeaa2, #f7bd35 55%, #d98707);
+    border: 2px solid #fff6cf;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.75), 0 3px 0 #a35f00;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .shopBackBtn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.75), 0 1px 0 #a35f00; }
+  .shopBody { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 9px 11px 8px; }
+  .shopGrid {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(104px, 1fr));
+    gap: 9px; height: 100%;
+  }
+  .sCat {
+    position: relative; overflow: hidden; padding: 0; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; border-radius: 15px;
+    border: 2.5px solid #d6f2ff;
+    background: radial-gradient(circle at 50% 40%, #ccf4ff 0%, #8ad6f8 34%, #45a3e2 68%, #2a76be 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 4px 0 #1a5c9c, 0 9px 16px rgba(4,24,50,0.36);
+    transition: transform 0.1s ease;
+  }
+  .sCat:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 1px 0 #1a5c9c; }
+  .sCat::before {
+    content: ''; position: absolute; left: -30%; top: -60%; width: 160%; height: 190%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.22) 0deg 4deg, rgba(255,255,255,0) 4deg 13deg);
+    animation: sunSpin 26s linear infinite; pointer-events: none;
+  }
+  @keyframes sunSpin { to { transform: rotate(360deg); } }
+  .sCat .art {
+    position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 6px 8px 30px;
+  }
+  .sCat .art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(4,30,60,0.45)); }
+  .sCat .art .artFallback svg { width: 54px; height: 54px; }
+  .sCat .ribbon {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 27px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; color: #402600;
+    background: linear-gradient(180deg, #fff0b4 0%, #ffd45e 40%, #eea41c 78%, #cf8506 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), inset 0 -2px 0 rgba(140,80,0,0.28), 0 -2px 6px rgba(0,0,0,0.22);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .itemGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start; }
+  .itemCard {
+    position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 13px;
+    background: linear-gradient(180deg, #f4fcff 0%, #d6efff 62%, #bde3fb 100%);
+    border: 2px solid #ffffff;
+    box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #8fbfdd, 0 6px 12px rgba(4,24,50,0.26);
+  }
+  .itemCard .icArt {
+    height: 66px; display: flex; align-items: center; justify-content: center; padding: 3px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e2f6ff 55%, #c2e6fb 100%);
+  }
+  .itemCard .icArt img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(6,32,64,0.35)); }
+  .itemCard .icArt .artFallback svg { width: 40px; height: 40px; }
+  .itemCard .icName { padding: 4px 6px 0; font-size: 11.5px; font-weight: 800; line-height: 1.15; color: #143563; }
+  .itemCard .icOwn { padding: 1px 6px 0; font-size: 9.5px; font-weight: 700; color: #527191; letter-spacing: 0.2px; }
+  .itemCard .icBuy {
+    margin: 5px 5px 5px; height: 27px; border-radius: 9px; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 11.5px; font-weight: 800; color: #402600;
+    background: linear-gradient(180deg, #fff0b4 0%, #ffd45e 45%, #eea41c 100%);
+    border: 1.5px solid #fff6cf; box-shadow: 0 2px 0 #b67306;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .itemCard .icBuy:active { transform: translateY(2px); box-shadow: 0 0 0 #b67306; }
+  .itemCard .icBuy svg { width: 13px; height: 13px; }
+  .itemCard.locked .icArt { filter: grayscale(0.55) brightness(0.94); }
+  .itemCard.locked .icName { color: #4a6a8c; }
+  .itemCard .icBuy:disabled { cursor: default; color: #4a5f74; background: linear-gradient(180deg, #e2edf6, #c3d5e4 60%, #a8bfd2); border-color: #f0f8ff; box-shadow: 0 2px 0 #7d97ab; text-shadow: none; }
+  .itemCard.maxed .icBuy:disabled { color: #7a4a00; background: linear-gradient(180deg, #ffe7a8, #f0c368 60%, #d9a63f); box-shadow: 0 2px 0 #a3771f; }
+  .itemDiv {
+    grid-column: 1 / -1; margin: 4px 0 0; padding: 3px 2px; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 1.1px; text-transform: uppercase; color: #cfeaff; text-shadow: 0 1px 0 rgba(8,40,80,0.6);
+  }
+  .shopFoot {
+    flex: none; height: 38px; display: flex; align-items: center; justify-content: center; gap: 16px;
+    background: linear-gradient(180deg, #17558f 0%, #0d3a6c 100%);
+    border-top: 2px solid rgba(180,232,255,0.45);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.12);
+  }
+  .sfItem { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #dff4ff; }
+  .sfItem svg { width: 17px; height: 17px; }
+  .sfItem b { color: #ffe89a; font-variant-numeric: tabular-nums; }
+
+  /* ---------------- Chao list / move roster ---------------- */
+  #roster {
+    position: fixed; inset: 0; z-index: 23; display: none; align-items: center; justify-content: center;
+    padding: 14px; background: rgba(8,30,58,0.5);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #roster.show { display: flex; }
+  .rosCard {
+    position: relative; width: min(430px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+    padding: 13px 13px 11px; border-radius: 20px;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 34%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 18px 44px rgba(6,30,60,0.55);
+  }
+  .rosCard h3 { margin: 0 0 2px; font-size: 16.5px; font-weight: 800; letter-spacing: 0.6px; color: #ffffff; text-shadow: 0 2px 0 rgba(8,44,92,0.5); }
+  .rosSub { margin: 0 0 9px; font-size: 11px; font-weight: 600; color: #d8f2ff; }
+  .rosList { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
+
+  @media (max-height: 430px) {
+    #shopBtn { width: 76px; height: 72px; font-size: 11.5px; }
+    #shopBtn svg { width: 30px; height: 30px; }
+    #cornerBtns { bottom: calc(92px + var(--sb)); gap: 5px; }
+    .cBtn { width: 36px; height: 36px; border-radius: 11px; }
+    .cBtn svg { width: 19px; height: 19px; }
+    .shopHead { height: 38px; }
+    .shopHead h2 { font-size: 15.5px; }
+    .sCat .ribbon { height: 24px; font-size: 11.5px; }
+    .shopFoot { height: 34px; gap: 12px; }
+    .sfItem { font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -1154,10 +1334,16 @@
 
 <div id="rotateHint">Turn your phone sideways for the full garden</div>
 
-<button id="menuBtn" aria-label="Menu">
-  <svg viewBox="0 0 34 34" fill="none" stroke="#2a5a8a" stroke-width="2.6"><rect x="3" y="3" width="11.5" height="11.5" rx="3.2"/><rect x="19.5" y="3" width="11.5" height="11.5" rx="3.2"/><rect x="3" y="19.5" width="11.5" height="11.5" rx="3.2"/><rect x="19.5" y="19.5" width="11.5" height="11.5" rx="3.2"/></svg>
-  Menu
+<button id="shopBtn" aria-label="Shop">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.6 11.2h18.8l-1.7 15.4a3.1 3.1 0 0 1-3.1 2.7h-9.2a3.1 3.1 0 0 1-3.1-2.7z" fill="#fffbe8" stroke="#8a5a00" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.4 11.2V9.3a4.6 4.6 0 0 1 9.2 0v1.9" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/><path d="M16 16.4v7.4M12.6 19.3h6.8" stroke="#e08a0c" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <span>SHOP</span>
 </button>
+<div id="cornerBtns">
+  <button class="cBtn" id="menuOpen" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4a7a" stroke-width="2.1" stroke-linejoin="round"><rect x="3" y="3" width="7.6" height="7.6" rx="2.2"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2.2"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2.2"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2.2"/></svg></button>
+  <button class="cBtn" id="moveOpen" aria-label="Move mode"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4a7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-2.6 2.6M12 3l2.6 2.6M12 21l-2.6-2.6M12 21l2.6-2.6M3 12l2.6-2.6M3 12l2.6 2.6M21 12l-2.6-2.6M21 12l-2.6 2.6"/></svg></button>
+  <button class="cBtn" id="chaoOpen" aria-label="Chao list"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4a7a" stroke-width="2" stroke-linejoin="round"><path d="M12 3.4c3.6 0 6.4 2.9 6.4 6.6 0 2.4-1 3.6-1 5.2 0 1.4.9 2.1.9 3.1 0 1.3-1.2 2.3-2.8 2.3H8.5c-1.6 0-2.8-1-2.8-2.3 0-1 .9-1.7.9-3.1 0-1.6-1-2.8-1-5.2 0-3.7 2.8-6.6 6.4-6.6z"/><circle cx="9.6" cy="10.4" r="1.15" fill="#1f4a7a" stroke="none"/><circle cx="14.4" cy="10.4" r="1.15" fill="#1f4a7a" stroke="none"/></svg></button>
+  <button class="cBtn" id="setTop" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4a7a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
 
 <button id="questBtn">Quests <span class="cnt" id="questCount" style="display:none">0</span></button>
 <div id="questPanel"></div>
@@ -1215,6 +1401,28 @@
   <h3 id="boardTitle">Garden Plot</h3>
   <p id="boardSub">Plant a crop and come back when it is ripe.</p>
   <div id="boardBody"></div>
+</div></div>
+
+<div id="shop" aria-hidden="true"><div class="shopShell">
+  <header class="shopHead">
+    <button id="shopBackBtn" class="shopBackBtn" aria-label="Back">&#8249;</button>
+    <h2 id="shopTitle">SHOP</h2>
+    <button id="shopX" class="shopX" aria-label="Close">&times;</button>
+  </header>
+  <div id="shopBody" class="shopBody"></div>
+  <footer class="shopFoot">
+    <span class="sfItem"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#ffe89a" stroke-width="5.5"/><circle cx="16" cy="16" r="11" fill="none" stroke="#f7b733" stroke-width="3.4"/></svg><b id="sfRings">0</b></span>
+    <span class="sfItem"><svg viewBox="0 0 32 32"><circle cx="15" cy="19" r="9.5" fill="#ff5a2a" stroke="#ffd0b8" stroke-width="2"/><path d="M16 9 Q17 5 19 4" stroke="#6b3d12" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><b id="sfFruit">0</b></span>
+    <span class="sfItem"><svg viewBox="0 0 32 32"><path d="M7 26L20 13" stroke="#c08a4e" stroke-width="4" stroke-linecap="round"/><path d="M18 7c2-2 5-2.6 7.6-1.6l-3 5.4z" fill="#dfe9f2" stroke="#9fb6ca" stroke-width="1.4" stroke-linejoin="round"/></svg><b id="sfTools">0</b></span>
+    <span class="sfItem"><svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="8.5" fill="#cdefff" stroke="#ffffff" stroke-width="2"/><path d="M11 9.5c0-3 2.2-5.2 5-5.2s5 2.2 5 5.2" fill="#cdefff" stroke="#ffffff" stroke-width="2"/><circle cx="13" cy="16" r="1.5" fill="#1f4a7a"/><circle cx="19" cy="16" r="1.5" fill="#1f4a7a"/></svg><b id="sfChao">0 / 2</b></span>
+  </footer>
+</div></div>
+
+<div id="roster"><div class="rosCard">
+  <button id="rosClose" class="rclose" aria-label="Close">&times;</button>
+  <h3 id="rosTitle">Chao List</h3>
+  <p class="rosSub" id="rosSub">Tap a Chao to inspect it</p>
+  <div class="rosList" id="rosList"></div>
 </div></div>
 
 <div id="settings"><div class="setCard">
@@ -4519,6 +4727,10 @@ const BUILDING_DEFS = {
   orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, maxOwned: 1, blurb: 'Fill orders for rings', color: '#b98a52' },
   chaoCottage: { name: 'Chao Cottage', lv: 2, cost: 260, r: 4.5, cottage: true, maxOwned: 3, blurb: 'Housing · +2 Chao cap · fast rest', color: '#f2a6c6' },
   chaoBakery: { name: 'Chao Bakery', lv: 4, cost: 340, r: 4.7, bake: true, maxOwned: 1, blurb: 'Bake high-value Chao treats', color: '#e8a35a' },
+  flowerBed: { name: 'Flower Bed', lv: 1, cost: 45, r: 2.6, maxOwned: 8, decor: true, blurb: 'Blooms & colour for the lawn', color: '#ff8fbe' },
+  lantern: { name: 'Garden Lantern', lv: 2, cost: 65, r: 2, maxOwned: 8, decor: true, blurb: 'A warm glow after sunset', color: '#ffd98a' },
+  bench: { name: 'Park Bench', lv: 2, cost: 80, r: 2.8, maxOwned: 6, decor: true, blurb: 'A quiet spot to rest', color: '#c98a52' },
+  rockGarden: { name: 'Rock Garden', lv: 1, cost: 55, r: 2.8, maxOwned: 8, decor: true, blurb: 'Mossy stones & raked sand', color: '#a9b2ba' },
 };
 /* ---------- ownership limits (Township-style) ---------- */
 function ownedOf(type) { return save.buildings.filter((b) => b && b.type === type).length; }
@@ -4770,6 +4982,66 @@ function makeBuildingModel(type) {
       pin.position.set(-1.35 + i * 1.35, 3.85, 0.28); g.add(pin);
     }
     g.scale.setScalar(1.4);
+  } else if (type === 'flowerBed') {
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.6, 0.5, 16), lam('#8a5a34'));
+    soil.position.y = 0.25; g.add(soil);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.2, 8, 22).rotateX(-Math.PI / 2), lam('#c9a06a'));
+    rim.position.y = 0.52; g.add(rim);
+    const cols = ['#ff6f9c', '#ffd23a', '#8fd8ff', '#c3aaff', '#ff9a5a'];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2, rad = 0.7 + (i % 3) * 0.6;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.85, 5), lam('#4f9a3a'));
+      stem.position.set(Math.cos(a) * rad, 0.85, Math.sin(a) * rad); g.add(stem);
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.3, 9, 7), lam(cols[i % cols.length]));
+      bloom.position.set(Math.cos(a) * rad, 1.32, Math.sin(a) * rad); bloom.scale.y = 0.78; g.add(bloom);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), lam('#fff3b0'));
+      core.position.set(Math.cos(a) * rad, 1.42, Math.sin(a) * rad); g.add(core);
+    }
+  } else if (type === 'lantern') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.8, 0.42, 10), lam('#6a7d8c'));
+    base.position.y = 0.21; g.add(base);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 3.4, 8), lam('#3f4d5a'));
+    post.position.y = 2; g.add(post);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1, 0.14, 0.14), lam('#3f4d5a'));
+    arm.position.set(0.45, 3.62, 0); g.add(arm);
+    const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.44, 0.95, 6), lam('#4a5a68'));
+    cage.position.set(0.85, 3.06, 0); g.add(cage);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a0' }));
+    lamp.position.set(0.85, 3.06, 0); g.add(lamp);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.42, 6), lam('#3f4d5a'));
+    cap.position.set(0.85, 3.7, 0); g.add(cap);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 9), new THREE.MeshBasicMaterial({ color: '#ffe9a0', transparent: true, opacity: 0.22, depthWrite: false }));
+    glow.position.set(0.85, 3.06, 0); g.add(glow);
+  } else if (type === 'bench') {
+    const wood = lam('#c98a52'), dark = lam('#8a5a30');
+    for (const sx of [-1.5, 1.5]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.32), dark);
+      leg.position.set(sx, 0.55, 0.3); g.add(leg);
+      const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.32), dark);
+      leg2.position.set(sx, 0.55, -0.34); g.add(leg2);
+      const backPost = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.6, 0.26), dark);
+      backPost.position.set(sx, 1.5, -0.62); g.add(backPost);
+      const armRest = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 1.3), wood);
+      armRest.position.set(sx, 1.85, -0.05); g.add(armRest);
+    }
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 1.5), wood);
+    seat.position.y = 1.2; g.add(seat);
+    for (let i = 0; i < 2; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.28, 0.34), wood);
+      slat.position.set(0, 1.78 + i * 0.46, -0.66); g.add(slat);
+    }
+  } else if (type === 'rockGarden') {
+    const sand = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.62, 0.34, 14), lam('#d8cfae'));
+    sand.position.y = 0.17; g.add(sand);
+    const rocks = [[-0.9, 0.72, 0.2, 0.9], [0.75, 0.6, 0.55, 0.72], [0.3, 0.48, -0.9, 0.56], [-0.5, 0.4, -1.15, 0.42], [1.3, 0.4, -0.35, 0.44]];
+    for (const rk of rocks) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rk[3], 0), lam('#a9b2ba'));
+      rock.position.set(rk[0], rk[1], rk[2]);
+      rock.rotation.set(rk[2], rk[0], rk[1]);
+      rock.scale.y = 0.86; g.add(rock);
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(rk[3] * 0.6, 8, 6), lam('#7fb04a'));
+      moss.position.set(rk[0], rk[1] + rk[3] * 0.48, rk[2]); moss.scale.y = 0.42; g.add(moss);
+    }
   }
   g.traverse((o) => { if (o.isMesh && !o.geometry.attributes.color) { const n = o.geometry.attributes.position.count; o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); } });
   return g;
@@ -5159,6 +5431,7 @@ function actPrimaryLabel(data) {
   if (def.orders) return 'Orders';
   if (def.farm) return (data.fruitReadyAt || 0) <= now ? 'Harvest' : fmtTime((data.fruitReadyAt || now) - now);
   if (data.task) return data.task.endAt <= now ? 'Collect' : 'Cheer';
+  if (def.decor) return 'Admire';
   return 'Train';
 }
 function refreshActBar(data) {
@@ -5168,7 +5441,7 @@ function refreshActBar(data) {
   $('abName').textContent = def.name;
   $('abEff').textContent = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s`
     : def.plot ? 'Crops & pantry' : def.craft ? 'Chao Treats' : def.orders ? 'Rings & XP'
-    : def.gold ? 'Gold berries' : 'Berries';
+    : def.gold ? 'Gold berries' : def.decor ? 'Decoration' : 'Berries';
   $('abActLabel').textContent = actPrimaryLabel(data);
 }
 function actPrimary(data) {
@@ -5190,7 +5463,16 @@ function actPrimary(data) {
     if (data.task.endAt <= now) claimTask(data); else cheerTask(data);
     refreshActBar(data); return;
   }
+  if (def.decor) { cheerDecor(data); return; }
   openPicker(data);
+}
+function cheerDecor(data) {
+  const v = buildingViews.get(data.id);
+  data.rot = (data.rot || 0) + Math.PI / 6;
+  if (v) v.group.rotation.y = data.rot;
+  popHearts(data.x, groundY(data.x, data.z) + 3.2, data.z, 2);
+  persist();
+  toast(`${BUILDING_DEFS[data.type].name} looks lovely`);
 }
 $('actBar').addEventListener('click', (e) => {
   const b = e.target.closest('[data-ab]');
@@ -5842,7 +6124,7 @@ function shopBuildCard(k) {
   if (k === 'orderBoard' && n >= 1) sub = 'Your order board is already out';
   return actBtn('build:' + k, d.color, buildArt(k), d.name, sub, d.cost + ' rings', d.lv, full, 'build:' + k, { n, max: mx, full });
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage, chaoBakery: () => ICON.bakery };
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage, chaoBakery: () => ICON.bakery, flowerBed: () => ICON.sprout, lantern: () => ICON.star, bench: () => ICON.toybox, rockGarden: () => ICON.star };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 let shopCat = null;
 const SHOP_CATS = [
@@ -5921,6 +6203,211 @@ const TABS = {
       ${shopList(shopCat)}`;
   },
 };
+/* =====================================================================
+   SHOP — Clash-style 3x2 category grid built on real 3D thumbnails
+   ===================================================================== */
+const SHOP_CARDS = [
+  { id: 'eggs', name: 'Eggs', art: 'cat:eggs' },
+  { id: 'garden', name: 'Garden', art: 'cat:garden' },
+  { id: 'buildings', name: 'Buildings', art: 'cat:buildings' },
+  { id: 'toys', name: 'Toys', art: 'cat:toys' },
+  { id: 'decor', name: 'Decor', art: 'cat:decor' },
+  { id: 'tools', name: 'Tools & Treats', art: 'cat:tools' },
+];
+const SHOP_GROUPS = {
+  garden: ['gardenPlot', 'berryPatch', 'goldBerryPatch'],
+  buildings: ['juiceStand', 'chaoBakery', 'chaoCottage', 'orderBoard'],
+  toys: ['hammock', 'toybox', 'swimFloat', 'flyHoop', 'runHurdle', 'powerBench'],
+  decor: ['flowerBed', 'lantern', 'bench', 'rockGarden'],
+};
+const SHOP_FALLBACK = {
+  eggs: () => ICON.egg(EGG_ART.sky), garden: () => ICON.sprout, buildings: () => ICON.bakery,
+  toys: () => ICON.toybox, decor: () => ICON.star, tools: () => TOOL_ICONS.axe,
+};
+function shopToolTotal() {
+  const t = save.tools || {};
+  return (t.axe || 0) + (t.shovel || 0) + (t.bolt || 0) + (t.pickaxe || 0);
+}
+function shopBuildItem(k) {
+  const d = BUILDING_DEFS[k];
+  if (!d) return null;
+  const n = ownedOf(k), mx = maxOwnedOf(k);
+  return { id: 'build:' + k, name: d.name, art: 'build:' + k, fallback: () => buildArt(k), cost: d.cost, lv: d.lv,
+    sub: d.blurb, own: { n, max: mx }, full: n >= mx };
+}
+function shopItemsOf(cat) {
+  if (cat === 'eggs') {
+    return Object.entries(EGG_DEFS).map(([k, d]) => ({
+      id: 'egg:' + k, name: d.name, art: 'egg:' + k, fallback: () => ICON.egg(EGG_ART[k] || '#9fd8f0'),
+      cost: d.cost, lv: d.lv, sub: d.blurb,
+      own: { n: save.eggs.length, max: nestSlots() }, full: save.eggs.length >= nestSlots(),
+    }));
+  }
+  if (cat === 'tools') {
+    return [
+      { id: 'tool:kit', name: 'Expansion Kit', art: 'tool:kit', fallback: () => TOOL_ICONS.axe, cost: 240, lv: 3,
+        sub: '1 Axe, 1 Shovel, 1 Bolt', own: { n: shopToolTotal(), max: null } },
+      { id: 'tool:pickaxe', name: 'Pickaxe x5', art: 'tool:pickaxe', fallback: () => TOOL_ICONS.pickaxe || TOOL_ICONS.axe, cost: 180, lv: 5,
+        sub: 'Crystal Cave digs', own: { n: save.tools.pickaxe || 0, max: null } },
+      { id: 'buy-fruit', name: 'Round Fruit x3', art: 'treat:fruit', fallback: () => ICON.fruit, cost: 60, lv: 1,
+        sub: 'Feeds any Chao', own: { n: save.fruit || 0, max: null } },
+      { id: 'buy-drive', name: 'Chaos Drive x2', art: 'treat:drive', fallback: () => ICON.drive, cost: 100, lv: 1,
+        sub: 'Random colour stat boost', own: { n: save.drives || 0, max: null } },
+    ];
+  }
+  return (SHOP_GROUPS[cat] || []).map(shopBuildItem).filter(Boolean);
+}
+let shopView = null;
+function shopThumb(key, fallback) {
+  const url = THUMBS[key];
+  if (url) return `<img src="${url}" alt="">`;
+  return `<span class="artFallback">${fallback ? fallback() : ''}</span>`;
+}
+function shopItemCard(it) {
+  const locked = save.lv < it.lv;
+  const maxed = !!it.full;
+  let label;
+  if (locked) label = 'LV ' + it.lv;
+  else if (maxed) label = it.id.indexOf('egg:') === 0 ? 'NEST FULL' : 'MAX OWNED';
+  else label = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#b67306" stroke-width="5"/></svg>${it.cost}`;
+  const own = it.own.max == null ? `Owned: ${it.own.n}` : `Owned: ${it.own.n} / ${it.own.max}`;
+  return `<div class="itemCard${locked ? ' locked' : ''}${maxed ? ' maxed' : ''}">
+    <span class="icArt">${shopThumb(it.art, it.fallback)}</span>
+    <b class="icName">${it.name}</b>
+    <span class="icOwn">${own}</span>
+    <button class="icBuy" data-shopbuy="${it.id}"${locked || maxed ? ' disabled' : ''}>${label}</button>
+  </div>`;
+}
+function updateShopFoot() {
+  const r = $('sfRings'), f = $('sfFruit'), t = $('sfTools'), c = $('sfChao');
+  if (r) r.textContent = save.rings;
+  if (f) f.textContent = save.fruit || 0;
+  if (t) t.textContent = shopToolTotal();
+  if (c) c.textContent = `${chaos.length} / ${chaoCap()}`;
+}
+function renderShop() {
+  buildThumbs();
+  buildShopArt();
+  const body = $('shopBody');
+  if (!body) return;
+  $('shopBackBtn').style.display = shopView ? 'flex' : 'none';
+  if (!shopView) {
+    $('shopTitle').textContent = 'SHOP';
+    body.innerHTML = `<div class="shopGrid">${SHOP_CARDS.map((c) => `<button class="sCat" data-shopcat="${c.id}"><span class="art">${shopThumb(c.art, SHOP_FALLBACK[c.id])}</span><span class="ribbon">${c.name}</span></button>`).join('')}</div>`;
+  } else {
+    const card = SHOP_CARDS.find((c) => c.id === shopView) || SHOP_CARDS[0];
+    $('shopTitle').textContent = card.name.toUpperCase();
+    const items = shopItemsOf(shopView);
+    const open = items.filter((i) => save.lv >= i.lv);
+    const locked = items.filter((i) => save.lv < i.lv).sort((a, b) => a.lv - b.lv);
+    body.innerHTML = `<div class="itemGrid">${open.map(shopItemCard).join('')}${locked.length ? `<div class="itemDiv">Unlocks later</div>${locked.map(shopItemCard).join('')}` : ''}</div>`;
+  }
+  body.scrollTop = 0;
+  updateShopFoot();
+}
+function openShop(cat) {
+  closePop();
+  closeDrawer();
+  shopView = cat || null;
+  renderShop();
+  $('shop').classList.add('show');
+  $('shop').setAttribute('aria-hidden', 'false');
+}
+function closeShop() {
+  $('shop').classList.remove('show');
+  $('shop').setAttribute('aria-hidden', 'true');
+}
+function shopBuy(id) {
+  if (id.indexOf('build:') === 0) { closeShop(); buyBuilding(id.slice(6)); return; }
+  if (id.indexOf('egg:') === 0) { buyEgg(id.slice(4)); renderShop(); return; }
+  const spend = (cost, fn, msg) => {
+    if (save.rings < cost) { toast('Not enough rings'); return; }
+    save.rings -= cost;
+    fn();
+    updateHUD(); bump('pillRings'); persist(); renderShop(); toast(msg);
+  };
+  if (id === 'tool:kit') {
+    if (save.lv < 3) { toast('Expansion Kit unlocks at LV 3'); return; }
+    spend(240, () => {
+      save.tools.axe = (save.tools.axe || 0) + 1;
+      save.tools.shovel = (save.tools.shovel || 0) + 1;
+      save.tools.bolt = (save.tools.bolt || 0) + 1;
+    }, 'Expansion Kit — 1 Axe, 1 Shovel, 1 Bolt');
+    return;
+  }
+  if (id === 'tool:pickaxe') {
+    if (save.lv < 5) { toast('Pickaxes unlock at LV 5'); return; }
+    spend(180, () => { save.tools.pickaxe = (save.tools.pickaxe || 0) + 5; }, 'Bought 5 pickaxes');
+    return;
+  }
+  if (id === 'buy-fruit') { spend(60, () => addFruit(3, 'round'), 'Bought 3 Round Fruit'); return; }
+  if (id === 'buy-drive') { spend(100, () => { save.drives += 2; bump('pillDrives'); }, 'Bought 2 Chaos Drives'); return; }
+}
+$('shop').addEventListener('click', (e) => {
+  if (e.target === $('shop') || e.target.closest('#shopX')) { closeShop(); return; }
+  if (e.target.closest('#shopBackBtn')) { shopView = null; renderShop(); return; }
+  const cat = e.target.closest('[data-shopcat]');
+  if (cat) { shopView = cat.dataset.shopcat; renderShop(); return; }
+  const buy = e.target.closest('[data-shopbuy]');
+  if (buy && !buy.disabled) shopBuy(buy.dataset.shopbuy);
+});
+$('shopBtn').addEventListener('click', () => openShop());
+$('menuOpen').addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : openDrawer()));
+$('setTop').addEventListener('click', () => openSettings());
+
+/* ---------- Chao list + move roster ---------- */
+let rosMode = 'chao';
+function openRoster(mode) {
+  rosMode = mode || 'chao';
+  closePop();
+  closeDrawer();
+  const list = $('rosList');
+  if (rosMode === 'move') {
+    $('rosTitle').textContent = 'Move a Building';
+    $('rosSub').textContent = 'Pick something to nudge around the lawn';
+    const rows = save.buildings.map((b) => {
+      const d = BUILDING_DEFS[b.type] || { name: 'Prop' };
+      return `<button class="pkRow" data-ros="${b.id}"><span class="pkArt">${shopThumb('build:' + b.type, () => buildArt(b.type))}</span><span class="pkMeta"><b>${d.name}</b><span>Tap, then drag it to a green tile</span></span><span class="pkStat"><b>&#8250;</b></span></button>`;
+    }).join('');
+    list.innerHTML = rows || '<div class="pkEmpty">Nothing placed yet — buy something from the Shop.</div>';
+  } else {
+    $('rosTitle').textContent = 'Chao List';
+    $('rosSub').textContent = `${chaos.length} / ${chaoCap()} Chao · tap one to inspect`;
+    const rows = chaos.map((ch) => {
+      const art = chaoPortrait(ch);
+      const st = (ch.data.stats && ch.data.stats.run) || { pts: 0, lv: 1 };
+      return `<button class="pkRow${ch.busy ? ' busy' : ''}" data-ros="${ch.id}"><span class="pkArt">${art ? `<img src="${art}" alt="">` : ICON.chao}</span><span class="pkMeta"><b>${ch.name}</b><span>${ch.busy ? 'Training' : moodText(ch)} · Run Lv ${st.lv}</span></span><span class="pkStat"><b>${st.pts}</b><span>run</span></span></button>`;
+    }).join('');
+    list.innerHTML = rows || '<div class="pkEmpty">No Chao yet — buy an egg from the Shop.</div>';
+  }
+  $('roster').classList.add('show');
+}
+function closeRoster() { $('roster').classList.remove('show'); }
+$('roster').addEventListener('click', (e) => {
+  if (e.target === $('roster') || e.target.closest('#rosClose')) { closeRoster(); return; }
+  const row = e.target.closest('[data-ros]');
+  if (!row) return;
+  const id = row.dataset.ros;
+  if (rosMode === 'move') {
+    const b = save.buildings.find((x) => x.id === id);
+    closeRoster();
+    if (!b) return;
+    flyTo(b.x, b.z + 9, 62);
+    startMove(b);
+    return;
+  }
+  const ch = chaos.find((c) => c.id === id);
+  closeRoster();
+  if (!ch) return;
+  selected = ch;
+  renderBubble();
+  happyHop(ch, true);
+  flyTo(ch.root.position.x, ch.root.position.z + 9, 60);
+  toast(`${ch.name} · ${moodText(ch)}`);
+});
+$('chaoOpen').addEventListener('click', () => openRoster('chao'));
+$('moveOpen').addEventListener('click', () => openRoster('move'));
+
 function openDrawer(tab = 'home') {
   closePop();
   currentTab = tab; resetArmed = false;
@@ -5937,7 +6424,7 @@ function renderTab() {
   const body = fn();
   panel.innerHTML = currentTab === 'home' ? body : `<button class="shopBack menuBack" data-back="1">&#8249; Menu</button>${body}`;
 }
-$('menuBtn').addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : openDrawer()));
+$('menuOpen').addEventListener('click', () => (drawer.classList.contains('open') ? closeDrawer() : openDrawer()));
 let setArmed = false;
 function openSettings() {
   setArmed = false;
@@ -5995,7 +6482,7 @@ function hardReset() {
 }
 panel.addEventListener('click', (e) => {
   const tabBtn = e.target.closest('[data-tab]');
-  if (tabBtn) { currentTab = tabBtn.dataset.tab; resetArmed = false; if (currentTab === 'shop') shopCat = null; renderTab(); return; }
+  if (tabBtn) { const tid = tabBtn.dataset.tab; if (tid === 'shop') { closeDrawer(); openShop(); return; } currentTab = tid; resetArmed = false; renderTab(); return; }
   if (e.target.closest('[data-back]')) { currentTab = 'home'; resetArmed = false; renderTab(); return; }
   const cat = e.target.closest('[data-cat]');
   if (cat) { shopCat = cat.dataset.cat; renderTab(); return; }
@@ -7825,7 +8312,7 @@ function getThumbRig() {
   const cvs = document.createElement('canvas');
   const r = new THREE.WebGLRenderer({ canvas: cvs, alpha: true, antialias: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1);
-  r.setSize(128, 128, false);
+  r.setSize(256, 256, false);
   r.setClearAlpha(0);
   const sc = new THREE.Scene();
   sc.add(new THREE.HemisphereLight('#d7f0ff', '#7fb04a', 2.1));
@@ -7881,10 +8368,153 @@ function buildThumbs() {
         THUMBS['egg:' + type] = shoot(mesh);
       } catch (e) {}
     }
+
   } catch (e) {
     console.warn('Chao Garden: 3D thumbnails unavailable', e);
   }
 }
+
+let shopArtBuilt = false;
+function buildShopArt() {
+  if (shopArtBuilt) return;
+  shopArtBuilt = true;
+  const extra = {
+    'cat:eggs': eggCluster, 'cat:garden': gardenCluster, 'cat:buildings': buildingsCluster,
+    'cat:toys': toysCluster, 'cat:decor': decorCluster, 'cat:tools': toolsCluster,
+    'tool:kit': toolKitProp, 'tool:pickaxe': () => toolProp('pickaxe'),
+    'treat:fruit': () => treatProp('fruit'), 'treat:drive': () => treatProp('drive'),
+  };
+  for (const k of Object.keys(extra)) {
+    try { THUMBS[k] = shoot(extra[k]()); } catch (e) {}
+  }
+}
+/* ---------- composite category art + tool & treat props (real geometry) ---------- */
+function eggCluster() {
+  const g = new THREE.Group();
+  const specs = [['sky', -1.2, 0.1, 0.4], ['pink', 1.2, 0.1, -0.35], ['yellow', 0, 0.05, 1.05]];
+  for (const sp of specs) {
+    const m = new THREE.Mesh(eggGeo, new THREE.MeshPhongMaterial({ map: eggTex, color: eggTint(sp[0]), shininess: 55, specular: '#ffffff', emissive: '#1a2428' }));
+    m.position.set(sp[1], 1.35 + sp[2], sp[3]);
+    m.scale.setScalar(1.15);
+    m.rotation.set(0.05, sp[1] * 0.4, 0.08);
+    g.add(m);
+  }
+  return g;
+}
+function gardenCluster() {
+  const g = new THREE.Group();
+  const plot = makeBuildingModel('gardenPlot'); plot.position.x = -1.3; plot.scale.setScalar(0.92); g.add(plot);
+  const bush = makeBuildingModel('berryPatch'); bush.position.set(2.3, 0, 0.3); bush.scale.setScalar(0.55); g.add(bush);
+  for (let i = 0; i < 3; i++) {
+    const crop = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), lam(i % 2 ? '#ff5a7a' : '#ffcf3a'));
+    crop.position.set(-1.7 + i * 0.55, 1.15, -0.3 + (i % 2) * 0.5); g.add(crop);
+  }
+  return g;
+}
+function buildingsCluster() {
+  const g = new THREE.Group();
+  const bakery = makeBuildingModel('chaoBakery'); bakery.scale.setScalar(0.6); bakery.position.set(-2.4, 0, 0.4); g.add(bakery);
+  const stand = makeBuildingModel('juiceStand'); stand.scale.setScalar(0.6); stand.position.set(3.1, 0, -0.7); g.add(stand);
+  return g;
+}
+function toysCluster() {
+  const g = new THREE.Group();
+  const box = makeBuildingModel('toybox'); box.scale.setScalar(0.82); box.position.set(-1.9, 0, 0.7); g.add(box);
+  const flt = makeBuildingModel('swimFloat'); flt.scale.setScalar(0.68); flt.position.set(2.3, 0, -0.4); g.add(flt);
+  const ham = makeBuildingModel('hammock'); ham.scale.setScalar(0.42); ham.position.set(0.5, 0, 2.5); g.add(ham);
+  return g;
+}
+function decorCluster() {
+  const g = new THREE.Group();
+  const bed = makeBuildingModel('flowerBed'); bed.scale.setScalar(0.82); bed.position.set(-2.1, 0, 0.4); g.add(bed);
+  const lan = makeBuildingModel('lantern'); lan.position.set(1.7, 0, -0.7); g.add(lan);
+  const ben = makeBuildingModel('bench'); ben.scale.setScalar(0.78); ben.position.set(1.3, 0, 2.1); g.add(ben);
+  return g;
+}
+function toolsCluster() {
+  const g = new THREE.Group();
+  const axe = toolProp('axe'); axe.scale.setScalar(0.82); axe.position.set(-1.5, 0, 0.3); g.add(axe);
+  const pick = toolProp('pickaxe'); pick.scale.setScalar(0.82); pick.position.set(1.5, 0, -0.3); pick.rotation.y = 0.5; g.add(pick);
+  const sh = toolProp('shovel'); sh.scale.setScalar(0.78); sh.position.set(0.2, 0, 1.6); g.add(sh);
+  return g;
+}
+function toolKitProp() {
+  const g = new THREE.Group();
+  const axe = toolProp('axe'); axe.scale.setScalar(0.72); axe.position.set(-1.3, 0, 0.4); g.add(axe);
+  const sh = toolProp('shovel'); sh.scale.setScalar(0.72); sh.position.set(1.2, 0, 0.2); g.add(sh);
+  const bo = toolProp('bolt'); bo.scale.setScalar(0.9); bo.position.set(0, 0, -1.2); g.add(bo);
+  return g;
+}
+function toolProp(kind) {
+  const g = new THREE.Group();
+  const wood = lam('#b5793c');
+  const metal = new THREE.MeshPhongMaterial({ color: '#dfe9f2', shininess: 80, specular: '#ffffff', flatShading: true });
+  const grip = lam('#3f6fa8');
+  if (kind === 'axe' || kind === 'pickaxe') {
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 3.6, 8), wood);
+    handle.position.y = 1.8; handle.rotation.z = 0.2; g.add(handle);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 8), grip);
+    band.position.set(0.07, 0.5, 0); band.rotation.z = 0.2; g.add(band);
+    if (kind === 'axe') {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.05, 0.16), metal);
+      blade.position.set(0.85, 3.3, 0); blade.rotation.z = -0.22; g.add(blade);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.2, 0.2), lam('#b9cbe0'));
+      edge.position.set(1.52, 3.28, 0); edge.rotation.z = -0.22; g.add(edge);
+    } else {
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.32, 0.32), metal);
+      head.position.set(0.2, 3.5, 0); head.rotation.z = 0.2; g.add(head);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.85, 6), metal);
+      spike.position.set(1.32, 3.7, 0); spike.rotation.z = -Math.PI / 2 + 0.2; g.add(spike);
+      const spike2 = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.85, 6), metal);
+      spike2.position.set(-0.92, 3.3, 0); spike2.rotation.z = Math.PI / 2 + 0.2; g.add(spike2);
+    }
+  } else if (kind === 'shovel') {
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 3.1, 8), wood);
+    handle.position.y = 2.1; g.add(handle);
+    const grip2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.16), grip);
+    grip2.position.y = 3.7; g.add(grip2);
+    const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.5, 8), lam('#8fa6bb'));
+    socket.position.y = 0.75; g.add(socket);
+    const spade = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, 0.14), metal);
+    spade.position.y = 0.15; g.add(spade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.53, 0.6, 4), metal);
+    tip.position.y = -0.6; tip.rotation.y = Math.PI / 4; tip.rotation.x = Math.PI; g.add(tip);
+  } else if (kind === 'bolt') {
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.55, 6), lam('#c9d4e0'));
+    nut.position.y = 0.4; g.add(nut);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.9, 8), lam('#dfe9f2'));
+    stem.position.y = 1.5; g.add(stem);
+    for (let i = 0; i < 4; i++) {
+      const thread = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 6, 12).rotateX(Math.PI / 2), lam('#b7c6d4'));
+      thread.position.y = 1 + i * 0.42; g.add(thread);
+    }
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.34, 6), lam('#eef4fa'));
+    head.position.y = 2.55; g.add(head);
+  }
+  return g;
+}
+function treatProp(kind) {
+  const g = new THREE.Group();
+  if (kind === 'fruit') {
+    const body = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 12), new THREE.MeshPhongMaterial({ color: '#f0402a', shininess: 60, specular: '#ffffff', flatShading: true }));
+    body.position.y = 1.3; g.add(body);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.6, 6), lam('#6b3d12'));
+    stem.position.y = 2.5; stem.rotation.z = 0.2; g.add(stem);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), lam('#43b02a'));
+    leaf.position.set(0.5, 2.65, 0); leaf.scale.set(1.5, 0.4, 0.8); leaf.rotation.z = -0.3; g.add(leaf);
+  } else {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 2.1, 14), new THREE.MeshPhongMaterial({ color: '#7fd8ff', shininess: 95, specular: '#ffffff', emissive: '#0d3a55' }));
+    body.position.y = 1.3; g.add(body);
+    for (const sy of [-1.05, 1.05]) {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam('#bfcbe0'));
+      cap.position.y = 1.3 + sy * 1.05; cap.scale.y = 0.55; if (sy < 0) cap.rotation.x = Math.PI; g.add(cap);
+    }
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 9), new THREE.MeshBasicMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.2, depthWrite: false }));
+    glow.position.y = 1.3; g.add(glow);
+  }
+  return g;
+}
+
 function chaoPortrait(ch) {
   const d = (ch && ch.data) || ch;
   if (!d || !d.color) return null;
