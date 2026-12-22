@@ -848,6 +848,14 @@
     filter: drop-shadow(0 6px 9px rgba(4, 20, 40, 0.45));
   }
   #scythe svg { width: 100%; height: 100%; display: block; }
+  #planeTimer {
+    position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 6;
+    display: none; padding: 7px 15px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(26, 84, 148, 0.97), rgba(12, 44, 86, 0.97));
+    border: 1.5px solid #9fe6ff; color: #eaf7ff; font-size: 12.5px; font-weight: 800; letter-spacing: 0.3px;
+    box-shadow: 0 8px 20px rgba(6, 26, 54, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  #planeTimer.show { display: block; }
 
   /* ---------- Action bar / move bar ---------- */
   .abTop {
@@ -1327,6 +1335,12 @@
   /* ---------- Floating crop bar (tap or drag to plant) ---------- */
   #cropBarBack { position: fixed; inset: 0; z-index: 27; display: none; background: transparent; }
   #cropBarBack.show { display: block; }
+  #cropBarBack.show.dodge { opacity: 0; pointer-events: none; }
+  #cropBar.show.dodge {
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transform: translateX(-50%) translateY(20px);
+    transition: opacity 0.12s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+  }
   #cropBar {
     position: fixed; left: 50%; bottom: calc(14px + var(--sb)); z-index: 28;
     display: block; visibility: hidden; pointer-events: none; opacity: 0; transform: translateX(-50%) translateY(14px);
@@ -1597,6 +1611,7 @@
 
 <div id="bubble"></div>
 <div id="toast"></div>
+<div id="planeTimer">Returning in 2:00</div>
 <div id="labels"></div>
 <div id="scythe"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 59V25" stroke="#6b3d12" stroke-width="11" stroke-linecap="round"/><path d="M29 59V25" stroke="#c9853f" stroke-width="7" stroke-linecap="round"/><path d="M28 40h6" stroke="#f0bd82" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><path d="M28.4 26C38 13.6 52 14.4 60.6 27.6" stroke="#6b8299" stroke-width="8.4" fill="none" stroke-linecap="round"/><path d="M28.4 26C38 13.6 52 14.4 60.6 27.6" stroke="#eef6fd" stroke-width="5.4" fill="none" stroke-linecap="round"/><path d="M61.6 29.4l-8.2-2 3.4 7z" fill="#eef6fd" stroke="#6b8299" stroke-width="1.6" stroke-linejoin="round"/><path d="M35 20.4C43 15.4 51 15.6 56.4 20.4" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".95"/></svg></div>
 <div id="fishHint"><span class="fhDot"></span><span id="fishHintText">Watching the bobber</span><button id="fishStop">Stop</button></div>
@@ -3089,6 +3104,11 @@ if (['dock', 'away', 'cargo'].indexOf(save.plane.phase) < 0) save.plane.phase = 
 if (typeof save.plane.returnAt !== 'number' || !isFinite(save.plane.returnAt)) save.plane.returnAt = 0;
 if (typeof save.plane.trips !== 'number') save.plane.trips = 0;
 if (save.plane.phase === 'away' && save.plane.returnAt <= Date.now()) save.plane.phase = 'cargo';
+if (typeof save.plane.docked !== 'boolean' || typeof save.plane.flying !== 'boolean' || typeof save.plane.readyToClaim !== 'boolean') {
+  save.plane.docked = save.plane.phase === 'dock';
+  save.plane.flying = save.plane.phase === 'away';
+  save.plane.readyToClaim = save.plane.phase === 'cargo';
+}
 if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = rollCrates();
 /* Chao Bakery queue + finished treats */
 if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = [];
@@ -3833,6 +3853,65 @@ function rollCrates() {
   return out.map((c) => ({ k: c.k, n: c.n, filled: false }));
 }
 let planeAnim = { mode: 'idle', t: 0 }, planeTick = 0;
+let planePillOn = false, planeTimerText = '';
+/* one place that owns the plane state, mirrored into the save file */
+function setPlanePhase(next, returnAt) {
+  const p = save.plane;
+  p.phase = next;
+  p.docked = next === 'dock';
+  p.flying = next === 'away';
+  p.readyToClaim = next === 'cargo';
+  p.returnAt = next === 'away' ? (returnAt || Date.now() + 120000) : 0;
+  return p;
+}
+function planeRunwayTap() {
+  if (save.lv < 3) { toast("Tails' Tornado unlocks at LV 3"); return; }
+  const p = save.plane;
+  if (p.phase === 'away') { planePillOn = true; updatePlaneTimer(); return; }
+  openPlaneUI();
+}
+function updatePlaneTimer() {
+  const el = $('planeTimer');
+  if (!el) return;
+  const p = save.plane;
+  if (!planePillOn || !p || p.phase !== 'away') {
+    planePillOn = false;
+    if (el.classList.contains('show')) el.classList.remove('show');
+    return;
+  }
+  const sec = Math.max(0, Math.ceil((p.returnAt - Date.now()) / 1000));
+  const txt = 'Returning in ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  if (txt !== planeTimerText) { planeTimerText = txt; el.textContent = txt; }
+  const v = new THREE.Vector3(AIRSTRIP.px, AIRSTRIP.deckTop + 4.6, AIRSTRIP.z0 + 13.5).project(camera);
+  el.style.left = Math.round((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+  el.style.top = Math.round((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+  el.classList.add('show');
+}
+/* white prop-wash puffs trailing the plane */
+const planePuffs = [];
+const PLANE_PUFF_GEO = new THREE.SphereGeometry(0.5, 7, 5);
+let planePuffClock = 0;
+function spawnPlaneTrail(dt) {
+  planePuffClock -= dt;
+  if (planePuffClock > 0) return;
+  planePuffClock = 0.055;
+  const g = TORNADO.group;
+  const m = new THREE.Mesh(PLANE_PUFF_GEO, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false }));
+  m.position.set(g.position.x + rr(-0.55, 0.55), g.position.y - 0.3 + rr(-0.2, 0.2), g.position.z - 2.7 + rr(-0.3, 0.3));
+  m.scale.setScalar(rr(0.7, 1.15));
+  scene.add(m);
+  planePuffs.push({ m, life: 1 });
+}
+function updatePlanePuffs(dt) {
+  for (let i = planePuffs.length - 1; i >= 0; i--) {
+    const q = planePuffs[i];
+    q.life -= dt * 1.4;
+    if (q.life <= 0) { scene.remove(q.m); q.m.material.dispose(); planePuffs.splice(i, 1); continue; }
+    q.m.scale.setScalar(q.m.scale.x + dt * 2.1);
+    q.m.position.y += dt * 0.35;
+    q.m.material.opacity = 0.5 * q.life;
+  }
+}
 function openPlaneUI() {
   if (save.lv < 3) {
     showLandmarkBadge({ title: "Tails' Tornado", glow: '#ffd86b', x: TORNADO.dock.x, y: TORNADO.dock.y + 4.2, z: TORNADO.dock.z, sub: "Unlocks at LV 3" });
@@ -3884,7 +3963,7 @@ function planeAction() {
   if (p.phase === 'cargo') { claimCargo(); return; }
   if (p.phase === 'away') return;
   if (p.crates.filter((c) => c.filled).length < 3) { toast('Fill all three crates first'); return; }
-  p.phase = 'away'; p.returnAt = Date.now() + 120000;
+  setPlanePhase('away', Date.now() + 120000);
   planeAnim = { mode: 'out', t: 0 };
   persist(); renderPlane();
   toast('Tornado is airborne — back with rare tools in 2 minutes');
@@ -3893,45 +3972,81 @@ function claimCargo() {
   const p = save.plane;
   const gain = { axe: 2, shovel: 2, bolt: 2, pickaxe: 1 };
   for (const k of Object.keys(gain)) save.tools[k] = (save.tools[k] || 0) + gain[k];
-  p.phase = 'dock'; p.returnAt = 0; p.trips = (p.trips || 0) + 1; p.crates = rollCrates();
-  planeAnim = { mode: 'in', t: 0 };
+  setPlanePhase('dock');
+  p.trips = (p.trips || 0) + 1; p.crates = rollCrates();
   popSparkles(TORNADO.dock.x, TORNADO.dock.y + 2, TORNADO.dock.z, 18, '#ffd86b');
   toast('Cargo claimed · 2 Axes · 2 Shovels · 2 Bolts · 1 Pickaxe');
   persist(); updateHUD(); closePlaneUI();
 }
+const PLANE_ROLL = 11;     // how far she rolls down the planks before rotating
 function updatePlane(dt, t) {
   const P = TORNADO, g = P.group, p = save.plane;
+  updatePlanePuffs(dt);
   if (p.phase === 'away' && Date.now() >= p.returnAt) {
-    p.phase = 'cargo'; planeAnim = { mode: 'in', t: 0 }; persist();
+    setPlanePhase('cargo'); planeAnim = { mode: 'in', t: 0 }; persist();
     toast('Tails is back with cargo — tap the plane');
   }
+  const d = P.dock;
   if (planeAnim.mode === 'out') {
-    planeAnim.t = Math.min(1, planeAnim.t + dt / 3.2);
+    planeAnim.t = Math.min(1, planeAnim.t + dt / 4.4);
     const k = planeAnim.t;
     g.visible = true;
-    g.position.set(P.dock.x + k * 30, P.dock.y + k * 24, P.dock.z + k * 20);
-    g.rotation.z = k * 0.32; g.rotation.y = k * 0.5;
-    g.scale.setScalar(1 - k * 0.2);
-    if (k >= 1) { g.visible = false; planeAnim = { mode: 'idle', t: 0 }; }
+    if (k < 0.42) {
+      // ground roll straight down the runway, tail still down
+      const r = k / 0.42;
+      g.position.set(d.x, d.y + Math.sin(r * 24) * 0.045 * r, d.z + PLANE_ROLL * r);
+      g.rotation.set(-0.02 * r, 0, Math.sin(r * 18) * 0.01 * r);
+      g.scale.setScalar(1);
+    } else {
+      // rotate, climb away and bank gently out over the ocean
+      const r = (k - 0.42) / 0.58;
+      const e = r * r * (3 - 2 * r);
+      g.position.set(d.x + e * 4, d.y + e * 30, d.z + PLANE_ROLL + e * 64);
+      g.rotation.set(-0.03 - e * 0.30, e * 0.06, 0);
+      g.scale.setScalar(1 - e * 0.1);
+    }
+    spawnPlaneTrail(dt);
+    if (k >= 1) {
+      g.visible = false; planeAnim = { mode: 'idle', t: 0 };
+      g.position.set(d.x, d.y, d.z); g.rotation.set(0, 0, 0); g.scale.setScalar(1);
+    }
   } else if (planeAnim.mode === 'in') {
-    planeAnim.t = Math.min(1, planeAnim.t + dt / 3.2);
-    const k = 1 - planeAnim.t;
+    planeAnim.t = Math.min(1, planeAnim.t + dt / 4.6);
+    const k = planeAnim.t;
     g.visible = true;
-    g.position.set(P.dock.x + k * 30, P.dock.y + k * 24, P.dock.z + k * 20);
-    g.rotation.z = k * 0.32; g.rotation.y = k * 0.5;
-    g.scale.setScalar(1 - k * 0.2);
-    if (planeAnim.t >= 1) { planeAnim = { mode: 'idle', t: 0 }; g.rotation.set(0, 0, 0); g.scale.setScalar(1); }
+    if (k < 0.72) {
+      // long straight approach lined up with the runway
+      const r = k / 0.72;
+      const e = r * r * (3 - 2 * r);
+      g.position.set(d.x + (1 - e) * 4, d.y + (1 - e) * 30, d.z + PLANE_ROLL + (1 - e) * 64);
+      g.rotation.set(-0.33 * (1 - e), 0.06 * (1 - e), 0);
+      g.scale.setScalar(1 - (1 - e) * 0.1);
+    } else {
+      // flare, settle and roll to a stop centred on the planks
+      const r = (k - 0.72) / 0.28;
+      const e = 1 - (1 - r) * (1 - r);
+      g.position.set(d.x, d.y + (1 - e) * 0.55 + Math.sin(r * Math.PI) * 0.22, d.z + PLANE_ROLL * (1 - e));
+      g.rotation.set(0.05 * Math.sin(r * Math.PI), 0, 0);
+      g.scale.setScalar(1);
+    }
+    spawnPlaneTrail(dt);
+    if (planeAnim.t >= 1) {
+      planeAnim = { mode: 'idle', t: 0 };
+      g.position.set(d.x, d.y, d.z);
+      g.rotation.set(0, 0, 0); g.scale.setScalar(1);
+      popSparkles(d.x, d.y - 1.1, d.z + 2.6, 10, '#ffffff');
+    }
   } else {
     const show = p.phase !== 'away';
     g.visible = show;
     if (show) {
-      g.position.set(P.dock.x, P.dock.y + Math.sin(t * 1.5) * 0.22, P.dock.z);
-      g.rotation.z = Math.sin(t * 1.05) * 0.045;
-      g.rotation.y = Math.sin(t * 0.45) * 0.06;
+      g.position.set(d.x, d.y + Math.sin(t * 1.5) * 0.07, d.z);
+      g.rotation.set(0, Math.sin(t * 0.45) * 0.035, Math.sin(t * 1.05) * 0.022);
       g.scale.setScalar(1);
     }
   }
-  P.prop.rotation.z += dt * (planeAnim.mode === 'idle' ? 5 : 30);
+  const spin = planeAnim.mode === 'out' ? 62 : planeAnim.mode === 'in' ? 46 : 6;
+  P.prop.rotation.z += dt * spin;
   P.crate.visible = (p.phase === 'cargo' && planeAnim.mode === 'idle');
   planeTick += dt;
   if (planeTick > 1 && $('plane').classList.contains('show')) { planeTick = 0; renderPlane(); }
@@ -4043,14 +4158,20 @@ function showLandmarkBadge(lm) {
   setTimeout(() => el.remove(), 2600);
   popSparkles(lm.x, lm.y - 2.6, lm.z, 9, lm.glow || '#ffd86b');
 }
+/* shared airstrip geometry — the pier deck IS the runway */
+const AIRSTRIP = (() => {
+  const px = -2, w = 6.2;
+  const [shx, shz] = island.edgeToward(px, 400);     // where the south shore meets the sea
+  const deckY = groundY(shx, shz - 8) + 0.5;         // flush with the grass lip, never sunk
+  return { px, w, shz, deckY, deckTop: deckY + 0.12, z0: shz - 10, z1: shz + 18 };
+})();
 {
   // Tails' airstrip pier — level with the south lip, running out over the sea
   const g = new THREE.Group();
-  const px = -2, w = 6.2;
-  const [shx, shz] = island.edgeToward(px, 400);     // where the south shore meets the sea
-  const shoreY = groundY(shx, shz - 8);
-  const deckY = shoreY + 0.5;                        // flush with the grass lip, never sunk
-  const z0 = shz - 10, z1 = shz + 18;
+  const px = AIRSTRIP.px, w = AIRSTRIP.w;
+  const shz = AIRSTRIP.shz;
+  const deckY = AIRSTRIP.deckY;
+  const z0 = AIRSTRIP.z0, z1 = AIRSTRIP.z1;
   const nPlank = Math.round((z1 - z0) / 1.32);
   for (let i = 0; i < nPlank; i++) {
     const t = (i + 0.5) / nPlank;
@@ -4127,14 +4248,13 @@ function showLandmarkBadge(lm) {
   g.add(band);
   addLandmark(g, { title: "Tails' Tornado", glow: '#ffd86b', x: px, y: deckY + 5.4, z: lerp(z0, z1, 0.6),
     sub: () => (save.lv >= 3 ? 'Tap to open the Supply Plane' : "Tails' Tornado unlocks at LV 3"),
-    onTap: () => openPlaneUI() });
+    onTap: () => planeRunwayTap() });
   obstacles.push({ x: px, z: lerp(z0, z1, 0.6), r: 5 });
 }
 /* ---------- Tails' Tornado: red-and-white supply biplane moored beside the pier ---------- */
 const TORNADO = (() => {
-  const px = -2;
-  const [, shz] = island.edgeToward(px, 400);
-  const dock = { x: px + 9.4, y: 1.9, z: shz + 11.5 };
+  /* pontoons hang 1.66 below the model origin — sit them right on the deck */
+  const dock = { x: AIRSTRIP.px, y: AIRSTRIP.deckTop + 1.68, z: AIRSTRIP.z0 + 13.5 };
   const g = new THREE.Group();
   const red = lam('#e33a3a'), white = lam('#f6fafd'), cream = lam('#ffe9c9');
   const metal = new THREE.MeshPhongMaterial({ color: '#c9d4e0', shininess: 70, specular: '#ffffff' });
@@ -4204,7 +4324,7 @@ const TORNADO = (() => {
   addLandmark(g, {
     title: "Tails' Tornado", glow: '#ffd86b', x: dock.x, y: dock.y + 4.2, z: dock.z,
     sub: () => (save.lv >= 3 ? 'Tap to open the Supply Plane' : "Tails' Tornado unlocks at LV 3"),
-    onTap: () => openPlaneUI(),
+    onTap: () => planeRunwayTap(),
   });
   return { group: g, prop, crate, dock };
 })();
@@ -6940,6 +7060,8 @@ function openCropBar(data) {
   }
   if (moveMode) { toast('Finish placing this building first'); return; }
   cropBarPlot = data;
+  $('cropBar').classList.remove('dodge');
+  $('cropBarBack').classList.remove('dodge');
   renderCropBar();
   $('actBar').classList.remove('show');
   $('cropBar').classList.add('show');
@@ -6947,8 +7069,8 @@ function openCropBar(data) {
   if (!cropHintShown) { cropHintShown = true; toast('Drag a crop straight onto your plots to plant a whole field'); }
 }
 function closeCropBar() {
-  $('cropBar').classList.remove('show');
-  $('cropBarBack').classList.remove('show');
+  $('cropBar').classList.remove('show', 'dodge');
+  $('cropBarBack').classList.remove('show', 'dodge');
   cropBarPlot = null;
 }
 function moveCropGhost(x, y) {
@@ -6959,7 +7081,8 @@ function moveCropGhost(x, y) {
 function plantAtPoint(sx, sy) {
   if (!cropDrag) return;
   const bar = $('cropBar');
-  if (bar && bar.classList.contains('show') && sy >= bar.getBoundingClientRect().top - 6) return;
+  if (bar && bar.classList.contains('show') && !bar.classList.contains('dodge')
+      && sy >= bar.getBoundingClientRect().top - 6) return;
   const b = rayBuilding(sx, sy);
   if (!b || !b.data) return;
   const def = BUILDING_DEFS[b.data.type] || {};
@@ -6994,6 +7117,9 @@ function cropDragMove(e) {
   if (!cropDrag.moved && Math.hypot(e.clientX - cropDrag.sx, e.clientY - cropDrag.sy) > 6) {
     cropDrag.moved = true;
     $('cropGhost').style.display = 'block';
+    // the bar gets out of the way so the whole field is plantable in one swipe
+    $('cropBar').classList.add('dodge');
+    $('cropBarBack').classList.add('dodge');
   }
   moveCropGhost(e.clientX, e.clientY);
   plantAtPoint(e.clientX, e.clientY);
@@ -9817,6 +9943,7 @@ renderer.setAnimationLoop(() => {
   syncAllBadges();
   positionBadges();
   updatePlaceCtl();
+  updatePlaneTimer();
   applyCamera(dt);
   positionBubble(dt);
   saveTimer += dt;
