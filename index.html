@@ -1042,6 +1042,35 @@
     color: #eaf7ff; background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.45);
   }
   .zClose:active { transform: translateY(1px); }
+  .act .own { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.35px; color: #93aec8; font-variant-numeric: tabular-nums; }
+  .act.maxed .own { color: #ffd86b; }
+  .act .cost.maxed { background: rgba(255, 216, 107, 0.22); color: #ffe9a8; border: 1.5px solid rgba(255, 216, 107, 0.5); }
+  #plane {
+    position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8, 30, 58, 0.5);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  #plane.show { display: flex; }
+  #plane .zoneCard { position: relative; width: min(380px, 94vw); }
+  .pcrate {
+    display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 12px;
+    background: rgba(6, 32, 64, 0.32); border: 1.5px solid rgba(169, 226, 255, 0.4);
+  }
+  .pcrate svg { width: 22px; height: 22px; flex: none; }
+  .pcrate b { font-size: 12px; font-weight: 700; color: #ffffff; }
+  .pcrate span { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #ffb3ae; font-variant-numeric: tabular-nums; }
+  .pcrate.ok { border-color: rgba(155, 240, 166, 0.55); }
+  .pcrate.ok span { color: #9bf0a6; }
+  .pcrate button {
+    margin-left: 6px; height: 28px; padding: 0 11px; border-radius: 9px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 11px; color: #5a3200;
+    background: var(--gc-gold); border: 1.5px solid #fff3c4; box-shadow: 0 2px 0 var(--gc-gold-lip);
+  }
+  .pcrate button:disabled { cursor: default; filter: grayscale(0.5) brightness(0.9); }
+  .pTools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+  .pTools .pcrate { padding: 5px 9px; }
+  .pTools .pcrate b { font-size: 11px; color: #d9f2ff; }
+  .pTools .pcrate span { color: #ffffff; }
 </style>
 </head>
 <body>
@@ -1145,6 +1174,15 @@
   <div class="zReq" id="zReq"></div>
   <button id="zGo" class="zBtn">Unlock zone</button>
   <button id="zClose" class="zClose">Close</button>
+</div></div>
+
+<div id="plane"><div class="zoneCard">
+  <button id="planeClose" class="rclose" aria-label="Close">&times;</button>
+  <h3>Tails' Tornado</h3>
+  <p class="zSub" id="planeSub">Load three crates and send the Tornado out for rare tools.</p>
+  <div class="zReq" id="planeCrates"></div>
+  <button id="planeGo" class="zBtn">Launch Plane</button>
+  <button id="planeShut" class="zClose">Close</button>
 </div></div>
 
 <div id="lvModal"><div id="lvCard">
@@ -1849,16 +1887,32 @@ makeStream(fallUpper.x, fallUpper.z, fallLower.ex + fallLower.nx * 1.9, fallLowe
 {
   const [sx, sz] = tierB.edgeToward(-50, -24);
   const [snx, snz] = tierB.outward(tierB.angleOf(-50, -24));
-  const cx = sx + snx * 1.5, cz = sz + snz * 1.5;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.5, 8, 24).rotateX(-Math.PI / 2), lam('#cfe9f2'));
-  rim.position.set(cx, B + 24.18, cz);
+  // the spring pool sits back on the flat upper ledge, well clear of the cliff lip
+  const cx = sx - snx * 2.7, cz = sz - snz * 2.7;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.55, 8, 26).rotateX(-Math.PI / 2), lam('#cfe9f2'));
+  rim.position.set(cx, B + 24.5, cz);
   scene.add(rim);
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 28).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#8fdcff', transparent: true, opacity: 0.92 }));
-  pool.position.set(cx, B + 24.12, cz);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.46, 30).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#8fdcff', transparent: true, opacity: 0.94 }));
+  pool.position.set(cx, B + 24.46, cz);
   scene.add(pool);
-  const swirl = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.2, 8, 20).rotateX(-Math.PI / 2), lam('#eaf9ff'));
-  swirl.position.set(cx, B + 24.24, cz);
+  const swirl = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.18, 8, 20).rotateX(-Math.PI / 2), lam('#eaf9ff'));
+  swirl.position.set(cx, B + 24.58, cz);
   scene.add(swirl);
+  // rocky lip along the ledge edge that funnels the spring over the drop
+  for (let i = -2; i <= 2; i++) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rr(0.62, 0.96), 0), rockMat);
+    const off = i * 0.92;
+    rock.position.set(sx - snx * 0.55 - snz * off, B + 24.32 + rr(-0.08, 0.08), sz - snz * 0.55 + snx * off);
+    rock.scale.set(1, 0.72, 1);
+    rock.rotation.y = rr(0, 3);
+    scene.add(rock);
+  }
+  // short glassy chute carrying the water from the spring to the top of the ribbon
+  const chute = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 3.1, 3, 4), new THREE.MeshLambertMaterial({ color: '#8fdcff', transparent: true, opacity: 0.82, side: THREE.DoubleSide }));
+  chute.rotation.x = -Math.PI / 2 + 0.3;
+  chute.rotation.y = Math.atan2(snx, snz);
+  chute.position.set(sx - snx * 1.6, B + 24.44, sz - snz * 1.6);
+  scene.add(chute);
 }
 
 /* =====================================================================
@@ -2443,18 +2497,19 @@ function pickTarget(ch) {
 
 /* ---------- Save schema, level ladder & quests ---------- */
 const SAVE_KEY = 'chaoGarden.v2';
-const TOOL_KEYS = ['axe', 'shovel', 'bolt'];
+const TOOL_KEYS = ['axe', 'shovel', 'bolt', 'pickaxe'];
 const LEVELS = [
   { lv: 1, xpNext: 100, cap: 2, nest: 1, unlocks: ['Starter Egg', 'Berry Patch', 'Toy Box'] },
-  { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Hammock', 'Yellow & Pink Eggs'] },
+  { lv: 2, xpNext: 260, cap: 3, nest: 1, unlocks: ['Swim Float', 'Hammock', 'Yellow & Pink Eggs', 'Chao Cottage'] },
   { lv: 3, xpNext: 480, cap: 4, nest: 2, tools: { axe: 2, shovel: 2, bolt: 2 }, unlocks: ['Fly Hoop', 'Run Hurdle', 'Mint Egg', 'Expansion Tools'] },
   { lv: 4, xpNext: 760, cap: 5, nest: 2, unlocks: ['Power Weight Bench', 'Lavender Egg', 'Stat Fruit Tree'] },
-  { lv: 5, xpNext: 1100, cap: 6, nest: 2, tools: { axe: 2, shovel: 2, bolt: 1 }, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Tougher Races', 'Expansion Tools'] },
+  { lv: 5, xpNext: 1100, cap: 6, nest: 2, tools: { axe: 2, shovel: 2, bolt: 1 }, unlocks: ['Two-Tone Rare Egg', 'Gold Berry Patch', 'Second Chao Cottage', 'Expansion Tools'] },
   { lv: 6, xpNext: 1500, cap: 7, nest: 3, unlocks: ['Bigger Chao Garden', '+1 Nest Slot'] },
-  { lv: 7, xpNext: Infinity, cap: 8, nest: 3, tools: { axe: 3, shovel: 3, bolt: 3 }, unlocks: ['Master Gardener', 'Expansion Tools', 'Golden Garden Badge'] },
+  { lv: 7, xpNext: 2400, cap: 8, nest: 3, tools: { axe: 3, shovel: 3, bolt: 3 }, unlocks: ['Master Gardener', 'Expansion Tools', 'Golden Garden Badge'] },
+  { lv: 8, xpNext: Infinity, cap: 8, nest: 3, unlocks: ['Third Chao Cottage', 'Shell Hut Master'] },
 ];
 function levelRow(lv) { return LEVELS[clamp(lv, 1, LEVELS.length) - 1]; }
-function chaoCap() { return levelRow(save.lv).cap; }
+function chaoCap() { return clamp(2 + cottageCount() * 2, 2, 8); }   // base 2, +2 per Chao Cottage
 function nestSlots() { return levelRow(save.lv).nest; }
 
 const QUEST_POOL = [
@@ -2515,11 +2570,41 @@ if (!Array.isArray(save.orders)) save.orders = [];
   const mins = clamp((Date.now() - (save.last || Date.now())) / 60000, 0, 60 * 24 * 7);
   for (const c of save.chao) { c.hunger = clamp(c.hunger + mins / 4, 0, 100); if (c.hunger > 70) c.happy = clamp(c.happy - mins / 12, 5, 100); }
 }
-if (!save.tools || typeof save.tools !== 'object') save.tools = { axe: 0, shovel: 0, bolt: 0 };
-for (const k of ['axe', 'shovel', 'bolt']) if (typeof save.tools[k] !== 'number' || !isFinite(save.tools[k]) || save.tools[k] < 0) save.tools[k] = 0;
+if (!save.tools || typeof save.tools !== 'object') save.tools = { axe: 0, shovel: 0, bolt: 0, pickaxe: 0 };
+for (const k of TOOL_KEYS) if (typeof save.tools[k] !== 'number' || !isFinite(save.tools[k]) || save.tools[k] < 0) save.tools[k] = 0;
+/* Tails' Tornado supply plane */
+if (!save.plane || typeof save.plane !== 'object') save.plane = { phase: 'dock', returnAt: 0, trips: 0, crates: [] };
+if (['dock', 'away', 'cargo'].indexOf(save.plane.phase) < 0) save.plane.phase = 'dock';
+if (typeof save.plane.returnAt !== 'number' || !isFinite(save.plane.returnAt)) save.plane.returnAt = 0;
+if (typeof save.plane.trips !== 'number') save.plane.trips = 0;
+if (save.plane.phase === 'away' && save.plane.returnAt <= Date.now()) save.plane.phase = 'cargo';
+if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = rollCrates();
 if (!save.zones || typeof save.zones !== 'object') save.zones = { cove: false, terrace: false, beach: false };
 for (const k of ['cove', 'terrace', 'beach']) save.zones[k] = !!save.zones[k];
 if (!Array.isArray(save.toolGrants)) save.toolGrants = [];
+/* keep one of every unique building, refund the extras, and drop unknown types */
+function sanitizeBuildings() {
+  if (!Array.isArray(save.buildings)) { save.buildings = []; return; }
+  const seen = {};
+  const keep = [];
+  let refund = 0, changed = false;
+  for (const b of save.buildings) {
+    if (!b || !b.type || !BUILDING_DEFS[b.type]) { changed = true; continue; }
+    const cap = maxOwnedOf(b.type);
+    seen[b.type] = (seen[b.type] || 0) + 1;
+    if (cap <= 1 && seen[b.type] > cap) {
+      refund += BUILDING_DEFS[b.type].cost || 0;
+      changed = true;
+      continue;
+    }
+    keep.push(b);
+  }
+  if (changed) {
+    save.buildings = keep;
+    if (refund > 0) { save.rings = (save.rings || 0) + refund; save.refunded = (save.refunded || 0) + refund; }
+    persist();
+  }
+}
 grantToolsUpTo(save.lv);
 let saveTimer = 0;
 function persist() { save.last = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2532,6 +2617,7 @@ function moodText(ch) {
 }
 function activityText(ch) {
   if (ch.busy) return 'Training';
+  if (!ch.held && ch.data.stam < 99.6 && nearestCottage(ch.root.position.x, ch.root.position.z)) return 'Napping by the cottage';
   if (ch.eatT > 0) return 'Eating';
   if (ch.seek) return 'Going for fruit';
   if (ch.zone === 'pond') return 'Swimming';
@@ -2646,11 +2732,46 @@ function tickHabit(ch, t, dt) {
     }
   }
 }
+function closestCottage(x, z) {
+  let best = null, bd = 1e9;
+  for (const b of save.buildings) {
+    if (!b || b.type !== 'chaoCottage') continue;
+    const d = Math.hypot(x - b.x, z - b.z);
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function nearestCottage(x, z) {
+  for (const b of save.buildings) {
+    if (!b || b.type !== 'chaoCottage') continue;
+    if (Math.hypot(x - b.x, z - b.z) < 8.5) return b;
+  }
+  return null;
+}
 function updateChao(ch, t, dt) {
   const p = ch.root.position;
   const local = t + ch.phase;
   let moving = false;
   ch.habitCd = Math.max(0, (ch.habitCd || 0) - dt);
+  // stamina: slow trickle anywhere, much faster while resting by a Chao Cottage
+  const st = ch.data;
+  if (typeof st.stam !== 'number' || !isFinite(st.stam)) st.stam = 100;
+  const byCottage = !ch.busy && !ch.held && nearestCottage(p.x, p.z);
+  if (st.stam < 100) st.stam = clamp(st.stam + (byCottage ? 3.4 : 0.4) * dt, 0, 100);
+  ch.sleepFx = Math.max(0, (ch.sleepFx || 0) - dt);
+  if (byCottage && st.stam < 99.6 && ch.sleepFx <= 0) {
+    ch.sleepFx = 1.1;
+    popSparkles(p.x, p.y + 3.6, p.z, 3, '#d9ecff');
+  }
+  // a tired Chao walks itself over to the nearest cottage to nap
+  if (!byCottage && st.stam < 45 && !ch.busy && !ch.held && !ch.seek && ch.eatT <= 0 && !ch.habit && !ch.target) {
+    const cot = closestCottage(p.x, p.z);
+    if (cot) {
+      const a = Math.atan2(p.z - cot.z, p.x - cot.x);
+      ch.target = [cot.x + Math.cos(a) * 3.6, cot.z + Math.sin(a) * 3.6];
+      ch.state = 'walk';
+    }
+  }
   if ((ch.busy || ch.held) && ch.habit) endHabit(ch);
   if (ch.habit) tickHabit(ch, t, dt);
 
@@ -2817,6 +2938,7 @@ const TOOL_ICONS = {
   axe: '<svg viewBox="0 0 32 32"><path d="M7.5 26.5L19 15" stroke="#8a5a30" stroke-width="4.4" stroke-linecap="round"/><path d="M7.5 26.5L19 15" stroke="#c08a4e" stroke-width="2" stroke-linecap="round"/><path d="M18.6 8.2c1.6-2.9 4.6-4.4 7.6-4.1 1 .1 1.6 1.3 1.1 2.2-1 1.8-2.6 3.1-4.6 3.9l2.4 3.2c2.1-.2 4.1.4 5.7 1.7.8.6.6 1.9-.4 2.2-3 .9-6.3.2-8.7-1.8l-3.1-4.1z" fill="#dfe9f2" stroke="#8fa6bb" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   shovel: '<svg viewBox="0 0 32 32"><path d="M10 5.5h12l-1.6 4H11.6z" fill="#8fa6bb"/><path d="M16 9.5v9" stroke="#a8814f" stroke-width="3.4" stroke-linecap="round"/><path d="M16 3.2v3.4" stroke="#a8814f" stroke-width="3.4" stroke-linecap="round"/><path d="M16 18.5c3.6 0 6 2.4 6 5.2S19.2 29 16 29s-6-2.5-6-5.3 2.4-5.2 6-5.2z" fill="#dfe9f2" stroke="#8fa6bb" stroke-width="1.5"/><path d="M16 21v5" stroke="#b7c6d4" stroke-width="1.4"/></svg>',
   bolt: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.4" fill="#c9d4e0" stroke="#8fa6bb" stroke-width="1.6"/><circle cx="16" cy="16" r="8.6" fill="#eef4fa"/><path d="M16 8.6l3.6 6.4h-3l2.2 3.6-5.8 4.8 1.8-6.2h-3.2z" fill="#5a7fa6"/></svg>',
+  pickaxe: '<svg viewBox="0 0 32 32"><path d="M16 29V12" stroke="#a8814f" stroke-width="3.6" stroke-linecap="round"/><path d="M4.5 12.4c3-5.6 8-7.9 11.5-7.9s8.5 2.3 11.5 7.9c-3.6-1.7-7.2-2.3-11.5-2.3s-7.9.6-11.5 2.3z" fill="#c9d4e0" stroke="#8fa6bb" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="12.6" r="1.5" fill="#8fa6bb"/></svg>',
 };
 const LOCK_ICON = '<svg viewBox="0 0 32 32"><rect x="8" y="14" width="16" height="13" rx="3.4" fill="#ffd86b" stroke="#c98a00" stroke-width="1.6"/><path d="M11.6 14v-3.6a4.4 4.4 0 0 1 8.8 0V14" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="20.2" r="2.2" fill="#8a5a00"/></svg>';
 
@@ -3046,6 +3168,7 @@ function openZoneUI(zn) {
     const nm = k === 'axe' ? 'Axes' : k === 'shovel' ? 'Shovels' : 'Bolts';
     rows += `<div class="zoneRow ${have >= need ? 'ok' : ''}">${TOOL_ICONS[k]}<b>${nm}</b><span>${have} / ${need}</span></div>`;
   }
+  rows += `<div class="pTools">${TOOL_KEYS.map((k) => `<div class="pcrate"><b>${k[0].toUpperCase() + k.slice(1)}</b><span>${save.tools[k] || 0}</span></div>`).join('')}</div>`;
   $('zReq').innerHTML = rows;
   const go = $('zGo');
   if (unlocked) { go.textContent = 'Zone unlocked'; go.disabled = true; }
@@ -3057,6 +3180,125 @@ function openZoneUI(zn) {
 function closeZoneUI() {
   zoneOpen = null;
   $('zoneModal').classList.remove('show');
+}
+/* ---------- Tails' Tornado: crates, launch, cargo ---------- */
+const CRATE_LABEL = { berry: 'Garden Berries', peach: 'Sun Peaches', grain: 'Star Grain', fish: 'Fresh Fish', juice: 'Berry Juice' };
+function crateArt(k) {
+  if (k === 'berry') return ICON.berry(false);
+  if (k === 'peach') return ICON.peach;
+  if (k === 'grain') return ICON.grain;
+  if (k === 'fish') return ICON.fish;
+  return ICON.juice;
+}
+function rollCrates() {
+  const bag = [{ k: 'berry', n: 4 }, { k: 'peach', n: 4 }, { k: 'grain', n: 3 }, { k: 'fish', n: 2 }, { k: 'juice', n: 2 }];
+  const out = [];
+  while (out.length < 3 && bag.length) out.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
+  return out.map((c) => ({ k: c.k, n: c.n, filled: false }));
+}
+let planeAnim = { mode: 'idle', t: 0 }, planeTick = 0;
+function openPlaneUI() {
+  if (save.lv < 3) {
+    showLandmarkBadge({ title: "Tails' Tornado", glow: '#ffd86b', x: TORNADO.dock.x, y: TORNADO.dock.y + 4.2, z: TORNADO.dock.z, sub: "Unlocks at LV 3" });
+    toast("Tails' Tornado unlocks at LV 3");
+    return;
+  }
+  renderPlane();
+  $('plane').classList.add('show');
+}
+function closePlaneUI() { $('plane').classList.remove('show'); }
+function renderPlane() {
+  const p = save.plane;
+  const rows = p.crates.map((c, i) => {
+    const have = stockOf(c.k);
+    const ok = c.filled || have >= c.n;
+    const right = c.filled ? 'Loaded' : `${Math.min(have, c.n)} / ${c.n}`;
+    const btn = c.filled ? '' : `<button data-crate="${i}" ${have >= c.n && p.phase === 'dock' ? '' : 'disabled'}>Fill</button>`;
+    return `<div class="pcrate ${ok ? 'ok' : ''}">${crateArt(c.k)}<b>${CRATE_LABEL[c.k] || c.k}</b><span>${right}</span>${btn}</div>`;
+  }).join('');
+  const tools = TOOL_KEYS.map((k) => `<div class="pcrate"><b>${k[0].toUpperCase() + k.slice(1)}</b><span>${save.tools[k] || 0}</span></div>`).join('');
+  $('planeCrates').innerHTML = rows + `<div class="pTools">${tools}</div>`;
+  const go = $('planeGo');
+  if (p.phase === 'cargo') {
+    $('planeSub').textContent = 'The Tornado is back with a crate of rare tools.';
+    go.textContent = 'Claim Cargo'; go.disabled = false;
+  } else if (p.phase === 'away') {
+    $('planeSub').textContent = `Tornado is airborne — back with rare tools in ${fmtTime(p.returnAt - Date.now())}.`;
+    go.textContent = 'In flight'; go.disabled = true;
+  } else {
+    const loaded = p.crates.filter((c) => c.filled).length;
+    $('planeSub').textContent = `Load three crates of crops, fruit or juice. ${loaded} / 3 loaded · trips flown ${p.trips || 0}.`;
+    go.textContent = loaded >= 3 ? 'Launch Plane' : 'Fill all 3 crates';
+    go.disabled = loaded < 3;
+  }
+}
+function fillCrate(i) {
+  const p = save.plane;
+  const c = p.crates[i];
+  if (!c || c.filled || p.phase !== 'dock') return;
+  if (stockOf(c.k) < c.n) { toast(`Need ${c.n} × ${CRATE_LABEL[c.k] || c.k}`); return; }
+  takeStock(c.k, c.n);
+  c.filled = true;
+  addRings(90); gainXP(30);
+  persist(); updateHUD(); renderPlane();
+  toast(`Crate loaded · +90 rings · +30 XP`);
+}
+function planeAction() {
+  const p = save.plane;
+  if (p.phase === 'cargo') { claimCargo(); return; }
+  if (p.phase === 'away') return;
+  if (p.crates.filter((c) => c.filled).length < 3) { toast('Fill all three crates first'); return; }
+  p.phase = 'away'; p.returnAt = Date.now() + 120000;
+  planeAnim = { mode: 'out', t: 0 };
+  persist(); renderPlane();
+  toast('Tornado is airborne — back with rare tools in 2 minutes');
+}
+function claimCargo() {
+  const p = save.plane;
+  const gain = { axe: 2, shovel: 2, bolt: 2, pickaxe: 1 };
+  for (const k of Object.keys(gain)) save.tools[k] = (save.tools[k] || 0) + gain[k];
+  p.phase = 'dock'; p.returnAt = 0; p.trips = (p.trips || 0) + 1; p.crates = rollCrates();
+  planeAnim = { mode: 'in', t: 0 };
+  popSparkles(TORNADO.dock.x, TORNADO.dock.y + 2, TORNADO.dock.z, 18, '#ffd86b');
+  toast('Cargo claimed · 2 Axes · 2 Shovels · 2 Bolts · 1 Pickaxe');
+  persist(); updateHUD(); closePlaneUI();
+}
+function updatePlane(dt, t) {
+  const P = TORNADO, g = P.group, p = save.plane;
+  if (p.phase === 'away' && Date.now() >= p.returnAt) {
+    p.phase = 'cargo'; planeAnim = { mode: 'in', t: 0 }; persist();
+    toast('Tails is back with cargo — tap the plane');
+  }
+  if (planeAnim.mode === 'out') {
+    planeAnim.t = Math.min(1, planeAnim.t + dt / 3.2);
+    const k = planeAnim.t;
+    g.visible = true;
+    g.position.set(P.dock.x + k * 30, P.dock.y + k * 24, P.dock.z + k * 20);
+    g.rotation.z = k * 0.32; g.rotation.y = k * 0.5;
+    g.scale.setScalar(1 - k * 0.2);
+    if (k >= 1) { g.visible = false; planeAnim = { mode: 'idle', t: 0 }; }
+  } else if (planeAnim.mode === 'in') {
+    planeAnim.t = Math.min(1, planeAnim.t + dt / 3.2);
+    const k = 1 - planeAnim.t;
+    g.visible = true;
+    g.position.set(P.dock.x + k * 30, P.dock.y + k * 24, P.dock.z + k * 20);
+    g.rotation.z = k * 0.32; g.rotation.y = k * 0.5;
+    g.scale.setScalar(1 - k * 0.2);
+    if (planeAnim.t >= 1) { planeAnim = { mode: 'idle', t: 0 }; g.rotation.set(0, 0, 0); g.scale.setScalar(1); }
+  } else {
+    const show = p.phase !== 'away';
+    g.visible = show;
+    if (show) {
+      g.position.set(P.dock.x, P.dock.y + Math.sin(t * 1.5) * 0.22, P.dock.z);
+      g.rotation.z = Math.sin(t * 1.05) * 0.045;
+      g.rotation.y = Math.sin(t * 0.45) * 0.06;
+      g.scale.setScalar(1);
+    }
+  }
+  P.prop.rotation.z += dt * (planeAnim.mode === 'idle' ? 5 : 30);
+  P.crate.visible = (p.phase === 'cargo' && planeAnim.mode === 'idle');
+  planeTick += dt;
+  if (planeTick > 1 && $('plane').classList.contains('show')) { planeTick = 0; renderPlane(); }
 }
 function unlockZone(zn) {
   if (!zn || save.zones[zn.id] || !zoneReady(zn)) return;
@@ -3221,23 +3463,114 @@ function showLandmarkBadge(lm) {
     step.position.set(px, deckY - 0.16 - i * 0.2, z0 - 0.5 - i * 0.62);
     g.add(step);
   }
-  // windsock mast standing beside the deck at the outer end
-  const mx = px + w / 2 + 1.6, mz = z1 - 3.4;
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 7.4, 7), lam('#e8f0f8'));
-  mast.position.set(mx, deckY + 3.7, mz);
+  // windsock mast planted on solid grass beside the pier base — base plate, guy ropes, never over water
+  const mx = px + w / 2 + 2.6, mz = z0 - 2.4;
+  const mastY = groundY(mx, mz);
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.76, 0.3, 10), lam('#c9d4e0'));
+  plate.position.set(mx, mastY + 0.15, mz);
+  g.add(plate);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 7.2, 7), lam('#eef5fb'));
+  mast.position.set(mx, mastY + 3.6, mz);
   g.add(mast);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.7;
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.0, 4), lam('#ecd9ac'));
+    rope.position.set(mx + Math.cos(a) * 1.2, mastY + 1.35, mz + Math.sin(a) * 1.2);
+    rope.rotation.z = Math.cos(a) * 0.52; rope.rotation.x = -Math.sin(a) * 0.52;
+    g.add(rope);
+  }
   const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.82, 2.2, 9, 1, true), new THREE.MeshLambertMaterial({ color: '#ff8a3c', side: THREE.DoubleSide }));
   sock.rotation.z = Math.PI / 2;
-  sock.position.set(mx + 1.5, deckY + 6.5, mz);
+  sock.position.set(mx + 1.5, mastY + 6.3, mz);
   g.add(sock);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.84, 0.32, 9, 1, true), new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
   band.rotation.z = Math.PI / 2;
-  band.position.set(mx + 2.42, deckY + 6.5, mz);
+  band.position.set(mx + 2.42, mastY + 6.3, mz);
   g.add(band);
-  addLandmark(g, { title: "Tails' Plane Pad", glow: '#ffd86b', x: px, y: deckY + 5.4, z: lerp(z0, z1, 0.6),
-    sub: () => (save.lv >= 7 ? 'Arriving in the next update' : 'Coming at LV 7') });
+  addLandmark(g, { title: "Tails' Tornado", glow: '#ffd86b', x: px, y: deckY + 5.4, z: lerp(z0, z1, 0.6),
+    sub: () => (save.lv >= 3 ? 'Tap to open the Supply Plane' : "Tails' Tornado unlocks at LV 3"),
+    onTap: () => openPlaneUI() });
   obstacles.push({ x: px, z: lerp(z0, z1, 0.6), r: 5 });
 }
+/* ---------- Tails' Tornado: red-and-white supply biplane moored beside the pier ---------- */
+const TORNADO = (() => {
+  const px = -2;
+  const [, shz] = island.edgeToward(px, 400);
+  const dock = { x: px + 9.4, y: 1.9, z: shz + 11.5 };
+  const g = new THREE.Group();
+  const red = lam('#e33a3a'), white = lam('#f6fafd'), cream = lam('#ffe9c9');
+  const metal = new THREE.MeshPhongMaterial({ color: '#c9d4e0', shininess: 70, specular: '#ffffff' });
+  // fuselage
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.8, 5.0, 12), red);
+  body.rotation.x = Math.PI / 2; g.add(body);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.98, 14, 10), cream);
+  nose.position.z = 2.5; g.add(nose);
+  const tailCone = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.4, 12), red);
+  tailCone.rotation.x = -Math.PI / 2; tailCone.position.z = -3.0; g.add(tailCone);
+  // wings
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.26, 1.9), white);
+  lower.position.set(0, -0.22, 0.5); g.add(lower);
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 1.7), white);
+  upper.position.set(0, 1.85, 0.75); g.add(upper);
+  for (const sx of [-1, 1]) {
+    const stripeL = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 1.95), red);
+    stripeL.position.set(sx * 3.1, -0.22, 0.5); g.add(stripeL);
+    const stripeU = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 1.75), red);
+    stripeU.position.set(sx * 2.9, 1.85, 0.75); g.add(stripeU);
+    for (const sz of [-1, 1]) {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 2.15, 6), metal);
+      strut.position.set(sx * 2.4, 0.82, 0.5 + sz * 0.55);
+      strut.rotation.z = sx * 0.06; g.add(strut);
+    }
+  }
+  // tail
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.5, 1.4), red);
+  fin.position.set(0, 0.9, -2.5); g.add(fin);
+  const stab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.2, 1.0), white);
+  stab.position.set(0, 0.15, -2.6); g.add(stab);
+  // cockpit
+  const pit = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#8fd8ff', shininess: 90, specular: '#ffffff', transparent: true, opacity: 0.85 }));
+  pit.position.set(0, 0.85, 0.9); g.add(pit);
+  // propeller
+  const prop = new THREE.Group();
+  prop.position.z = 3.2;
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), metal);
+  prop.add(hub);
+  for (const a of [0, Math.PI / 2]) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.6, 0.06), lam('#3b4a5c'));
+    blade.rotation.z = a; prop.add(blade);
+  }
+  g.add(prop);
+  // pontoons
+  for (const sx of [-1, 1]) {
+    const pont = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 3.0, 10), white);
+    pont.rotation.x = Math.PI / 2; pont.position.set(sx * 1.25, -1.3, 0.1); g.add(pont);
+    const tipF = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.7, 10), red);
+    tipF.rotation.x = Math.PI / 2; tipF.position.set(sx * 1.25, -1.3, 1.85); g.add(tipF);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 6), metal);
+    leg.position.set(sx * 1.1, -0.7, 0.3); g.add(leg);
+  }
+  // cargo crate that shows up when the plane is back loaded
+  const crate = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.0, 1.15), lam('#c58a4a'));
+  crate.add(box);
+  for (const rot of [0, Math.PI / 2]) {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.06, 0.14), lam('#f0d9a8'));
+    strap.rotation.y = rot; crate.add(strap);
+  }
+  crate.position.set(0, 1.6, -1.5);
+  crate.visible = false;
+  g.add(crate);
+  g.position.set(dock.x, dock.y, dock.z);
+  g.scale.setScalar(1.0);
+  addLandmark(g, {
+    title: "Tails' Tornado", glow: '#ffd86b', x: dock.x, y: dock.y + 4.2, z: dock.z,
+    sub: () => (save.lv >= 3 ? 'Tap to open the Supply Plane' : "Tails' Tornado unlocks at LV 3"),
+    onTap: () => openPlaneUI(),
+  });
+  return { group: g, prop, crate, dock };
+})();
+
 {
   // carved crystal cave archway tucked into the ridge
   const g = new THREE.Group();
@@ -3431,7 +3764,7 @@ function updateHUD() {
   $('driveNum').textContent = save.drives;
   $('fruitNum').textContent = save.fruit;
   const tn = $('toolNum');
-  if (tn) tn.textContent = (save.tools.axe || 0) + (save.tools.shovel || 0) + (save.tools.bolt || 0);
+  if (tn) tn.textContent = (save.tools.axe || 0) + (save.tools.shovel || 0) + (save.tools.bolt || 0) + (save.tools.pickaxe || 0);
   const row = levelRow(save.lv);
   const pct = row.xpNext === Infinity ? 100 : clamp(save.xp / row.xpNext * 100, 0, 100);
   const bar = $('xpFill'); if (bar) bar.style.width = pct + '%';
@@ -3466,6 +3799,7 @@ const ICON = {
   juice: '<svg viewBox="0 0 32 32"><path d="M9 10h14l-2 17a3 3 0 01-3 2.6h-4A3 3 0 0111 27z" fill="#ff9a3c"/><path d="M9.6 14h12.8l-.6 5H10.2z" fill="#ffd23a"/><rect x="8" y="7" width="16" height="3.6" rx="1.8" fill="#ffffff"/><path d="M22 6l5-3v5z" fill="#4aa838"/></svg>',
   board: '<svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" rx="3" fill="#c8a06a"/><rect x="8" y="8" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="15" width="16" height="4" rx="1.4" fill="#fffdf2"/><rect x="8" y="22" width="10" height="3.4" rx="1.4" fill="#fffdf2"/></svg>',
 };
+ICON.cottage = '<svg viewBox="0 0 32 32"><path d="M4 27V17a12 12 0 0 1 24 0v10z" fill="#f7b6cd" stroke="#e08aa8" stroke-width="1.5"/><path d="M8.4 27V17a7.6 7.6 0 0 1 15.2 0v10" fill="#ffd9e6" opacity=".72"/><path d="M12.4 27v-6.2a3.6 3.6 0 0 1 7.2 0V27z" fill="#8a5a30"/><circle cx="16" cy="8.6" r="1.9" fill="#fff3c4"/><circle cx="7.6" cy="24" r="1.2" fill="#ffe04a"/><circle cx="24.6" cy="24.4" r="1.2" fill="#ff8fb0"/></svg>';
 const EGG_ART = { sky: '#8fd8f5', yellow: '#ffe04a', pink: '#ff9aa6', mint: '#8fe8b6', lavender: '#c3aaff', twoTone: '#a9e4ff' };
 const UNLOCK_ART = {
   'Starter Egg': () => ICON.egg(EGG_ART.sky),
@@ -3636,7 +3970,7 @@ function showNextLevel() {
   const row = levelRow(lv);
   $('lvNumBig').textContent = lv;
   const bust = chaoBust();
-  let cards = [{ art: bust ? `<img src="${bust}" alt="">` : ICON.chao, label: `Chao cap ${row.cap}` },
+  let cards = [{ art: bust ? `<img src="${bust}" alt="">` : ICON.chao, label: `Chao cap ${chaoCap()}` },
     { art: ICON.nest, label: `${row.nest} nest slot${row.nest > 1 ? 's' : ''}` }]
     .concat(row.unlocks.map((u) => ({ art: unlockArt(u), label: u })));
   if (cards.length > 5) {
@@ -3891,7 +4225,14 @@ function eggTap(egg) {
   persist();
 }
 function hatchEgg(egg) {
-  if (chaos.length >= chaoCap()) { toast(`Chao cap reached — reach LV ${Math.min(LEVELS.length, save.lv + 1)} for a bigger garden`); return; }
+  if (chaos.length >= chaoCap()) {
+    const built = cottageCount();
+    const tip = built >= 3 ? 'All three Chao Cottages are built — the garden is full'
+      : built === 0 ? 'Build a Chao Cottage in the Shop (LV 2) for +2 Chao space'
+        : `Build another Chao Cottage for +2 Chao space`;
+    toast(`Chao: ${chaos.length} / ${chaoCap()} — ${tip}`);
+    return;
+  }
   const v = eggViews.get(egg.id);
   if (v) {
     popSparkles(v.mesh.position.x, v.mesh.position.y, v.mesh.position.z, 14, '#ffffff');
@@ -3954,19 +4295,32 @@ function spawnChao(opts) {
    BUILDINGS: catalog, low-poly models, placement, dragging, tasks
    ===================================================================== */
 const BUILDING_DEFS = {
-  berryPatch: { name: 'Berry Patch', lv: 1, cost: 60, r: 4, farm: true, blurb: 'Grows berries every 90s', color: '#d0453f' },
-  toybox: { name: 'Toy Box', lv: 1, cost: 80, r: 3.6, blurb: 'Rest stop · +Stamina', color: '#c58a4a', task: { dur: 45, stat: 'stamina', label: 'Playing', rings: [15, 30], xp: 12 } },
-  hammock: { name: 'Hammock', lv: 2, cost: 140, r: 4, blurb: 'Rest stop · +Stamina & Mood', color: '#5fd0a0', task: { dur: 60, stat: 'stamina', label: 'Resting', rings: [18, 34], xp: 13 } },
-  swimFloat: { name: 'Swim Float', lv: 2, cost: 120, r: 4, blurb: 'Swim training · +Swim', color: '#3fa9ff', task: { dur: 60, stat: 'swim', label: 'Swimming', rings: [20, 40], xp: 14 } },
-  flyHoop: { name: 'Fly Hoop', lv: 3, cost: 150, r: 4, blurb: 'Fly training · +Fly', color: '#a77bff', task: { dur: 60, stat: 'fly', label: 'Flying', rings: [20, 40], xp: 14 } },
-  runHurdle: { name: 'Run Hurdle', lv: 3, cost: 150, r: 4, blurb: 'Run training · +Run', color: '#ff8a2a', task: { dur: 60, stat: 'run', label: 'Running', rings: [20, 40], xp: 14 } },
-  powerBench: { name: 'Power Weight Bench', lv: 4, cost: 200, r: 4, blurb: 'Power training · +Power', color: '#ff4d5e', task: { dur: 75, stat: 'power', label: 'Lifting', rings: [25, 50], xp: 16 } },
-  goldBerryPatch: { name: 'Gold Berry Patch', lv: 5, cost: 300, r: 4, farm: true, gold: true, blurb: 'Gold berries every 120s', color: '#f2b81b' },
-  raceCave: { name: 'Race Cave', lv: 1, cost: 0, r: 0, blurb: 'Race session · +Run', color: '#5a4a3a', task: { dur: 60, stat: 'run', label: 'Racing', rings: [40, 80], xp: 25 } },
-  gardenPlot: { name: 'Garden Plot', lv: 1, cost: 40, r: 3.6, plot: true, blurb: 'Plant & harvest crops', color: '#7a5230' },
-  juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
-  orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, blurb: 'Fill orders for rings', color: '#b98a52' },
+  berryPatch: { name: 'Berry Patch', lv: 1, cost: 60, r: 4, farm: true, maxOwned: 6, blurb: 'Grows berries every 90s', color: '#d0453f' },
+  toybox: { name: 'Toy Box', lv: 1, cost: 80, r: 3.6, maxOwned: 2, blurb: 'Rest stop · +Stamina', color: '#c58a4a', task: { dur: 45, stat: 'stamina', label: 'Playing', rings: [15, 30], xp: 12 } },
+  hammock: { name: 'Hammock', lv: 2, cost: 140, r: 4, maxOwned: 2, blurb: 'Rest stop · +Stamina & Mood', color: '#5fd0a0', task: { dur: 60, stat: 'stamina', label: 'Resting', rings: [18, 34], xp: 13 } },
+  swimFloat: { name: 'Swim Float', lv: 2, cost: 120, r: 4, maxOwned: 2, blurb: 'Swim training · +Swim', color: '#3fa9ff', task: { dur: 60, stat: 'swim', label: 'Swimming', rings: [20, 40], xp: 14 } },
+  flyHoop: { name: 'Fly Hoop', lv: 3, cost: 150, r: 4, maxOwned: 2, blurb: 'Fly training · +Fly', color: '#a77bff', task: { dur: 60, stat: 'fly', label: 'Flying', rings: [20, 40], xp: 14 } },
+  runHurdle: { name: 'Run Hurdle', lv: 3, cost: 150, r: 4, maxOwned: 2, blurb: 'Run training · +Run', color: '#ff8a2a', task: { dur: 60, stat: 'run', label: 'Running', rings: [20, 40], xp: 14 } },
+  powerBench: { name: 'Power Weight Bench', lv: 4, cost: 200, r: 4, maxOwned: 2, blurb: 'Power training · +Power', color: '#ff4d5e', task: { dur: 75, stat: 'power', label: 'Lifting', rings: [25, 50], xp: 16 } },
+  goldBerryPatch: { name: 'Gold Berry Patch', lv: 5, cost: 300, r: 4, farm: true, gold: true, maxOwned: 3, blurb: 'Gold berries every 120s', color: '#f2b81b' },
+  raceCave: { name: 'Race Cave', lv: 1, cost: 0, r: 0, maxOwned: 1, blurb: 'Race session · +Run', color: '#5a4a3a', task: { dur: 60, stat: 'run', label: 'Racing', rings: [40, 80], xp: 25 } },
+  gardenPlot: { name: 'Garden Plot', lv: 1, cost: 40, r: 3.6, plot: true, maxOwned: 18, blurb: 'Plant & harvest crops', color: '#7a5230' },
+  juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, maxOwned: 1, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
+  orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, maxOwned: 1, blurb: 'Fill orders for rings', color: '#b98a52' },
+  chaoCottage: { name: 'Chao Cottage', lv: 2, cost: 260, r: 4.5, cottage: true, maxOwned: 3, blurb: 'Housing · +2 Chao cap · fast rest', color: '#f2a6c6' },
 };
+/* ---------- ownership limits (Township-style) ---------- */
+function ownedOf(type) { return save.buildings.filter((b) => b && b.type === type).length; }
+function cottageCount() { return ownedOf('chaoCottage'); }
+function cottageSlots() { return (save.lv >= 2 ? 1 : 0) + (save.lv >= 5 ? 1 : 0) + (save.lv >= 8 ? 1 : 0); }
+function maxOwnedOf(type) {
+  const d = BUILDING_DEFS[type];
+  if (!d) return 0;
+  if (type === 'gardenPlot') return clamp(6 + (save.lv - 1) * 2, 6, 18);
+  if (type === 'chaoCottage') return 3;
+  return typeof d.maxOwned === 'number' ? d.maxOwned : 1;
+}
+function atOwnedCap(type) { return ownedOf(type) >= maxOwnedOf(type); }
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
 const buildingViews = new Map();
@@ -3975,6 +4329,40 @@ const caveData = { id: 'cave', type: 'raceCave', x: CAVE.x, z: CAVE.z, rot: 0, t
 function lam(c, extra) { return new THREE.MeshLambertMaterial(Object.assign({ color: c, flatShading: true }, extra || {})); }
 function makeBuildingModel(type) {
   const g = new THREE.Group();
+  if (type === 'chaoCottage') {
+    // rounded pastel shell hut: warm doorway, leaf roof trim, flowers, chimney puff
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.3, 0.5, 12), lam('#e8d3b4'));
+    base.position.y = 0.25; g.add(base);
+    const shellMat = new THREE.MeshPhongMaterial({ color: '#f7b6cd', shininess: 44, specular: '#ffffff', flatShading: true });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(3.85, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
+    dome.position.y = 0.45; dome.scale.y = 0.94; g.add(dome);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 6), lam(i % 2 ? '#8fd7a8' : '#6fc38c'));
+      leaf.scale.set(1, 0.28, 1.5);
+      leaf.position.set(Math.cos(a) * 2.85, 3.0, Math.sin(a) * 2.85);
+      leaf.rotation.set(0.5, -a, 0.2);
+      g.add(leaf);
+    }
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.4, 0.6), lam('#8a5a30'));
+    door.position.set(0, 1.2, 3.4); g.add(door);
+    const arch = new THREE.Mesh(new THREE.SphereGeometry(1.0, 12, 8, 0, Math.PI), lam('#8a5a30'));
+    arch.position.set(0, 2.4, 3.4); g.add(arch);
+    const glowDoor = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ color: '#ffd08a' }));
+    glowDoor.position.set(0, 1.15, 3.72); g.add(glowDoor);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.2, rad = 3.15 + rr(-0.2, 0.2);
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.34, 6, 5), lam(i % 2 ? '#ffe04a' : '#ff8fb0'));
+      f.position.set(Math.cos(a) * rad, 0.85, Math.sin(a) * rad);
+      g.add(f);
+    }
+    const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 2.2, 8), lam('#c9d4e0'));
+    chim.position.set(1.7, 4.0, -1.5); g.add(chim);
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.42 }));
+    puff.position.set(1.7, 5.4, -1.5); g.add(puff);
+    g.userData.cottagePuff = puff;
+    return g;
+  }
   if (type === 'berryPatch' || type === 'goldBerryPatch') {
     const gold = type === 'goldBerryPatch';
     const soil = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.9, 0.6, 9), lam('#8a5a30'));
@@ -4191,9 +4579,24 @@ function findBuildingSpot(type) {
 }
 function buyBuilding(type) {
   const def = BUILDING_DEFS[type];
+  if (!def) return;
   if (save.lv < def.lv) { toast(`${def.name} unlocks at LV ${def.lv}`); return; }
+  const capNow = maxOwnedOf(type);
+  if (ownedOf(type) >= capNow) {
+    if (type === 'chaoCottage' && capNow < 3) {
+      const nextLv = ownedOf(type) === 0 ? 2 : ownedOf(type) === 1 ? 5 : 8;
+      toast(`Next Chao Cottage unlocks at LV ${nextLv}`);
+    } else if (type === 'orderBoard') toast('Your order board is already out on the lawn');
+    else toast(`${def.name} limit reached (${capNow} max)`);
+    return;
+  }
+  if (type === 'chaoCottage' && ownedOf(type) >= cottageSlots()) {
+    const nextLv = ownedOf(type) === 0 ? 2 : ownedOf(type) === 1 ? 5 : 8;
+    toast(`Next Chao Cottage unlocks at LV ${nextLv}`);
+    return;
+  }
   if (save.rings < def.cost) { toast('Not enough rings'); return; }
-  if (save.buildings.length >= 18) { toast('The garden is full — no room for more buildings'); return; }
+  if (save.buildings.length >= 80) { toast('The garden is full — no room for more buildings'); return; }
   const spot = findBuildingSpot(type);
   if (!spot) { toast('No open lawn left — drag a building to free some space'); return; }
   save.rings -= def.cost;
@@ -5009,7 +5412,11 @@ function handleTap(sx, sy) {
   const b = rayBuilding(sx, sy);
   if (b) { buildingTap(b.data); return; }
   const lm = rayLandmark(sx, sy);
-  if (lm) { showLandmarkBadge(lm); return; }
+  if (lm) {
+    if (lm.onTap) { lm.onTap(); return; }
+    showLandmarkBadge(lm);
+    return;
+  }
   const zn = rayZone(sx, sy);
   if (zn && !save.zones[zn.id]) { openZoneUI(zn); return; }
   setRay(sx, sy);
@@ -5136,23 +5543,43 @@ window.addEventListener('pointerup', endPointerInteraction);
    ===================================================================== */
 const drawer = $('drawer'), drawerBack = $('drawerBack'), panel = $('panel');
 let currentTab = 'home', resetArmed = false;
-function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb) {
+function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb, own) {
   const locked = lockLv && save.lv < lockLv;
+  const maxed = !!own && own.full;
   const badge = lockLv ? `<span class="lvbadge">LV ${lockLv}</span>` : '';
   const lead = thumb && THUMBS[thumb]
     ? `<img class="thumb" src="${THUMBS[thumb]}" alt="">`
     : glyph && glyph.slice(0, 4) === '<svg'
       ? `<span class="art">${glyph}</span>`
       : `<span class="ic" style="background:${bg}">${glyph}</span>`;
-  const price = cost
-    ? `<span class="cost">${/rings$/.test(cost) ? ICON.ring + cost.replace(' rings', '') : cost}</span>`
-    : '';
-  return `<button class="act ${locked || disabled ? 'locked' : ''}" data-act="${id}" ${locked || disabled ? 'disabled' : ''}>
+  const price = maxed
+    ? '<span class="cost maxed">MAX OWNED</span>'
+    : cost
+      ? `<span class="cost">${/rings$/.test(cost) ? ICON.ring + cost.replace(' rings', '') : cost}</span>`
+      : '';
+  const ownTag = own ? `<span class="own">Owned: ${own.max == null ? own.n : `${own.n} / ${own.max}`}</span>` : '';
+  const off = locked || disabled || maxed;
+  return `<button class="act ${off ? 'locked' : ''} ${maxed ? 'maxed' : ''}" data-act="${id}" ${off ? 'disabled' : ''}>
     <b class="nm">${title}</b>
     <span class="artwrap">${lead}</span>
-    <span class="sub">${sub}</span>${price}${badge}</button>`;
+    <span class="sub">${sub}</span>${ownTag}${price}${badge}</button>`;
 }
-const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board };
+function shopBuildCard(k) {
+  const d = BUILDING_DEFS[k];
+  if (!d) return '';
+  const n = ownedOf(k), mx = maxOwnedOf(k);
+  const full = n >= mx;
+  let sub = d.blurb;
+  if (k === 'chaoCottage') {
+    const gate = cottageSlots();
+    sub = n >= mx ? 'Housing · all three built'
+      : n >= gate ? `Housing · next unlocks at LV ${n === 0 ? 2 : n === 1 ? 5 : 8}`
+        : 'Housing · +2 Chao cap · fast rest';
+  }
+  if (k === 'orderBoard' && n >= 1) sub = 'Your order board is already out';
+  return actBtn('build:' + k, d.color, buildArt(k), d.name, sub, d.cost + ' rings', d.lv, full, 'build:' + k, { n, max: mx, full });
+}
+const BUILD_ART = { berryPatch: () => ICON.berry(false), goldBerryPatch: () => ICON.berry(true), toybox: () => ICON.toybox, hammock: () => ICON.hammock, swimFloat: () => ICON.swim, flyHoop: () => ICON.fly, runHurdle: () => ICON.run, powerBench: () => ICON.power, raceCave: () => ICON.flag, gardenPlot: () => ICON.sprout, juiceStand: () => ICON.juice, orderBoard: () => ICON.board, chaoCottage: () => ICON.cottage };
 function buildArt(type) { const f = BUILD_ART[type]; return f ? f() : ICON.star; }
 let shopCat = null;
 const SHOP_CATS = [
@@ -5164,25 +5591,25 @@ const SHOP_CATS = [
 ];
 const SHOP_BUILDINGS = {
   plots: ['gardenPlot'],
-  buildings: ['juiceStand', 'orderBoard', 'swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
+  buildings: ['chaoCottage', 'juiceStand', 'orderBoard', 'swimFloat', 'runHurdle', 'flyHoop', 'powerBench'],
   toys: ['berryPatch', 'goldBerryPatch', 'toybox', 'hammock'],
 };
 function shopItems(cat) {
   const out = [];
   if (cat === 'eggs') {
     for (const [k, d] of Object.entries(EGG_DEFS)) {
-      out.push({ lv: d.lv, html: () => actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, false, 'egg:' + k) });
+      out.push({ lv: d.lv, html: () => actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, save.eggs.length >= nestSlots(), 'egg:' + k, { n: save.eggs.length, max: nestSlots(), full: save.eggs.length >= nestSlots() }) });
     }
   } else {
     for (const k of SHOP_BUILDINGS[cat] || []) {
       const d = BUILDING_DEFS[k];
       if (!d) continue;
-      out.push({ lv: d.lv, html: () => actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k) });
+      out.push({ lv: d.lv, html: () => shopBuildCard(k) });
     }
   }
   if (cat === 'treats') {
-    out.push({ lv: 1, html: () => actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings') });
-    out.push({ lv: 1, html: () => actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings') });
+    out.push({ lv: 1, html: () => actBtn('buy-fruit', '#ff5a3a', ICON.fruit, 'Round Fruit ×3', 'Feeds any Chao', '60 rings', 0, false, null, { n: save.fruit || 0, max: null }) });
+    out.push({ lv: 1, html: () => actBtn('buy-drive', '#3f7fd8', ICON.drive, 'Chaos Drive ×2', 'Random colour', '100 rings', 0, false, null, { n: save.drives || 0, max: null }) });
   }
   return out;
 }
@@ -5201,14 +5628,13 @@ const HOME_TABS = [
 const TABS = {
   home: () => `<div class="homeGrid">${HOME_TABS.map((t) => `<button class="homeBtn" data-tab="${t.id}"><span class="hArt">${t.art()}</span><span class="hTxt"><b>${t.name}</b><span class="hSub">${t.sub}</span></span><span class="hGo">&#8250;</span></button>`).join('')}</div>
     <p class="hint">LV ${save.lv} · ${save.rings} rings · ${chaos.length}/${chaoCap()} Chao</p>`,
-  garden: () => `<p class="hint">Tap a Chao to inspect it, swipe across one to pet it. Tap trees, berry patches and floating badges to harvest.</p>
+  garden: () => `<p class="hint">Chao ${chaos.length} / ${chaoCap()} · Tap a Chao to inspect it, swipe across one to pet it. Resting by a Chao Cottage restores stamina fast.</p>
     ${actBtn('drop', '#ff5a3a', ICON.fruit, 'Drop a fruit', chaos.length ? 'Your nearest Chao waddles over' : 'Hatch a Chao to feed', '1 fruit')}
     ${actBtn('pet', '#ff7fb0', ICON.heart, 'Pet every Chao', chaos.length ? 'Everyone bounces' : 'No Chao yet', '', 0, !chaos.length)}
     ${actBtn('cam', '#3f9be0', '<svg viewBox="0 0 32 32" fill="none" stroke="#2a5a8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M25 12a10 10 0 10-1.4 10.6"/><path d="M25 4v8h-8"/><circle cx="16" cy="16" r="3.2" fill="#2a5a8a" stroke="none"/></svg>', 'Reset camera', 'Frame the whole island')}
     <p class="hint">Settings, save reset and more live behind the gear at the top of this menu.</p>`,
   build: () => {
-    const items = Object.entries(BUILDING_DEFS).filter(([k]) => k !== 'raceCave').map(([k, d]) =>
-      actBtn('build:' + k, d.color, buildArt(k), d.name, d.blurb, d.cost + ' rings', d.lv, false, 'build:' + k));
+    const items = Object.keys(BUILDING_DEFS).filter((k) => k !== 'raceCave').map((k) => shopBuildCard(k));
     return `<p class="hint">Buildings drop onto open lawn and can be dragged. Tap one to send a Chao training.</p>${items.join('')}`;
   },
   train: () => `<p class="hint">Chaos Drives go straight to ${selected ? selected.name : 'your nearest Chao'}. Training buildings give bigger boosts.</p>
@@ -5692,7 +6118,7 @@ function openRacePicker(ch) {
   racePickChao = pick;
   closePop();
   closeDrawer();
-  $('racePickSub').textContent = `${pick.name} is warmed up. Stats set the pace — tap BOOST as the marker crosses the gold zone.`;
+  $('racePickSub').textContent = `${pick.name} is warmed up · Rest ${Math.round(typeof pick.data.stam === 'number' ? pick.data.stam : 100)}% · Chao ${chaos.length} / ${chaoCap()}. Stats set the pace — tap BOOST in the gold zone.`;
   $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
     const lv = pick.data.stats[c.stat].lv;
     return `<button class="course" data-course="${k}">${ICON[c.stat]}${c.name}<small>${c.label} · Lv ${lv}</small></button>`;
@@ -5717,7 +6143,7 @@ function startRace(key) {
     key, c, chao, len: 100, t: 0, over: false, msg: '', msgT: 0, camInit: false, puffT: 0,
     sweet: 0.2 + Math.random() * 0.6, sweetT: 2.4, marker: 0, markerDir: 1, perfect: 0,
     checkpoints: [25, 50, 75].map((at) => ({ at, hit: false })),
-    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: 100, boost: 0, jump: 0, lane: 0 },
+    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: clamp(typeof chao.data.stam === 'number' ? chao.data.stam : 100, 25, 100), boost: 0, jump: 0, lane: 0 },
     rivals: [
       { name: 'Nibbles', color: CHAO_COLORS.pink, dist: 0, base: pace * (0.9 + Math.random() * 0.14), lane: -2.4 },
       { name: 'Pebble', color: CHAO_COLORS.mint, dist: 0, base: pace * (0.88 + Math.random() * 0.16), lane: 2.4 },
@@ -5773,7 +6199,8 @@ function raceUpdate(dt) {
   if (r.marker <= 0) { r.marker = 0; r.markerDir = 1; }
   r.sweetT -= dt;
   if (r.sweetT <= 0) { r.sweet = 0.12 + Math.random() * 0.72; r.sweetT = 2.4; }
-  const regen = 10 + r.chao.data.stats.stamina.lv * 0.24;
+  const restMul = clamp((typeof r.chao.data.stam === 'number' ? r.chao.data.stam : 100) / 100, 0.4, 1);
+  const regen = (10 + r.chao.data.stats.stamina.lv * 0.24) * restMul;
   y.stamina = Math.min(100, y.stamina + regen * dt);
   y.boost = Math.max(0, y.boost - dt);
   y.jump = Math.max(0, y.jump - dt);
@@ -5790,6 +6217,7 @@ function raceUpdate(dt) {
   r.msgT = Math.max(0, r.msgT - dt);
   if (y.dist >= r.len || r.t > 45) finishRace();
 }
+function y0Stam(r) { return (r && r.you && typeof r.you.stamina === 'number') ? r.you.stamina : 100; }
 function finishRace() {
   const r = race;
   if (!r || r.over) return;
@@ -5802,6 +6230,7 @@ function finishRace() {
   addRings(rw.rings);
   if (rw.drive) save.drives += rw.drive;
   addStat(r.chao, c.stat, rw.pts);
+  r.chao.data.stam = clamp(y0Stam(r), 5, 100);
   r.chao.data.happy = clamp(r.chao.data.happy + 12, 0, 100);
   r.chao.happyT = 2.6; happyHop(r.chao, true);
   popHearts(r.chao.root.position.x, r.chao.root.position.y + 5, r.chao.root.position.z, 5);
@@ -7128,6 +7557,7 @@ window.addEventListener('pagehide', persist);
 // restore garden from save
 save.chao.forEach((d) => spawnChao({ restore: d }));
 syncEggMeshes();
+sanitizeBuildings();
 save.buildings.forEach((d) => spawnBuilding(d));
 ensureOrderBoard();
 for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chaos.find((c) => c.id === d.task.chaoId); if (ch) { ch.busy = true; ch.task = d.id; startTaskFx(ch, d); } }
@@ -7135,6 +7565,11 @@ for (const d of save.buildings.concat([caveData])) if (d.task) { const ch = chao
 $('zGo').addEventListener('click', () => { if (zoneOpen) unlockZone(zoneOpen); });
 $('zClose').addEventListener('click', closeZoneUI);
 $('zoneModal').addEventListener('click', (e) => { if (e.target === $('zoneModal')) closeZoneUI(); });
+$('planeShut').addEventListener('click', closePlaneUI);
+$('planeClose').addEventListener('click', closePlaneUI);
+$('plane').addEventListener('click', (e) => { if (e.target === $('plane')) closePlaneUI(); });
+$('planeGo').addEventListener('click', planeAction);
+$('planeCrates').addEventListener('click', (e) => { const b = e.target.closest('[data-crate]'); if (b && !b.disabled) fillCrate(+b.dataset.crate); });
 
 onResize();
 rig.d = goal.d = fitDistance();
@@ -7163,6 +7598,7 @@ renderer.setAnimationLoop(() => {
   updateFeedFruits(dt, t);
   updateTrees(dt, t);
   updateZones(dt);
+  updatePlane(dt, t);
   updateCollecting(dt);
   updateEggs(dt, t);
   updateTasks();
