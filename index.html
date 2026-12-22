@@ -176,7 +176,7 @@
 
   /* ---------- Toast & rotate hint ---------- */
   #toast {
-    position: fixed; left: 50%; bottom: calc(20px + var(--sb)); z-index: 9; transform: translate(-50%, 20px);
+    position: fixed; left: 50%; bottom: calc(20px + var(--sb)); z-index: 46; transform: translate(-50%, 20px);
     padding: 9px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; color: #1f3350;
     background: rgba(255,255,255,0.88); border: 1px solid #fff; box-shadow: 0 4px 14px rgba(20,60,110,0.25);
     opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; white-space: nowrap;
@@ -1359,6 +1359,141 @@
   }
   #cropGhost img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,20,40,0.45)); }
   #cropGhost svg { width: 46px; height: 46px; }
+  /* ---------- Production panel: Juice Stand / Chao Bakery ---------- */
+  #craft {
+    position: fixed; inset: 0; z-index: 32; display: none; align-items: center; justify-content: center;
+    padding: calc(12px + var(--st)) calc(10px + var(--sr)) calc(12px + var(--sb)) calc(10px + var(--sl));
+    background: rgba(5, 20, 40, 0.3);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    touch-action: none;
+  }
+  #craft.show { display: flex; }
+  .cfCard { position: relative; width: min(560px, 96vw); max-height: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .cfHead {
+    position: relative; display: flex; align-items: center; gap: 5px; height: 46px;
+    padding: 0 7px 0 38px; border-radius: 16px;
+    background: linear-gradient(180deg, #9fe6ff 0%, #3aa7ee 38%, #17539a 100%);
+    border: 2.5px solid #dcf6ff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.65), inset 0 -4px 0 rgba(6,38,80,0.4), 0 10px 22px rgba(4,18,40,0.5);
+  }
+  .cfHead h2 {
+    flex: 1; margin: 0; min-width: 0; font-size: 14.5px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase;
+    color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 2px 0 #0b3f7c, 0 0 12px rgba(190,240,255,0.6);
+  }
+  .cfBadge { position: absolute; left: -4px; top: -13px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(90,50,0,0.45)); }
+  .cfBadge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cfBadge b { position: relative; top: 1px; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #a35f00; }
+  .cfArrow {
+    width: 27px; height: 27px; flex: none; padding: 0; border-radius: 9px; cursor: pointer; font-family: inherit;
+    border: 1.5px solid rgba(255,255,255,0.8); background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+    color: #fff; font-size: 16px; font-weight: 800; line-height: 1;
+  }
+  .cfArrow:active { background: rgba(255,255,255,0.5); }
+  .cfArrow:disabled { opacity: 0.3; }
+  .cfX {
+    width: 28px; height: 28px; flex: none; padding: 0; border-radius: 10px; cursor: pointer; font-family: inherit;
+    border: 2px solid #ffd0c8; background: linear-gradient(180deg, #ff8a7a, #d63a2c); color: #fff;
+    font-size: 16px; font-weight: 800; line-height: 1;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 3px 0 #8d1c12;
+  }
+  .cfX:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 1px 0 #8d1c12; }
+  .cfBay {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 8px;
+    border-radius: 18px; min-height: 94px;
+    background: linear-gradient(180deg, #dff0fb 0%, #a9cade 40%, #6b8fa9 100%);
+    border: 2.5px solid #ecfaff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.9), inset 0 -5px 0 rgba(38,70,98,0.32), 0 10px 22px rgba(4,18,40,0.45);
+  }
+  .cfActive, .cfSlot {
+    position: relative; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    width: 74px; height: 74px; border-radius: 13px;
+    background: linear-gradient(180deg, #ffeec4 0%, #f4cd86 44%, #cf9743 100%);
+    border: 2px solid #fff5d8;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,92,22,0.35), 0 3px 7px rgba(8,26,46,0.32);
+  }
+  .cfActive { width: 92px; height: 82px; background: linear-gradient(180deg, #33566f, #16324a); border-color: #a9dcf2; box-shadow: inset 0 4px 12px rgba(0,0,0,0.55), inset 0 -2px 0 rgba(170,230,255,0.4), 0 3px 7px rgba(8,26,46,0.4); }
+  .cfSlot.empty, .cfActive.empty { background: rgba(255,255,255,0.15); border: 2px dashed rgba(255,255,255,0.75); box-shadow: inset 0 0 14px rgba(255,255,255,0.2); }
+  .cfSlot .cfArt, .cfActive .cfArt { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+  .cfActive .cfArt { width: 60px; height: 60px; }
+  .cfArt svg, .cfArt img { width: 100%; height: 100%; object-fit: contain; }
+  .cfDrop { width: 30px; height: 30px; opacity: 0.55; }
+  .cfDrop svg { width: 100%; height: 100%; }
+  .cfTime { position: absolute; top: 3px; right: 4px; padding: 0 4px; border-radius: 7px; background: rgba(255,255,255,0.86); font-size: 8.5px; font-weight: 800; color: #12324d; }
+  .cfGet { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(180deg,#ffe89a,#f59f00); border: 1.5px solid #fff3c4; display: flex; align-items: center; justify-content: center; }
+  .cfGet svg { width: 12px; height: 12px; }
+  .cfProg { position: absolute; left: 5px; right: 5px; bottom: 4px; height: 5px; border-radius: 3px; background: rgba(16,36,56,0.4); overflow: hidden; }
+  .cfProg i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8fe0ff, #2a86d6); transition: width 0.45s linear; }
+  .cfActive .cfProg { background: rgba(0,0,0,0.45); }
+  .cfSlot.ready .cfProg i, .cfActive.ready .cfProg i { background: linear-gradient(90deg, #ffe89a, #f59f00); }
+  .cfSlot.ready, .cfActive.ready { animation: cfGlow 1.6s ease-in-out infinite; }
+  @keyframes cfGlow {
+    0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.7), 0 0 0 0 rgba(255,226,130,0.65); }
+    50% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.7), 0 0 14px 3px rgba(255,226,130,0.9); }
+  }
+  .cfSlot.hot, .cfActive.hot { transform: translateY(-3px) scale(1.05); border-color: #7cff9b; box-shadow: 0 0 0 2px rgba(124,255,155,0.75), 0 0 16px rgba(124,255,155,0.6), inset 0 3px 0 rgba(255,255,255,0.75); }
+  .cfLock {
+    flex: none; width: 62px; height: 74px; padding: 0; border-radius: 13px; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(130,180,215,0.24));
+    border: 2px solid rgba(255,255,255,0.7); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+  }
+  .cfLock:active { transform: translateY(2px); }
+  .cfLock .cfPlus { font-size: 23px; font-weight: 800; line-height: 1; color: #35e06a; text-shadow: 0 2px 0 rgba(0,70,25,0.5), 0 0 10px rgba(53,224,106,0.65); }
+  .cfLock .cfCost { display: flex; align-items: center; gap: 1px; padding: 0 5px 0 3px; border-radius: 8px; background: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 800; color: #143563; }
+  .cfLock .cfCost svg { width: 12px; height: 12px; }
+  .cfLock.poor .cfCost { color: #a81f1f; }
+  .cfStrip { display: flex; gap: 6px; overflow: hidden; padding: 1px; touch-action: none; }
+  .cfRec {
+    position: relative; flex: none; width: 80px; padding: 4px 3px 5px; border-radius: 14px; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    background: linear-gradient(180deg, #ffffff, #dcefff); border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #9dc3dd, 0 6px 12px rgba(4,20,44,0.4);
+    transition: transform 0.1s ease, box-shadow 0.12s ease;
+  }
+  .cfRec:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #fff, 0 1px 0 #9dc3dd; }
+  .cfRec .cfArt { width: 44px; height: 40px; }
+  .cfRec b { max-width: 100%; font-size: 9.5px; font-weight: 800; color: #143563; line-height: 1.1; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cfRec em { font-style: normal; font-size: 8.5px; font-weight: 800; color: #2f7fb8; }
+  .cfRec.locked { filter: grayscale(0.7); opacity: 0.6; }
+  .cfRec.locked .cfLv { position: absolute; top: 2px; right: 2px; padding: 1px 4px; border-radius: 7px; background: linear-gradient(180deg,#6d8ba3,#3d5c74); color: #fff; font-size: 8px; font-weight: 800; }
+  .cfRec.short:after { content: ""; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(214,58,44,0.5); pointer-events: none; }
+  .cfRec.busy { opacity: 0.55; }
+  .cfRec.press { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 2px rgba(143,224,255,0.9), 0 10px 18px rgba(4,20,44,0.45); }
+  .cfFoot { display: flex; align-items: center; gap: 6px; }
+  .cfPantry { flex: 1; min-width: 0; display: flex; gap: 4px; overflow: hidden; }
+  .cfPant { display: flex; align-items: center; gap: 2px; padding: 2px 6px 2px 3px; border-radius: 9px; background: rgba(8,26,46,0.5); border: 1.5px solid rgba(150,220,255,0.35); }
+  .cfPant svg { width: 15px; height: 15px; }
+  .cfPant b { font-size: 10px; font-weight: 800; color: #eaf8ff; }
+  .cfPant.zero { opacity: 0.45; }
+  .cfFeedBtn {
+    flex: none; height: 30px; padding: 0 12px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    border: 2px solid #fff3c4; background: var(--gc-gold); color: #5a3200; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 var(--gc-gold-lip);
+  }
+  .cfFeedBtn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 0 1px 0 var(--gc-gold-lip); }
+  #cfGhost { position: fixed; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 42; display: none; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,20,40,0.55)); }
+  #cfGhost.show { display: block; }
+  #cfGhost svg { width: 100%; height: 100%; }
+  #cfPill {
+    position: fixed; z-index: 41; display: none; pointer-events: none; max-width: 240px; padding: 6px 9px 7px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(24,48,78,0.95), rgba(7,22,40,0.97)); border: 1.5px solid rgba(150,220,255,0.5);
+    box-shadow: 0 10px 22px rgba(2,14,30,0.55); color: #eaf8ff;
+  }
+  #cfPill.show { display: block; }
+  #cfPill b { display: block; font-size: 10.5px; font-weight: 800; color: #fff; }
+  #cfPill .cfIngs { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; }
+  #cfPill .cfIngs i { display: flex; align-items: center; gap: 2px; font-style: normal; font-size: 9.5px; font-weight: 700; color: #a8dcff; }
+  #cfPill .cfIngs i.short { color: #ff9a8a; }
+  #cfPill .cfIngs svg { width: 12px; height: 12px; }
+  #cfPill .cfMeta { display: block; margin-top: 3px; font-size: 9px; font-weight: 700; color: #ffd86b; }
+  @media (max-width: 430px), (max-height: 400px) {
+    .cfHead { height: 42px; }
+    .cfActive { width: 78px; height: 72px; }
+    .cfSlot, .cfLock { width: 64px; height: 66px; }
+    .cfRec { width: 72px; }
+    .cfStrip { gap: 5px; }
+  }
 </style>
 </head>
 <body>
@@ -1454,6 +1589,26 @@
   <p id="boardSub">Plant a crop and come back when it is ripe.</p>
   <div id="boardBody"></div>
 </div></div>
+
+<div id="craft" aria-hidden="true">
+  <div class="cfCard">
+    <div class="cfHead">
+      <span class="cfBadge"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l5.6 11.9 13 1.7-9.5 9 2.4 12.9L24 32.4 12.5 38.5l2.4-12.9-9.5-9 13-1.7z" fill="#ffe89a" stroke="#c98a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 8l4 8.6 9.4 1.2-6.9 6.5 1.7 9.3L24 29.5l-8.2 4.1 1.7-9.3-6.9-6.5L20 16.6z" fill="#ffd86b"/></svg><b id="cfLv">1</b></span>
+      <button class="cfArrow" id="cfPrev" aria-label="Previous building">&#8249;</button>
+      <h2 id="cfTitle">Juice Stand</h2>
+      <button class="cfArrow" id="cfNext" aria-label="Next building">&#8250;</button>
+      <button class="cfX" id="cfClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="cfBay" id="cfBay"></div>
+    <div class="cfStrip" id="cfStrip"></div>
+    <div class="cfFoot">
+      <div class="cfPantry" id="cfPantry"></div>
+      <button class="cfFeedBtn" id="cfFeed">FEED CHAO</button>
+    </div>
+  </div>
+  <div id="cfGhost"></div>
+  <div id="cfPill"></div>
+</div>
 
 <div id="shop" aria-hidden="true"><div class="shopShell">
   <header class="shopHead">
@@ -2870,6 +3025,7 @@ function defaultSave() {
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
     eggs: [],
+    queueSlots: { juice: 2, bakery: 2 },
     tools: { axe: 0, shovel: 0, bolt: 0 },
     zones: { cove: false, terrace: false, beach: false },
     toolGrants: [],
@@ -2917,7 +3073,13 @@ if (save.plane.phase === 'away' && save.plane.returnAt <= Date.now()) save.plane
 if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = rollCrates();
 /* Chao Bakery queue + finished treats */
 if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = [];
-save.bakeryQueue = save.bakeryQueue.filter((q) => q && BAKERY_KEYS.indexOf(q.recipe) >= 0 && typeof q.doneAt === 'number').slice(0, 3);
+save.bakeryQueue = save.bakeryQueue.filter((q) => q && BAKERY_KEYS.indexOf(q.recipe) >= 0 && typeof q.doneAt === 'number').slice(0, 6);
+/* production queue boxes bought with rings (2 base boxes per building) */
+if (!save.queueSlots || typeof save.queueSlots !== 'object') save.queueSlots = { juice: 2, bakery: 2 };
+for (const qk of ['juice', 'bakery']) {
+  const qv = save.queueSlots[qk];
+  save.queueSlots[qk] = (typeof qv === 'number' && isFinite(qv)) ? Math.max(2, Math.min(5, Math.round(qv))) : 2;
+}
 if (!save.bakeryStock || typeof save.bakeryStock !== 'object') save.bakeryStock = { pie: 0, muffin: 0, donut: 0 };
 for (const k of BAKERY_KEYS) if (typeof save.bakeryStock[k] !== 'number' || !isFinite(save.bakeryStock[k]) || save.bakeryStock[k] < 0) save.bakeryStock[k] = 0;
 /* Crystal Cave chaos drives, egg shards and dig state */
@@ -5719,8 +5881,8 @@ function buildingTap(data) {
   selectBuilding(data);
   const def = BUILDING_DEFS[data.type] || {};
   if (def.plot) openCropBar(data);
-  else if (def.bake) openBoardUI('bakery', data);
-  else if (def.craft) openBoardUI('stand', data);
+  else if (def.bake) openCraftPanel('bakery', data);
+  else if (def.craft) openCraftPanel('juice', data);
   else if (def.orders) openBoardUI('board', data);
 }
 
@@ -6773,12 +6935,12 @@ function syncAllBadges() {
     if (d.type === 'juiceStand' && (d.craft || []).some((c) => c.doneAt <= now)) {
       const key = 'craft:' + d.id;
       active.add(key);
-      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.2, d.z).clone(), () => openBoardUI('stand', d), ICON.juice);
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.2, d.z).clone(), () => collectReadyCrafts(d), ICON.juice);
     }
     if (d.type === 'chaoBakery' && save.bakeryQueue.some((q) => q.doneAt <= now)) {
       const key = 'bake:' + d.id;
       active.add(key);
-      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.8, d.z).clone(), () => openBoardUI('bakery', d), ICON.bakery);
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.8, d.z).clone(), () => collectReadyBakes(), ICON.bakery);
     }
     if (d.type === 'orderBoard') {
       ensureOrders();
@@ -7866,9 +8028,9 @@ const CROPS = {
   grain: { name: 'Star Grain',   dur: 90, lv: 2, yield: 2, col: '#ffd23a', leaf: '#b9a23a' },
 };
 const RECIPES = {
-  juice: { name: 'Berry Juice', dur: 45, need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
-  swim:  { name: 'Swim Snack',  dur: 60, need: { peach: 1, fish: 1 }, stat: 'swim', pts: 14, mood: 10, blurb: 'Swim XP & mood' },
-  speed: { name: 'Speed Shake', dur: 75, need: { grain: 2, berry: 1 }, stat: 'run', pts: 16, mood: 10, blurb: 'Run XP & mood' },
+  juice: { name: 'Berry Juice', lv: 1, dur: 45, need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
+  swim:  { name: 'Swim Snack',  lv: 2, dur: 60, need: { peach: 1, fish: 1 }, stat: 'swim', pts: 14, mood: 10, blurb: 'Swim XP & mood' },
+  speed: { name: 'Speed Shake', lv: 3, dur: 75, need: { grain: 2, berry: 1 }, stat: 'run', pts: 16, mood: 10, blurb: 'Run XP & mood' },
 };
 const GOOD_NAME = { berry: 'Garden Berry', peach: 'Sun Peach', grain: 'Star Grain', fish: 'Fish', juice: 'Berry Juice', swim: 'Swim Snack', speed: 'Speed Shake' };
 const CROP_ICON = { berry: ICON.berry(false), peach: ICON.peach, grain: ICON.grain };
@@ -7889,9 +8051,9 @@ Object.assign(PANTRY_ICON, { juice: TREAT_ICON.juice, swim: TREAT_ICON.swim, spe
 const ORDER_KEYS = ['berry', 'peach', 'grain', 'fish'];
 /* ---------- Chao Bakery: second crafting building ---------- */
 const BAKERY_RECIPES = {
-  pie: { name: 'Berry Pie', need: { berry: 1, apple: 1 }, dur: 40, rings: 120, xp: 26, stat: 'swim', pts: 22, mood: 16, stam: 12, blurb: 'Swim + mood' },
-  muffin: { name: 'Peach Muffin', need: { peach: 1, grain: 1 }, dur: 55, rings: 170, xp: 34, stat: 'run', pts: 26, mood: 18, stam: 34, blurb: 'Run + stamina' },
-  donut: { name: 'Golden Donut', need: { grain: 1, berry: 1, peach: 1 }, dur: 75, rings: 260, xp: 48, stat: 'power', pts: 34, mood: 22, stam: 55, blurb: 'Power + big stamina' },
+  pie: { name: 'Berry Pie', lv: 4, need: { berry: 1, apple: 1 }, dur: 40, rings: 120, xp: 26, stat: 'swim', pts: 22, mood: 16, stam: 12, blurb: 'Swim + mood' },
+  muffin: { name: 'Peach Muffin', lv: 5, need: { peach: 1, grain: 1 }, dur: 55, rings: 170, xp: 34, stat: 'run', pts: 26, mood: 18, stam: 34, blurb: 'Run + stamina' },
+  donut: { name: 'Golden Donut', lv: 6, need: { grain: 1, berry: 1, peach: 1 }, dur: 75, rings: 260, xp: 48, stat: 'power', pts: 34, mood: 22, stam: 55, blurb: 'Power + big stamina' },
 };
 const BAKERY_ART = { pie: () => ICON.pie, muffin: () => ICON.muffin, donut: () => ICON.donut };
 const ITEM_VALUE = { berry: 14, peach: 14, grain: 20, fish: 26, apple: 16, juice: 55, swim: 60, speed: 60, pie: 95, muffin: 120, donut: 170 };
@@ -7974,6 +8136,7 @@ function takeStock(k, n) {
 function canCraft(key) {
   const r = RECIPES[key];
   if (!r) return false;
+  if (save.lv < (r.lv || 1)) return false;
   return Object.entries(r.need).every(([k, n]) => stockOf(k) >= n);
 }
 
@@ -8287,14 +8450,16 @@ function startCraft(data, key) {
   const r = RECIPES[key];
   if (!r || !data) return;
   data.craft = data.craft || [];
-  if (data.craft.length >= 3) { toast('All 3 slots are busy'); return; }
+  const cap = craftCap('juice');
+  if (data.craft.length >= cap) { toast(`All ${cap} slots are busy`); return; }
+  if (save.lv < (r.lv || 1)) { toast(`${r.name} unlocks at LV ${r.lv}`); return; }
   if (!canCraft(key)) { toast('Missing ingredients — harvest crops or catch a fish'); return; }
   for (const [k, n] of Object.entries(r.need)) takeStock(k, n);
   data.craft.push({ id: 'k' + Date.now().toString(36) + ((Math.random() * 99) | 0), recipe: key, doneAt: Date.now() + r.dur * 1000 });
   toast(`${r.name} is brewing`);
   persist();
 }
-function collectCraft(data, id) {
+function collectCraft(data, id, quiet) {
   if (!data || !data.craft) return;
   const i = data.craft.findIndex((x) => x.id === id);
   if (i < 0) return;
@@ -8303,7 +8468,7 @@ function collectCraft(data, id) {
   data.craft.splice(i, 1);
   save.treats[slot.recipe] = (save.treats[slot.recipe] || 0) + 1;
   gainXP(10);
-  toast(`+1 ${RECIPES[slot.recipe].name}`);
+  if (!quiet) toast(`+1 ${RECIPES[slot.recipe].name}`);
   persist();
 }
 function feedTreat(chId, key) {
@@ -8325,19 +8490,21 @@ function feedTreat(chId, key) {
 /* ---------- Chao Bakery queue ---------- */
 function canBake(key) {
   const r = BAKERY_RECIPES[key];
-  return !!r && Object.entries(r.need).every(([k, n]) => stockOf(k) >= n);
+  return !!r && save.lv >= (r.lv || 1) && Object.entries(r.need).every(([k, n]) => stockOf(k) >= n);
 }
 function bakeStart(key) {
   const r = BAKERY_RECIPES[key];
   if (!r || !hasBakery()) return;
-  if (save.bakeryQueue.length >= 3) { toast('All 3 oven slots are busy'); return; }
+  const cap = craftCap('bakery');
+  if (save.bakeryQueue.length >= cap) { toast(`All ${cap} slots are busy`); return; }
+  if (save.lv < (r.lv || 1)) { toast(`${r.name} unlocks at LV ${r.lv}`); return; }
   if (!canBake(key)) { toast('Missing ingredients — harvest crops or shake an apple tree'); return; }
   for (const [k, n] of Object.entries(r.need)) takeStock(k, n);
   save.bakeryQueue.push({ id: 'q' + Date.now().toString(36) + ((Math.random() * 99) | 0), recipe: key, doneAt: Date.now() + r.dur * 1000 });
   persist(); updateHUD();
   toast(`${r.name} is in the oven`);
 }
-function collectBake(id) {
+function collectBake(id, quiet) {
   const i = save.bakeryQueue.findIndex((q) => q.id === id);
   if (i < 0) return;
   const q = save.bakeryQueue[i];
@@ -8347,7 +8514,7 @@ function collectBake(id) {
   save.bakeryStock[q.recipe] = bakeryStockOf(q.recipe) + 1;
   addRings(r.rings); gainXP(r.xp);
   persist(); updateHUD();
-  toast(`+1 ${r.name} · +${r.rings} rings · +${r.xp} XP`);
+  if (!quiet) toast(`+1 ${r.name} · +${r.rings} rings · +${r.xp} XP`);
 }
 function feedBake(chId, key) {
   const ch = chaos.find((c) => c.id === chId);
@@ -8502,7 +8669,7 @@ function renderBoard() {
     $('boardTitle').textContent = 'Chao Bakery';
     $('boardSub').textContent = 'Bake crops and apples into big-value treats for your Chao!';
     const stock = pantryHTML();
-    const slotsLine = `<div class="bslots">${q.length}/3 oven slots busy</div>`;
+    const slotsLine = `<div class="bslots">${q.length}/${craftCap('bakery')} oven slots busy</div>`;
     const slots = q.map((sl) => {
       const r = BAKERY_RECIPES[sl.recipe];
       if (!r) return '';
@@ -8517,7 +8684,7 @@ function renderBoard() {
         const have = stockOf(n), ok = have >= qty;
         return `<span class="ing ${ok ? 'ok' : 'short'}" title="${orderLabel(n)} — ${have} owned, ${qty} needed">${orderIcon(n)}<b>${Math.min(have, qty)}/${qty}</b></span>`;
       }).join('');
-      const ok = canBake(k) && q.length < 3;
+      const ok = canBake(k) && q.length < craftCap('bakery');
       return `<div class="brow"><span class="ic">${BAKERY_ART[k]()}</span>
         <span class="meta"><b>${r.name} ×${bakeryStockOf(k)}</b><span class="ingline">${pills}</span><span>${r.dur}s · ${r.blurb} · +${r.rings} rings</span></span>
         <button data-bake="${k}" ${ok ? '' : 'disabled'}>Bake</button></div>`;
@@ -8540,7 +8707,7 @@ function renderBoard() {
     $('boardTitle').textContent = 'Juice Stand';
     $('boardSub').textContent = 'Craft crops & fish into big stat treats for your Chao!';
     const stock = pantryHTML();
-    const slotsLine = `<div class="bslots">${d.craft.length}/3 brewing slots busy</div>`;
+    const slotsLine = `<div class="bslots">${d.craft.length}/${craftCap('juice')} brewing slots busy</div>`;
     const slots = d.craft.map((sl) => {
       const r = RECIPES[sl.recipe];
       const left = Math.max(0, sl.doneAt - now);
@@ -8554,7 +8721,7 @@ function renderBoard() {
         const have = stockOf(n), ok = have >= q;
         return `<span class="ing ${ok ? 'ok' : 'short'}" title="${orderLabel(n)} — ${have} owned, ${q} needed">${orderIcon(n)}<b>${Math.min(have, q)}/${q}</b></span>`;
       }).join('');
-      const ok = canCraft(k) && d.craft.length < 3;
+      const ok = canCraft(k) && d.craft.length < craftCap('juice');
       return `<div class="brow"><span class="ic">${TREAT_ICON[k]}</span>
         <span class="meta"><b>${r.name} ×${save.treats[k] || 0}</b><span class="ingline">${pills}</span><span>${r.dur}s · ${r.blurb}</span></span>
         <button data-craft="${k}" ${ok ? '' : 'disabled'}>Make</button></div>`;
@@ -8615,6 +8782,384 @@ setInterval(() => {
   renderBoard();
   body.scrollTop = top;
 }, 1000);
+
+/* =====================================================================
+   PRODUCTION PANEL — Juice Stand & Chao Bakery
+   glossy conveyor bay (active chamber + queue boxes + buy slot) with a
+   floating recipe strip, press-drag-to-queue and tap fallback
+   ===================================================================== */
+const CF_SLOT_MAX = 5;
+const CF_BASE_BOXES = 2;
+const ING_NAME = { berry: 'Berry', peach: 'Peach', grain: 'Grain', fish: 'Fish', apple: 'Apple' };
+let craftCtx = null;
+let cfDrag = null;
+let cfHot = null;
+let cfPillInfo = null;
+let cfNoCloseUntil = 0;
+
+function slotsOf(kind) {
+  const q = (save.queueSlots && typeof save.queueSlots === 'object') ? save.queueSlots : {};
+  const v = (typeof q[kind] === 'number' && isFinite(q[kind])) ? Math.round(q[kind]) : CF_BASE_BOXES;
+  return Math.max(CF_BASE_BOXES, Math.min(CF_SLOT_MAX, v));
+}
+function craftCap(kind) { return 1 + slotsOf(kind); }
+function slotPrice(kind) { return 200 + 150 * (slotsOf(kind) - CF_BASE_BOXES); }
+function craftQueue(kind, data) {
+  if (kind === 'bakery') { if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = []; return save.bakeryQueue; }
+  if (!data) return [];
+  if (!Array.isArray(data.craft)) data.craft = [];
+  return data.craft;
+}
+function recipeSet(kind) { return kind === 'bakery' ? BAKERY_RECIPES : RECIPES; }
+function recipeArt(kind, k) {
+  const f = kind === 'bakery' ? BAKERY_ART[k] : TREAT_ICON[k];
+  return f ? f() : '';
+}
+function canMake(kind, k) { return kind === 'bakery' ? canBake(k) : canCraft(k); }
+function craftStart(kind, key, data) {
+  if (kind === 'bakery') bakeStart(key);
+  else startCraft(data, key);
+}
+function cfCheckArt() {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.4l4.6 4.6L19.4 7" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function cfDownArt() {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v10.8" stroke="#eaf8ff" stroke-width="3" stroke-linecap="round"/><path d="M6.2 11.4L12 17.2l5.8-5.8" fill="none" stroke="#eaf8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function pantryPillsHTML() {
+  const rows = [
+    ['berry', save.pantry.berry || 0], ['peach', save.pantry.peach || 0], ['grain', save.pantry.grain || 0],
+    ['fish', save.fishStock || 0], ['apple', save.fruit || 0],
+  ];
+  return rows.map(([k, n]) => `<span class="cfPant${n ? '' : ' zero'}">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('');
+}
+function prodList() {
+  const out = [];
+  for (const b of save.buildings) if (b && b.type === 'juiceStand') out.push({ kind: 'juice', data: b });
+  for (const b of save.buildings) if (b && b.type === 'chaoBakery') out.push({ kind: 'bakery', data: b });
+  return out;
+}
+
+/* ---------- bay + strip rendering ---------- */
+function slotInner(sl, kind, now) {
+  if (!sl) return `<span class="cfDrop">${cfDownArt()}</span>`;
+  const r = recipeSet(kind)[sl.recipe] || { dur: 1 };
+  const left = Math.max(0, sl.doneAt - now);
+  const pct = left > 0 ? clamp(100 - (left / ((r.dur || 1) * 1000)) * 100, 0, 100) : 100;
+  return `<span class="cfArt">${recipeArt(kind, sl.recipe)}</span>`
+    + (left <= 0 ? `<span class="cfGet">${cfCheckArt()}</span>` : `<span class="cfTime">${fmtTime(left)}</span>`)
+    + `<span class="cfProg"><i style="width:${pct.toFixed(1)}%"></i></span>`;
+}
+function renderCraft() {
+  const c = craftCtx;
+  if (!c) return;
+  const kind = c.kind, data = c.data;
+  const q = craftQueue(kind, data);
+  const boxes = slotsOf(kind), cap = craftCap(kind), now = Date.now();
+  $('cfTitle').textContent = kind === 'bakery' ? 'Chao Bakery' : 'Juice Stand';
+  $('cfLv').textContent = String(1 + (boxes - CF_BASE_BOXES));
+  const multi = prodList().length > 1;
+  $('cfPrev').disabled = !multi;
+  $('cfNext').disabled = !multi;
+  let html = `<div class="cfActive${q[0] ? (q[0].doneAt <= now ? ' ready' : '') : ' empty'}" data-cid="${q[0] ? q[0].id : ''}">${slotInner(q[0], kind, now)}</div>`;
+  for (let i = 1; i <= boxes; i++) {
+    const sl = q[i] || null;
+    html += `<div class="cfSlot${sl ? (sl.doneAt <= now ? ' ready' : '') : ' empty'}" data-cid="${sl ? sl.id : ''}">${slotInner(sl, kind, now)}</div>`;
+  }
+  if (boxes < CF_SLOT_MAX) {
+    const price = slotPrice(kind);
+    html += `<button class="cfLock${save.rings < price ? ' poor' : ''}" id="cfLock" aria-label="Buy another queue box"><span class="cfPlus">+</span><span class="cfCost">${ICON.ring}<b>${price}</b></span></button>`;
+  }
+  $('cfBay').innerHTML = html;
+  const full = q.length >= cap;
+  $('cfStrip').innerHTML = Object.entries(recipeSet(kind)).map(([k, r]) => {
+    const lv = r.lv || 1;
+    const locked = save.lv < lv;
+    const short = !locked && !canMake(kind, k);
+    return `<button class="cfRec${locked ? ' locked' : ''}${short ? ' short' : ''}${full ? ' busy' : ''}" data-rec="${k}">`
+      + `<span class="cfArt">${recipeArt(kind, k)}</span><b>${r.name}</b><em>${locked ? 'Locked' : r.dur + 's'}</em>`
+      + (locked ? `<span class="cfLv">LV ${lv}</span>` : '') + '</button>';
+  }).join('');
+  $('cfPantry').innerHTML = pantryPillsHTML();
+  c.seen = q.length;
+  c.hadReady = q.some((x) => x.doneAt <= now);
+}
+function tickCraft() {
+  const c = craftCtx;
+  if (!c) return;
+  const q = craftQueue(c.kind, c.data);
+  const now = Date.now();
+  const ready = q.some((x) => x.doneAt <= now);
+  if (q.length !== c.seen || ready !== c.hadReady) { renderCraft(); return; }
+  for (const el of $('cfBay').querySelectorAll('[data-cid]')) {
+    const id = el.dataset.cid;
+    if (!id) continue;
+    const sl = q.find((x) => x.id === id);
+    if (!sl) continue;
+    const r = recipeSet(c.kind)[sl.recipe] || { dur: 1 };
+    const left = Math.max(0, sl.doneAt - now);
+    const bar = el.querySelector('.cfProg i');
+    if (bar) bar.style.width = (left > 0 ? clamp(100 - (left / ((r.dur || 1) * 1000)) * 100, 0, 100) : 100).toFixed(1) + '%';
+    const tm = el.querySelector('.cfTime');
+    if (tm) tm.textContent = fmtTime(left);
+  }
+  $('cfPantry').innerHTML = pantryPillsHTML();
+  if (cfPillInfo) showCfPill(cfPillInfo.kind, cfPillInfo.key, cfPillInfo.x, cfPillInfo.y);
+}
+
+/* ---------- open / close / switch ---------- */
+function openCraftPanel(kind, data) {
+  if (kind === 'bakery' && !hasBakery()) { toast('Build the Chao Bakery first'); return; }
+  if (kind === 'juice' && !data) { toast('Build the Juice Stand first'); return; }
+  hideTip();
+  hideCfPill();
+  hideCfGhost();
+  clearCfHot();
+  craftCtx = { kind, data: data || null, seen: -1, hadReady: false };
+  $('craft').classList.add('show');
+  $('craft').setAttribute('aria-hidden', 'false');
+  renderCraft();
+}
+function closeCraft() {
+  $('craft').classList.remove('show');
+  $('craft').setAttribute('aria-hidden', 'true');
+  craftCtx = null;
+  hideCfPill();
+  hideCfGhost();
+  clearCfHot();
+  if (cfDrag) {
+    window.removeEventListener('pointermove', cfDragMove);
+    window.removeEventListener('pointerup', cfDragEnd);
+    window.removeEventListener('pointercancel', cfDragEnd);
+    cfDrag = null;
+  }
+}
+function switchCraft(dir) {
+  const c = craftCtx;
+  if (!c) return;
+  const list = prodList();
+  if (list.length < 2) return;
+  let i = list.findIndex((x) => x.kind === c.kind);
+  if (i < 0) i = 0;
+  const n = list[(i + dir + list.length) % list.length];
+  craftCtx = { kind: n.kind, data: n.data, seen: -1, hadReady: false };
+  hideCfPill();
+  hideCfGhost();
+  clearCfHot();
+  renderCraft();
+}
+
+/* ---------- ghost, hot slots and ingredient pill ---------- */
+function showCfGhost(kind, key) {
+  const g = $('cfGhost');
+  if (!g) return;
+  g.innerHTML = recipeArt(kind, key);
+  g.classList.add('show');
+}
+function moveCfGhost(x, y) {
+  const g = $('cfGhost');
+  if (g) g.style.transform = `translate(${x}px, ${y}px)`;
+}
+function hideCfGhost() {
+  const g = $('cfGhost');
+  if (g) { g.classList.remove('show'); g.innerHTML = ''; }
+}
+function clearCfHot() {
+  if (cfHot) { cfHot.classList.remove('hot'); cfHot = null; }
+}
+function cfHotSlot(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const slot = (el && el.closest) ? el.closest('#cfBay .cfSlot.empty, #cfBay .cfActive.empty') : null;
+  if (slot === cfHot) return;
+  clearCfHot();
+  if (slot) { slot.classList.add('hot'); cfHot = slot; }
+}
+function showCfPill(kind, key, x, y) {
+  const r = recipeSet(kind)[key];
+  if (!r) return;
+  const pill = $('cfPill');
+  const ings = Object.entries(r.need).map(([k, n]) => {
+    const have = stockOf(k);
+    return `<i class="${have >= n ? '' : 'short'}">${PANTRY_ICON[k]}${ING_NAME[k] || k} ${have}/${n}</i>`;
+  }).join('');
+  const meta = kind === 'bakery'
+    ? `${r.dur}s · +${r.rings} rings · +${r.xp} XP`
+    : `${r.dur}s · +10 XP`;
+  pill.innerHTML = `<b>${r.name}</b><span class="cfIngs">${ings}</span><span class="cfMeta">${meta}</span>`;
+  pill.classList.add('show');
+  const w = pill.offsetWidth, h = pill.offsetHeight;
+  const px = clamp(x - w / 2, 8, Math.max(8, window.innerWidth - w - 8));
+  let py = y - h;
+  if (py < 8) py = y + 26;
+  pill.style.left = px + 'px';
+  pill.style.top = py + 'px';
+  cfPillInfo = { kind, key, x, y };
+}
+function hideCfPill() {
+  cfPillInfo = null;
+  const p = $('cfPill');
+  if (p) p.classList.remove('show');
+}
+
+/* ---------- queue / collect / buy ---------- */
+function queueRecipe(kind, key, data, dropIndex) {
+  const r = recipeSet(kind)[key];
+  if (!r) return false;
+  if (save.lv < (r.lv || 1)) { toast(`${r.name} unlocks at LV ${r.lv}`); return false; }
+  const q = craftQueue(kind, data);
+  const cap = craftCap(kind);
+  if (q.length >= cap) { toast(`All ${cap} slots are busy — collect one first`); return false; }
+  if (!canMake(kind, key)) {
+    toast(kind === 'bakery' ? 'Missing ingredients — harvest crops or shake an apple tree' : 'Missing ingredients — harvest crops or catch a fish');
+    return false;
+  }
+  const before = q.length;
+  craftStart(kind, key, data);
+  if (q.length === before + 1 && typeof dropIndex === 'number' && dropIndex > 0) {
+    const item = q.pop();
+    q.splice(Math.min(dropIndex, q.length), 0, item);
+  }
+  if (craftCtx) renderCraft();
+  return true;
+}
+function collectOne(kind, id) {
+  const c = craftCtx;
+  const data = c ? c.data : null;
+  if (kind === 'bakery') collectBake(id, false);
+  else collectCraft(data, id, false);
+  if (data && typeof data.x === 'number') popSparkles(data.x, groundY(data.x, data.z) + 4.2, data.z, 7, '#ffe9a8');
+  updateHUD();
+  if (c) renderCraft();
+}
+function buyCfSlot() {
+  const c = craftCtx;
+  if (!c) return;
+  const kind = c.kind, boxes = slotsOf(kind);
+  if (boxes >= CF_SLOT_MAX) { toast('This building already has every queue box'); return; }
+  const price = slotPrice(kind);
+  if (save.rings < price) { toast(`Need ${price} rings for another queue box`); return; }
+  save.rings -= price;
+  if (!save.queueSlots || typeof save.queueSlots !== 'object') save.queueSlots = { juice: 2, bakery: 2 };
+  save.queueSlots[kind] = boxes + 1;
+  updateHUD();
+  bump('pillRings');
+  persist();
+  renderCraft();
+  toast(`Queue expanded — ${boxes + 1} open boxes`);
+  if (c.data && typeof c.data.x === 'number') popSparkles(c.data.x, groundY(c.data.x, c.data.z) + 4.4, c.data.z, 10, '#8fe0ff');
+}
+function collectReadyCrafts(data) {
+  const list = ((data && data.craft) || []).filter((x) => x.doneAt <= Date.now());
+  if (!list.length) { openCraftPanel('juice', data); return; }
+  let n = 0;
+  for (const sl of list) { collectCraft(data, sl.id, true); n++; }
+  popSparkles(data.x, groundY(data.x, data.z) + 4.2, data.z, 10, '#ffe9a8');
+  updateHUD();
+  persist();
+  toast(n === 1 ? 'Treat collected to the pantry' : `${n} treats collected to the pantry`);
+}
+function collectReadyBakes() {
+  const list = (save.bakeryQueue || []).filter((x) => x.doneAt <= Date.now());
+  const b = save.buildings.find((x) => x && x.type === 'chaoBakery');
+  if (!list.length) { if (b) openCraftPanel('bakery', b); return; }
+  let n = 0;
+  for (const q of list) { collectBake(q.id, true); n++; }
+  if (b) popSparkles(b.x, groundY(b.x, b.z) + 4.6, b.z, 10, '#ffe9a8');
+  updateHUD();
+  persist();
+  toast(n === 1 ? 'Bake collected to the pantry' : `${n} bakes collected to the pantry`);
+}
+
+/* ---------- press, drag and drop ---------- */
+function beginCfDrag(ev, btn) {
+  const c = craftCtx;
+  if (!c) return;
+  const key = btn.dataset.rec;
+  cfDrag = { kind: c.kind, data: c.data, key, sx: ev.clientX, sy: ev.clientY, live: false, btn };
+  btn.classList.add('press');
+  showCfPill(cfDrag.kind, key, ev.clientX, ev.clientY - 96);
+  window.addEventListener('pointermove', cfDragMove, { passive: false });
+  window.addEventListener('pointerup', cfDragEnd);
+  window.addEventListener('pointercancel', cfDragEnd);
+}
+function cfDragMove(ev) {
+  if (!cfDrag) return;
+  const dx = ev.clientX - cfDrag.sx, dy = ev.clientY - cfDrag.sy;
+  if (!cfDrag.live && Math.hypot(dx, dy) > 8) {
+    cfDrag.live = true;
+    cfDrag.btn.classList.remove('press');
+    showCfGhost(cfDrag.kind, cfDrag.key);
+  }
+  if (!cfDrag.live) return;
+  ev.preventDefault();
+  moveCfGhost(ev.clientX, ev.clientY);
+  showCfPill(cfDrag.kind, cfDrag.key, ev.clientX, ev.clientY - 68);
+  cfHotSlot(ev.clientX, ev.clientY);
+}
+function cfDragEnd(ev) {
+  window.removeEventListener('pointermove', cfDragMove);
+  window.removeEventListener('pointerup', cfDragEnd);
+  window.removeEventListener('pointercancel', cfDragEnd);
+  const d = cfDrag;
+  cfDrag = null;
+  if (!d) return;
+  d.btn.classList.remove('press');
+  hideCfGhost();
+  clearCfHot();
+  hideCfPill();
+  cfNoCloseUntil = Date.now() + 320;
+  if (!d.live) { queueRecipe(d.kind, d.key, d.data); return; }
+  const el = document.elementFromPoint(ev.clientX, ev.clientY);
+  const slot = (el && el.closest) ? el.closest('#cfBay .cfSlot, #cfBay .cfActive') : null;
+  if (!slot) return;
+  if (slot.dataset.cid) { toast('That box is busy — drop it on an open box'); return; }
+  const boxEl = slot.closest('.cfSlot');
+  let idx = 0;
+  if (boxEl) {
+    const all = Array.from($('cfBay').querySelectorAll('.cfSlot'));
+    idx = all.indexOf(boxEl) + 1;
+  }
+  queueRecipe(d.kind, d.key, d.data, idx);
+}
+
+/* ---------- wiring ---------- */
+$('cfClose').addEventListener('click', closeCraft);
+$('craft').addEventListener('click', (e) => {
+  if (e.target === $('craft') && Date.now() > cfNoCloseUntil) closeCraft();
+});
+$('cfPrev').addEventListener('click', () => switchCraft(-1));
+$('cfNext').addEventListener('click', () => switchCraft(1));
+$('cfFeed').addEventListener('click', () => {
+  const c = craftCtx;
+  if (!c) return;
+  const kind = c.kind, data = c.data;
+  closeCraft();
+  openBoardUI(kind === 'bakery' ? 'bakery' : 'stand', data);
+});
+$('cfBay').addEventListener('click', (e) => {
+  const c = craftCtx;
+  if (!c) return;
+  if (e.target.closest('#cfLock')) { buyCfSlot(); return; }
+  const el = e.target.closest('[data-cid]');
+  if (!el || !el.dataset.cid) return;
+  const q = craftQueue(c.kind, c.data);
+  const sl = q.find((x) => x.id === el.dataset.cid);
+  if (!sl) return;
+  if (sl.doneAt > Date.now()) {
+    const r = recipeSet(c.kind)[sl.recipe] || { name: 'Item' };
+    toast(`${r.name} ready in ${fmtTime(sl.doneAt - Date.now())}`);
+    return;
+  }
+  collectOne(c.kind, sl.id);
+});
+$('cfStrip').addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('.cfRec');
+  if (!btn || !craftCtx) return;
+  e.preventDefault();
+  beginCfDrag(e, btn);
+});
+window.addEventListener('resize', hideCfPill);
+setInterval(() => { if (craftCtx) tickCraft(); }, 500);
 
 /* =====================================================================
    REAL 3D THUMBNAILS — one offscreen render per egg & building
