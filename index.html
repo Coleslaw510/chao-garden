@@ -1383,6 +1383,12 @@
     box-shadow: 0 1px 2px rgba(90,50,0,0.35);
   }
   .cbCrop .cbPrice svg { width: 9px; height: 9px; filter: none; }
+  .cbCrop .cbPrice.seed {
+    gap: 2px; padding: 0 6px 0 2px; color: #1c4a0e;
+    background: linear-gradient(180deg, #e2f8b8, #96d45e); border-color: #f2ffd8;
+  }
+  .cbCrop .cbPrice.seed svg { width: 11px; height: 11px; }
+  .cbCrop .cbPrice.seed b { font-size: 9px; font-weight: 900; }
   .cbCrop .cbArt img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0,10,20,0.5)); }
   .cbCrop .cbArt svg { width: 42px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0,12,26,0.45)); }
   .cbCrop b { max-width: 100%; font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7567,7 +7573,7 @@ canvas.addEventListener('pointerdown', (e) => {
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     return;
   }
-  const ripePlot = ripePlotAt(e.clientX, e.clientY);
+  const ripePlot = ripePlotNear(e.clientX, e.clientY);
   if (ripePlot) { beginScythe(e, ripePlot); return; }
   const pick = pickAt(e.clientX, e.clientY);
   if (!pick || !pick.chao) return;   // buildings and props never drag; taps are resolved in handleTap
@@ -7986,10 +7992,15 @@ function updateCropArrows() {
 function renderCropBar() {
   $('cbTrack').innerHTML = Object.entries(CROPS).map(([k, cr]) => {
     const locked = save.lv < cr.lv;
+    const have = save.pantry[k] || 0;
+    const price = locked ? ''
+      : have > 0
+        ? `<span class="cbPrice seed">${CROP_ICON[k]}<b>${have}</b></span>`
+        : `<span class="cbPrice">${ICON.ring}${cr.cost}</span>`;
     return `<button class="cbCrop${locked ? ' locked' : ''}" data-crop="${k}"${locked ? ' disabled' : ''}>
       <span class="cbArt">${CROP_TOON[k] || CROP_ICON[k]}</span>
-      ${locked ? '' : `<span class="cbPrice">${ICON.ring}${cr.cost}</span>`}
-      <b>${cr.name}</b><em>${locked ? 'LV ' + cr.lv : cr.dur + 's'}</em></button>`;
+      ${price}
+      <b>${cr.name}</b><em>${locked ? 'LV ' + cr.lv : cr.dur + 's · ' + cr.yield + 'x'}</em></button>`;
   }).join('');
   requestAnimationFrame(updateCropArrows);
 }
@@ -8008,7 +8019,10 @@ function openCropBar(data) {
   $('actBar').classList.remove('show');
   $('cropBar').classList.add('show');
   $('cropBarBack').classList.add('show');
-  if (!cropHintShown) { cropHintShown = true; toast('Drag a crop straight onto your plots to plant a whole field'); }
+  if (!cropHintShown) {
+    cropHintShown = true;
+    toast('Drag a crop onto your plots to plant a field — planting uses 1 from your pantry, or Rings if you have none');
+  }
 }
 function closeCropBar() {
   $('cropBar').classList.remove('show', 'dodge');
@@ -8023,8 +8037,9 @@ function moveCropGhost(x, y) {
 function plantAtPoint(sx, sy) {
   if (!cropDrag) return;
   const seed = CROPS[cropDrag.key];
-  if (seed && (seed.cost || 0) > save.rings) {
-    if (!cropDrag.broke) { cropDrag.broke = true; toast('Out of Rings — planting stopped'); }
+  const seedStock = save.pantry[cropDrag.key] || 0;
+  if (seed && seedStock <= 0 && (seed.cost || 0) > save.rings) {
+    if (!cropDrag.broke) { cropDrag.broke = true; toast('Out of seed and Rings — planting stopped'); }
     return;
   }
   const bar = $('cropBar');
@@ -9513,9 +9528,9 @@ function pantryHTML() {
   return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" data-tip="${k}" role="button" tabindex="0">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
 }
 const TIP_INFO = {
-  berry: ['Garden Berry', 'Grow in a Garden Plot · 30s'],
-  peach: ['Sun Peach', 'Grow in a Garden Plot · 60s'],
-  grain: ['Star Grain', 'Grow in a Garden Plot · LV 2 · 90s'],
+  berry: ['Garden Berry', 'Grow in a Garden Plot · 30s · plants 1 from your pantry, or 5 Rings'],
+  peach: ['Sun Peach', 'Grow in a Garden Plot · 60s · plants 1 from your pantry, or 12 Rings'],
+  grain: ['Star Grain', 'Grow in a Garden Plot · LV 2 · 90s · plants 1 from your pantry, or 20 Rings'],
   fish: ['Fish', 'Catch off the wooden dock'],
   treats: ['Treats', 'Berry Juice · Swim Snack · Speed Shake — craft at the Juice Stand'],
   juice: ['Berry Juice', 'Craft at the Juice Stand · 2 Garden Berries'],
@@ -9874,8 +9889,17 @@ function plantCrop(data, key, quiet) {
   if (save.lv < cr.lv) { if (!quiet) toast(`Unlocks at LV ${cr.lv}`); return false; }
   if (data.crop) return false;
   const cost = cr.cost || 0;
-  if (cost > 0) {
-    if (save.rings < cost) { if (!quiet) toast(`Need ${cost} Rings to plant ${cr.name}`); return false; }
+  const seedStock = save.pantry[key] || 0;
+  let fromPantry = false;
+  if (seedStock > 0) {
+    // planting re-uses one of the crops you already harvested
+    save.pantry[key] = seedStock - 1;
+    fromPantry = true;
+  } else if (cost > 0) {
+    if (save.rings < cost) {
+      if (!quiet) toast(`No ${cr.name} in the pantry and not enough Rings (${cost}) to buy seed`);
+      return false;
+    }
     save.rings -= cost;
     bump('pillRings');
   }
@@ -9886,7 +9910,12 @@ function plantCrop(data, key, quiet) {
   popSparkles(data.x, groundY(data.x, data.z) + 1.2, data.z, 5, '#8a5a32');
   popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 3, '#9ad06a');
   updateHUD();
-  if (!quiet) { toast(`${cr.name} planted — ripe in ${cr.dur}s`); persist(); }
+  if (!quiet) {
+    toast(fromPantry
+      ? `${cr.name} planted from the pantry — ${cr.yield} ready in ${cr.dur}s`
+      : `${cr.name} seed bought for ${cost} Rings — ${cr.yield} ready in ${cr.dur}s`);
+    persist();
+  }
   return true;
 }
 function harvestPlot(data) {
@@ -9915,6 +9944,32 @@ function ripePlotAt(sx, sy) {
   if (!d.crop || !d.readyAt || d.readyAt > Date.now()) return null;
   return d;
 }
+/* a plot model is a thin slab, so a finger on glass easily misses the raycast.
+   this projects every plot to screen space and takes the closest one to the touch. */
+function plotScreenPos(d) {
+  if (typeof d.x !== 'number' || typeof d.z !== 'number') return null;
+  const v = new THREE.Vector3(d.x, groundY(d.x, d.z) + 1.7, d.z).project(camera);
+  if (v.z > 1) return null;
+  return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight };
+}
+function nearestPlotOnScreen(sx, sy, radius, filter) {
+  let best = null, bd = radius;
+  for (const d of save.buildings) {
+    if (!d || !filter(d)) continue;
+    const p = plotScreenPos(d);
+    if (!p) continue;
+    const dist = Math.hypot(p.x - sx, p.y - sy);
+    if (dist < bd) { bd = dist; best = d; }
+  }
+  return best;
+}
+function isRipe(d) { return !!(d && d.crop && d.readyAt && d.readyAt <= Date.now()); }
+/* generous grab target: exact hit first, then anything ripe within a finger's width */
+function ripePlotNear(sx, sy, radius) {
+  const direct = ripePlotAt(sx, sy);
+  if (direct) return direct;
+  return nearestPlotOnScreen(sx, sy, radius || 62, isRipe);
+}
 function popLabel(x, y, z, text) {
   const layer = $('labels');
   if (!layer) return;
@@ -9942,9 +9997,11 @@ function scytheHarvest(data) {
   persist();
   return { crop, n, name: def.name };
 }
-function scytheSweep(x, y) {
-  const d = ripePlotAt(x, y);
-  if (!d) return;
+function scytheSweep(x, y, radius) {
+  if (!scythe) return;
+  const d = ripePlotNear(x, y, radius || 42);
+  if (!d || scythe.cut.has(d.id)) return;
+  scythe.cut.add(d.id);
   const got = scytheHarvest(d);
   if (!got || !scythe) return;
   scythe.count += got.n;
@@ -9953,13 +10010,19 @@ function scytheSweep(x, y) {
 let scytheHideT = 0;
 function beginScythe(e, data) {
   clearTimeout(scytheHideT);
-  scythe = { count: 0, crops: new Map(), x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+  scythe = { count: 0, crops: new Map(), cut: new Set(), seed: data || null,
+    x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
   lockCamera();
   const el = $('scythe');
   el.style.display = 'block';
   el.style.left = e.clientX + 'px';
   el.style.top = e.clientY + 'px';
   el.style.transform = 'translate(-39px, -79px) rotate(-8deg)';
+  if (data) {
+    const v = buildingViews.get(data.id);
+    if (v) v.hlUntil = performance.now() + 520;
+    popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 4, '#eaf8ff');
+  }
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 }
 function moveScythe(x, y) {
@@ -9969,32 +10032,34 @@ function moveScythe(x, y) {
   el.style.top = y + 'px';
   const tilt = clamp((x - scythe.x) * 0.6, -22, 22);
   el.style.transform = 'translate(-39px, -79px) rotate(' + (-8 + tilt) + 'deg)';
+  const px = scythe.x, py = scythe.y;
   if (!scythe.moved) {
-    if (Math.hypot(x - scythe.sx, y - scythe.sy) < 7) { scythe.x = x; scythe.y = y; return; }
+    if (Math.hypot(x - scythe.sx, y - scythe.sy) < 6) { scythe.x = x; scythe.y = y; return; }
     scythe.moved = true;
     scytheSweep(scythe.sx, scythe.sy);
   }
+  // sample the whole path so a quick flick still cuts every plot it crosses
+  const dx = x - px, dy = y - py;
+  const steps = Math.max(1, Math.min(8, Math.round(Math.hypot(dx, dy) / 14)));
+  for (let i = 1; i <= steps; i++) scytheSweep(px + (dx * i) / steps, py + (dy * i) / steps);
   scythe.x = x; scythe.y = y;
-  scytheSweep(x, y);
 }
 function endScythe() {
   if (!scythe) return;
   const el = $('scythe');
-  const count = scythe.count, crops = [...scythe.crops.entries()], moved = scythe.moved;
+  const count = scythe.count, crops = [...scythe.crops.entries()], moved = scythe.moved, seed = scythe.seed;
   scythe = null;
   cameraLocked = false;
-  if (!moved) {
-    // a plain tap only brings the tool out — swipe it across the field to harvest
-    clearTimeout(scytheHideT);
-    scytheHideT = setTimeout(() => {
-      el.style.display = 'none';
-      el.style.transform = 'translate(-39px, -79px) rotate(-8deg)';
-    }, 900);
-    toast('Drag the scythe across the ripe crops to harvest');
-    return;
-  }
   el.style.display = 'none';
   el.style.transform = 'translate(-39px, -79px) rotate(-8deg)';
+  if (!moved) {
+    // a tap cuts the plot under the finger; a swipe cuts everything it crosses
+    const one = seed && isRipe(seed) ? seed : null;
+    const got = one ? scytheHarvest(one) : null;
+    if (got) { updateHUD(); toast(`Cut ${got.n} ${got.name} to the pantry`); return; }
+    toast('Nothing ripe there yet — crops need time to grow');
+    return;
+  }
   if (!count) { toast('Nothing ripe under the scythe — crops need time to grow'); return; }
   toast('Harvested ' + crops.map(([nm, n]) => n + ' ' + nm).join(', ') + ' to the pantry');
   updateHUD();
