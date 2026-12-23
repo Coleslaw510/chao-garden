@@ -1670,8 +1670,9 @@
   }
   #pantry.show { display: flex; }
   .pantryCard {
-    position: relative; width: min(780px, 96vw); max-height: 90vh; display: flex; flex-direction: column;
-    padding: 16px 18px 16px; border-radius: 30px; text-align: center;
+    position: relative; width: min(780px, 96vw); display: flex; flex-direction: column;
+    max-height: 92vh; max-height: calc(100dvh - 14px); overflow: hidden;
+    padding: 14px 16px 13px; border-radius: 28px; text-align: center;
     background: linear-gradient(180deg, #fff7e4 0%, #fbe9c6 44%, #efd6a8 100%);
     border: 4px solid #fffdf3;
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.95), inset 0 -8px 16px rgba(176,132,66,0.16), 0 22px 48px rgba(4,20,40,0.5);
@@ -1700,7 +1701,8 @@
     box-shadow: inset 0 2px 0 #fff, 0 -3px 8px rgba(120,80,20,0.08);
   }
   .pGrid {
-    flex: 1; min-height: 190px; overflow-y: auto; display: grid; gap: 2px 4px;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; display: grid; gap: 2px 4px;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     padding: 24px 12px 16px; border-radius: 22px;
     background: linear-gradient(180deg, #fffdf6, #fdf2da);
@@ -1742,6 +1744,21 @@
   }
   .pUp:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 1px 0 #14761f; }
   .pUp:disabled { cursor: default; filter: grayscale(0.45) brightness(0.92); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5); }
+  @media (max-height: 500px) {
+    .pantryCard { padding: 10px 12px 10px; border-radius: 22px; }
+    .pantryCard h3 { font-size: 19px; margin: 0 0 9px; letter-spacing: 1.4px; }
+    #pantry .rclose { width: 38px; height: 38px; font-size: 20px; top: 6px; right: 8px; }
+    .pTab { height: 38px; min-width: 112px; font-size: 12px; padding: 0 14px; }
+    .pTab.on { height: 44px; margin-top: -4px; }
+    .pGrid { padding: 17px 8px 10px; border-radius: 18px; }
+    .pTile { padding: 4px 2px 5px; border-radius: 14px; }
+    .pTile .pArt { width: 56px; height: 52px; }
+    .pTile b { font-size: 15px; }
+    .pCost { margin: 7px 0 6px; font-size: 11px; min-height: 14px; }
+    .pFoot { padding: 7px 9px; border-radius: 16px; }
+    .pCap, .pUp { height: 40px; font-size: 12.5px; border-radius: 12px; }
+    .pUp { padding: 0 20px; }
+  }
   @media (max-width: 620px) {
     .pantryCard { width: 96vw; padding: 12px 12px 12px; border-radius: 24px; }
     .pantryCard h3 { font-size: 21px; letter-spacing: 1.2px; margin-bottom: 10px; }
@@ -5834,6 +5851,30 @@ const buildingViews = new Map();
 const caveData = { id: 'cave', type: 'raceCave', x: CAVE.x, z: CAVE.z, rot: 0, task: save.caveTask || null };
 
 function lam(c, extra) { return toonMat(Object.assign({ color: c, flatShading: true }, extra || {})); }
+/* solid gable roof: a triangular prism, so the two slopes can never point the wrong way.
+   origin sits on the eave line, ridge runs along X */
+function gablePrismGeo(w, d, rise) {
+  const sh = new THREE.Shape();
+  sh.moveTo(-d / 2, 0); sh.lineTo(d / 2, 0); sh.lineTo(0, rise); sh.lineTo(-d / 2, 0);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false, curveSegments: 1 });
+  geo.translate(0, 0, -w / 2);
+  geo.rotateY(Math.PI / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+/* shingle bands laid flat on both slopes */
+function gableShingleRows(w, d, rise, eaveY, cA, cB, rows, out) {
+  const a = Math.atan2(rise, d / 2), len = Math.hypot(rise, d / 2), seg = len / rows;
+  for (let i = 0; i < rows; i++) {
+    const t = (i + 0.5) / rows;
+    for (const sz of [1, -1]) {
+      const row = new THREE.Mesh(new THREE.BoxGeometry(w - 0.28, 0.14, seg * 0.74), lam(i % 2 ? cA : cB));
+      row.position.set(0, eaveY + rise * t + 0.08, sz * (d / 2) * (1 - t));
+      row.rotation.x = sz * a;
+      out.add(row);
+    }
+  }
+}
 function makeBuildingModel(type) {
   const g = new THREE.Group();
   if (type === 'chaoBakery') {
@@ -5978,25 +6019,17 @@ function makeBuildingModel(type) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.38, 4.5, 0.38), lam('#f2a6c6'));
       post.position.set(sx * 3.3, 2.72, sz * 2.8); g.add(post);
     }
-    // gable ends under the roof
-    const gs = new THREE.Shape();
-    gs.moveTo(-3.5, 0); gs.lineTo(3.5, 0); gs.lineTo(0, 2.4); gs.lineTo(-3.5, 0);
-    const gGeo = new THREE.ShapeGeometry(gs);
-    const gMat = toonMat({ color: '#fff5e4', side: THREE.DoubleSide });
-    for (const sz of [-1, 1]) { const gm = new THREE.Mesh(gGeo, gMat); gm.position.set(0, 4.88, sz * 3.0); g.add(gm); }
-    // pitched shingled roof, gold ridge and trim
+    // pitched shingled roof (solid gable prism), gold ridge and eave trim
+    const C_ROOF_D = 7.0, C_RISE = 2.4, C_EAVE = 4.88;
+    const cRoof = new THREE.Mesh(gablePrismGeo(8.4, C_ROOF_D, C_RISE), lam('#4f86d8'));
+    cRoof.position.y = C_EAVE; g.add(cRoof);
+    gableShingleRows(8.4, C_ROOF_D, C_RISE, C_EAVE, '#6da0e6', '#3f72c4', 4, g);
     for (const sz of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.46, 4.15), lam('#4f86d8'));
-      r.position.set(0, 6.12, sz * 1.6); r.rotation.x = sz * -0.62; g.add(r);
-      for (let i = 0; i < 4; i++) {
-        const row = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.17, 0.52), lam(i % 2 ? '#6da0e6' : '#3f72c4'));
-        row.position.set(0, 0.29, -1.5 + i * 0.96); r.add(row);
-      }
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.22, 0.28), lam('#f7b733'));
-      trim.position.set(0, 0.3, sz * 2.02); r.add(trim);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.2, 0.3), lam('#f7b733'));
+      trim.position.set(0, C_EAVE + 0.08, sz * (C_ROOF_D / 2 - 0.07)); g.add(trim);
     }
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.44, 0.62), lam('#f7b733'));
-    ridge.position.y = 7.36; g.add(ridge);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.38, 0.7), lam('#f7b733'));
+    ridge.position.y = C_EAVE + C_RISE + 0.08; g.add(ridge);
     // arched wooden front door with knob, frame and doorstep
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.3), lam('#f7b733'));
     frame.position.set(0, 1.85, 3.0); g.add(frame);
@@ -6097,26 +6130,16 @@ function makeBuildingModel(type) {
     }
     const sill = new THREE.Mesh(new THREE.BoxGeometry(12.95, 0.52, 10.1), lam('#a8703c'));
     sill.position.y = 0.95; g.add(sill);
-    const gableShape = new THREE.Shape();
-    gableShape.moveTo(-6.3, 0); gableShape.lineTo(6.3, 0); gableShape.lineTo(0, 3.15); gableShape.lineTo(-6.3, 0);
-    const gableGeo = new THREE.ShapeGeometry(gableShape);
-    const gableMat = toonMat({ color: '#f9ecd2', side: THREE.DoubleSide });
+    const ROOF_D = 10.4, ROOF_RISE = 3.3, EAVE_Y = 7.9;
+    const roof = new THREE.Mesh(gablePrismGeo(13.9, ROOF_D, ROOF_RISE), lam('#3f7fd0'));
+    roof.position.y = EAVE_Y; g.add(roof);
+    gableShingleRows(13.9, ROOF_D, ROOF_RISE, EAVE_Y, '#5b98e0', '#346db8', 5, g);
     for (const sz of [-1, 1]) {
-      const gm = new THREE.Mesh(gableGeo, gableMat);
-      gm.position.set(0, 7.85, sz * 4.9); g.add(gm);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.26, 0.34), lam('#f7b733'));
+      trim.position.set(0, EAVE_Y + 0.1, sz * (ROOF_D / 2 - 0.08)); g.add(trim);
     }
-    for (const sz of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(13.9, 0.68, 7.0), lam('#3f7fd0'));
-      r.position.set(0, 9.42, sz * 2.6); r.rotation.x = sz * -0.55; g.add(r);
-      for (let i = 0; i < 5; i++) {
-        const row = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.19, 0.5), lam(i % 2 ? '#5b98e0' : '#346db8'));
-        row.position.set(0, 0.4, -2.7 + i * 1.25); r.add(row);
-      }
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.26, 0.32), lam('#f7b733'));
-      trim.position.set(0, 0.4, sz * 3.4); r.add(trim);
-    }
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.62, 1.15), lam('#f7b733'));
-    ridge.position.y = 11.1; g.add(ridge);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.52, 1.2), lam('#f7b733'));
+    ridge.position.y = EAVE_Y + ROOF_RISE + 0.1; g.add(ridge);
     // framed double doors with gold cross-bracing
     for (const sx of [-1, 1]) {
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.4, 0.42), lam('#8a5a30'));
