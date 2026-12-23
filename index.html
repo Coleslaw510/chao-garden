@@ -3929,7 +3929,7 @@ if (typeof save.plane.docked !== 'boolean' || typeof save.plane.flying !== 'bool
   save.plane.flying = save.plane.phase === 'away';
   save.plane.readyToClaim = save.plane.phase === 'cargo';
 }
-if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = rollCrates();
+if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3 || !save.plane.crates.every((c) => c && typeof c.k === 'string' && typeof c.n === 'number')) save.plane.crates = [];
 /* Chao Bakery queue + finished treats */
 if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = [];
 save.bakeryQueue = save.bakeryQueue.filter((q) => q && BAKERY_KEYS.indexOf(q.recipe) >= 0 && typeof q.doneAt === 'number').slice(0, 6);
@@ -12164,6 +12164,7 @@ rig.d *= 1.25;
 updateHUD();
 renderQuestPanel();
 
+if (!Array.isArray(save.plane.crates) || save.plane.crates.length !== 3) { save.plane.crates = rollCrates(); persist(); }
 let firstFrame = true;
 function afterSplash() { if (!save.welcomed) openWelcome(); }
 if (window.__splashHidden) afterSplash();
