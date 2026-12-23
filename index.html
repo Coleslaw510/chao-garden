@@ -854,6 +854,25 @@
     filter: drop-shadow(0 6px 9px rgba(4, 20, 40, 0.45));
   }
   #scythe svg { width: 100%; height: 100%; display: block; }
+  /* tapped a ripe plot: the scythe sits in the world, bobbing, waiting to be grabbed */
+  #scythe.armed {
+    animation: scytheBob 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(4, 20, 40, 0.45)) drop-shadow(0 0 14px rgba(255, 226, 120, 0.9));
+  }
+  #scythe.armed::after {
+    content: ''; position: absolute; left: 50%; top: 64%; width: 76px; height: 30px; margin-left: -38px;
+    border-radius: 50%; border: 2px dashed rgba(255, 243, 178, 0.9);
+    box-shadow: 0 0 14px rgba(255, 220, 110, 0.5);
+    animation: scytheRing 1.4s ease-in-out infinite;
+  }
+  @keyframes scytheBob {
+    0%, 100% { transform: translate(-39px, -79px) rotate(-8deg) scale(1); }
+    50% { transform: translate(-39px, -88px) rotate(-11deg) scale(1.06); }
+  }
+  @keyframes scytheRing {
+    0%, 100% { transform: scale(0.88); opacity: 0.5; }
+    50% { transform: scale(1.12); opacity: 0.95; }
+  }
   #planeTimer {
     position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 6;
     display: none; padding: 7px 15px; border-radius: 999px; white-space: nowrap;
@@ -7649,7 +7668,15 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   const cand = touchCandidateAt(e.clientX, e.clientY);
-  if (cand && cand.plot) { beginScythe(e, cand.plot); return; }
+  /* two-step scythe: tap ripe farmland to set the scythe down, then grab it and sweep */
+  if (scytheArm && (!cand || !cand.chao) && scytheArmHit(e.clientX, e.clientY)) {
+    const seed = scytheArm.seed;
+    disarmScythe();
+    beginScythe(e, seed);
+    return;
+  }
+  if (cand && cand.plot) { armScythe(cand.plot); tapCandidate = null; return; }
+  if (scytheArm) disarmScythe();
   const pick = pickAt(e.clientX, e.clientY);
   const chaoHit = (pick && pick.chao) || (cand && cand.chao) || null;
   if (!chaoHit) return;   // buildings and props never drag; taps are resolved in handleTap
@@ -10090,6 +10117,52 @@ function scytheSweep(x, y, radius) {
   scythe.count += got.n;
   scythe.crops.set(got.name, (scythe.crops.get(got.name) || 0) + got.n);
 }
+/* the scythe is only handed to the player after they tap a ripe plot: it drops onto
+   the crops as a grabbable prop, and the sweep starts once they press on it */
+let scytheArm = null, scytheHinted = false;
+const SCYTHE_OVERLAY_IDS = ['shop', 'pantry', 'board', 'pick', 'catch', 'lvModal', 'zoneModal', 'roster', 'settings', 'cave', 'craft', 'racePick', 'raceEnd'];
+function overlayOpen() {
+  for (const id of SCYTHE_OVERLAY_IDS) { const el = $(id); if (el && el.classList.contains('show')) return true; }
+  return false;
+}
+function scytheArmPos() { return scytheArm ? plotScreenPos(scytheArm.seed) : null; }
+function placeScytheArm() {
+  const el = $('scythe'), p = scytheArmPos();
+  if (!p) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.style.left = Math.round(p.x) + 'px';
+  el.style.top = Math.round(p.y) + 'px';
+}
+function armScythe(data) {
+  if (!data || !isRipe(data)) return;
+  if (scytheArm && scytheArm.seed.id === data.id) return;
+  scytheArm = { seed: data };
+  const el = $('scythe');
+  el.classList.add('armed');
+  el.style.transform = '';
+  placeScytheArm();
+  const v = buildingViews.get(data.id);
+  if (v) v.hlUntil = performance.now() + 1600;
+  popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 5, '#fff4c0');
+  if (!scytheHinted) { scytheHinted = true; toast('Scythe ready — grab it and sweep across the ripe crops'); }
+}
+function disarmScythe() {
+  if (!scytheArm) return;
+  scytheArm = null;
+  const el = $('scythe');
+  el.classList.remove('armed');
+  el.style.display = 'none';
+}
+function scytheArmHit(x, y) {
+  const p = scytheArmPos();
+  if (!p) return false;
+  return Math.hypot(p.x - x, p.y - y) < 58;
+}
+function updateScytheArm() {
+  if (!scytheArm) return;
+  if (scythe || moveMode || cropDrag || overlayOpen() || !isRipe(scytheArm.seed)) { disarmScythe(); return; }
+  placeScytheArm();
+}
 let scytheHideT = 0;
 function beginScythe(e, data) {
   clearTimeout(scytheHideT);
@@ -10097,6 +10170,7 @@ function beginScythe(e, data) {
     x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
   lockCamera();
   const el = $('scythe');
+  el.classList.remove('armed');
   el.style.display = 'block';
   el.style.left = e.clientX + 'px';
   el.style.top = e.clientY + 'px';
@@ -11304,6 +11378,7 @@ renderer.setAnimationLoop(() => {
   syncAllBadges();
   positionBadges();
   updatePlaceCtl();
+  updateScytheArm();
   updatePlaneTimer();
   applyCamera(dt);
   positionBubble(dt);
