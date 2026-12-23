@@ -2293,7 +2293,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#7cc8f4');
 scene.fog = new THREE.Fog('#a9dcf7', 260, 620);
 
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 1, 1500);
+const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 1, 1500);
 
 const hemi = new THREE.HemisphereLight('#cfe9ff', '#8fd46a', 1.95);
 scene.add(hemi);
@@ -3344,6 +3344,8 @@ const boulderGeos = [0, 1, 2].map((v) => {
   return g;
 });
 function boulder(x, z, sx, sy, sz, y = null, rot = null, obstacle = true) {
+  const ROCK_S = 0.85;              // scattered boulders were overpowering the buildings
+  sx *= ROCK_S; sy *= ROCK_S; sz *= ROCK_S;
   y = y ?? groundY(x, z);
   const geo = boulderGeos[(rand() * 3) | 0];
   const m = mtx(x, y + sy * 0.25, z, rr(-0.15, 0.15), rot ?? rr(0, 6.28), rr(-0.15, 0.15), sx, sy, sz);
@@ -3679,7 +3681,8 @@ const selRingMat = new THREE.MeshBasicMaterial({ color: '#7ff0ff', transparent: 
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 const rippleMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false });
 
-const CHAO_SCALE = 2.0;
+const CHAO_GROW = 1.6;             // Chao read as specks beside the rocks and palms
+const CHAO_SCALE = 2.0 * CHAO_GROW;
 function buildChao(def) {
   const col = new THREE.Color(def.color);
   const mat = toonMat({ color: col, shininess: 38, specular: '#5a5a5a', emissive: col.clone().multiplyScalar(0.14) });
@@ -3754,9 +3757,11 @@ function buildChao(def) {
   }
   const heart = new THREE.Mesh(heartGeo, heartMat); heart.scale.setScalar(0.9); heart.position.y = 2.9; heart.visible = false; model.add(heart);
 
-  const shadow = blobShadow(3.2); shadow.position.y = 0.06; root.add(shadow);
-  const hit = new THREE.Mesh(sphereMd, hitMat); hit.scale.set(1.9, 2.6, 1.9); hit.position.y = 2.6; root.add(hit);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.35, 32).rotateX(-Math.PI / 2), selRingMat); ring.position.y = 0.1; ring.visible = false; root.add(ring);
+  const shadow = blobShadow(3.2 * CHAO_GROW); shadow.position.y = 0.06; root.add(shadow);
+  /* the hit sphere and selection ring live on the root, so they have to grow with the model */
+  const hit = new THREE.Mesh(sphereMd, hitMat);
+  hit.scale.set(1.9 * CHAO_GROW, 2.6 * CHAO_GROW, 1.9 * CHAO_GROW); hit.position.y = 2.6 * CHAO_GROW; root.add(hit);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.9 * CHAO_GROW, 2.35 * CHAO_GROW, 32).rotateX(-Math.PI / 2), selRingMat); ring.position.y = 0.1; ring.visible = false; root.add(ring);
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 32).rotateX(-Math.PI / 2), rippleMat.clone()); ripple.visible = false; root.add(ripple);
 
   scene.add(root);
@@ -5027,7 +5032,9 @@ const AIRSTRIP = (() => {
   const px = -2, w = 6.2;
   const [shx, shz] = island.edgeToward(px, 400);     // where the south shore meets the sea
   const deckY = groundY(shx, shz - 8) + 0.5;         // flush with the grass lip, never sunk
-  return { px, w, shz, deckY, deckTop: deckY + 0.12, z0: shz - 10, z1: shz + 18 };
+  /* the island grew outward, so the old deck started ten units inland and read as a
+     boardwalk lying on the grass. start it on the lip and run it far out over the water. */
+  return { px, w, shz, deckY, deckTop: deckY + 0.12, z0: shz - 2.5, z1: shz + 30 };
 })();
 {
   // Tails' airstrip pier — level with the south lip, running out over the sea
@@ -5244,14 +5251,16 @@ const TORNADO = (() => {
 /* =====================================================================
    CAMERA RIG — Dragon City style pan / pinch-zoom / twist-rotate
    ===================================================================== */
-const MIN_D = 40, MAX_D = 380, MIN_P = 0.42, MAX_P = 1.12;
+const MIN_D = 22, MAX_D = 340, MIN_P = 0.42, MAX_P = 1.12;
 const HOME = { x: 0, z: 1, yaw: 0, pitch: 0.66 };
 function fitDistance() {
   const aspect = window.innerWidth / window.innerHeight;
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
   const hf = Math.atan(Math.tan(vf) * aspect);
   const dW = 70 / Math.tan(hf), dH = 46 / Math.tan(vf);
-  return clamp(Math.max(dW * 0.95, dH * 0.95), 78, 230);
+  /* the fitted distance framed the whole valley, which left the buildings as specks.
+     halving it opens right on the meadow: board, stand, pantry and plots up front. */
+  return clamp(Math.max(dW * 0.95, dH * 0.95), 78, 230) / 2.05;
 }
 const rig = { x: HOME.x, z: HOME.z, d: fitDistance(), yaw: HOME.yaw, pitch: HOME.pitch };
 const goal = { ...rig };
@@ -6083,6 +6092,7 @@ const eggGeo = (() => {
 })();
 const EGG_SLOTS = [[-1.0, 0.2], [1.05, -0.3]];
 const eggViews = new Map();
+const EGG_S = 1.5, EGG_REST_Y = TERR_Y + 1.45 * EGG_S;   // 1.5x eggs, sitting proud of the nest
 function eggTint(type) { return new THREE.Color(CHAO_COLORS[type] || '#ffffff').lerp(new THREE.Color('#ffffff'), 0.5); }
 function syncEggMeshes() {
   const ids = new Set(save.eggs.map((e) => e.id));
@@ -6093,9 +6103,9 @@ function syncEggMeshes() {
     if (!v) {
       const mat = toonMat({ map: eggTex, color: eggTint(egg.type), shininess: 55, specular: '#ffffff', emissive: '#1a2428' });
       const mesh = new THREE.Mesh(eggGeo, mat);
-      mesh.position.set(NEST.x + slot[0], TERR_Y + 1.45, NEST.z + slot[1]);
+      mesh.position.set(NEST.x + slot[0], EGG_REST_Y, NEST.z + slot[1]);
       mesh.rotation.set(0.05, rr(0, 6), 0.1);
-      mesh.scale.setScalar(1.05);
+      mesh.scale.setScalar(1.05 * EGG_S);
       mesh.userData.eggId = egg.id;
       addOutline(mesh, 0.05);
       scene.add(mesh);
@@ -6115,7 +6125,7 @@ function updateEggs(dt, t) {
     v.wobble = Math.max(0, v.wobble - dt * 1.4);
     const idle = ready ? 0.16 * Math.sin(t * 6) : 0.02 * Math.sin(t * 1.6 + id.length);
     v.mesh.rotation.z = v.base + idle + Math.sin(t * 22) * 0.12 * v.wobble;
-    v.mesh.position.y = TERR_Y + 1.45 + (ready ? Math.abs(Math.sin(t * 3.4)) * 0.35 : 0);
+    v.mesh.position.y = EGG_REST_Y + (ready ? Math.abs(Math.sin(t * 3.4)) * 0.45 : 0);
   }
 }
 function eggTap(egg) {
@@ -6933,12 +6943,26 @@ function makeBuildingModel(type) {
   return g;
 }
 
+/* Visual scale per building. The grid footprints are unchanged, so these stay inside
+   roughly one tile of overhang - big and chunky, but neighbours never interpenetrate.
+   Buildings that already carry an internal scale (orderBoard) or already fill their
+   footprint (pantry) get a smaller multiplier on purpose. */
+const MODEL_SCALE = {
+  juiceStand: 1.8, chaoBakery: 1.8, jamHut: 1.8, toyWorkshop: 1.8, gelatoCart: 1.8,
+  chaoCottage: 1.8, orderBoard: 1.28, pantry: 1.45,
+  toybox: 1.6, hammock: 1.6, swimFloat: 1.6, flyHoop: 1.6, runHurdle: 1.6, powerBench: 1.6,
+  trampoline: 1.6, runTrack: 1.6, punchBag: 1.6, gardenSwing: 1.6,
+  fountain: 1.45, flowerBed: 1.4, lantern: 1.4, bench: 1.4, rockGarden: 1.35, stonePath: 1.3,
+  berryPatch: 1.55, goldBerryPatch: 1.55,
+};
+function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
   if (def.farm && !data.fruitReadyAt) data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   const g = new THREE.Group();
   const model = makeBuildingModel(data.type);
+  model.scale.setScalar(modelScaleOf(data.type));
   g.add(model);
   if (model.userData.puffs) g.userData.puffs = model.userData.puffs;
   const ring = new THREE.Mesh(
@@ -6955,7 +6979,7 @@ function spawnBuilding(data) {
     outline.position.y = 0.62; outline.visible = false; outline.renderOrder = 4;
     g.add(outline);
   }
-  const sh = blobShadow(def.r * 2.5); sh.position.y = 0.05; g.add(sh);
+  const sh = blobShadow(def.r * 2.5 * Math.min(1.18, modelScaleOf(data.type))); sh.position.y = 0.05; g.add(sh);
   g.position.set(data.x, groundY(data.x, data.z), data.z);
   g.rotation.y = data.rot || 0;
   g.traverse((o) => { o.userData.building = data; });
@@ -7098,12 +7122,12 @@ function rayChao(sx, sy) {
 function chaoScreenInfo(ch) {
   if (!ch || !ch.root) return null;
   const p = ch.root.position;
-  const v = new THREE.Vector3(p.x, p.y + 3.4, p.z).project(camera);
+  const v = new THREE.Vector3(p.x, p.y + 3.4 * CHAO_GROW, p.z).project(camera);
   if (v.z > 1) return null;
   const x = (v.x * 0.5 + 0.5) * window.innerWidth;
   const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
   // project a point three world units to the side to estimate its on-screen size
-  const e = new THREE.Vector3(p.x + 3, p.y + 3.4, p.z).project(camera);
+  const e = new THREE.Vector3(p.x + 3 * CHAO_GROW, p.y + 3.4 * CHAO_GROW, p.z).project(camera);
   const ex = (e.x * 0.5 + 0.5) * window.innerWidth;
   return { x, y, size: Math.abs(ex - x) };
 }
@@ -10552,17 +10576,31 @@ function upgradePantry() {
 }
 function openPantry() { renderPantry(); hideTip(); $('pantry').classList.add('show'); }
 function closePantry() { $('pantry').classList.remove('show'); hideTip(); }
+/* the barn belongs beside the meadow hub, just off the path - not out at the far-left edge */
+const PANTRY_HOME = { x: -26, z: 12 };   // a 4x3 block that is fully open, right off the path
 function ensurePantry() {
-  if (save.buildings.some((b) => b && b.type === 'pantry')) return;
-  let a = nearestFreeAnchor('pantry', BUILD.x + 12, BUILD.z - 10);
-  if (!a) { const spot = findBuildingSpot('pantry'); if (spot) a = nearestFreeAnchor('pantry', spot[0], spot[1]); }
-  if (!a) return;
-  const f = fpOf('pantry');
-  const data = { id: 'b' + Date.now().toString(36) + 'pn', type: 'pantry',
-    gx: a.gx, gz: a.gz, x: anchorX(a.gx, f.w), z: anchorZ(a.gz, f.h), rot: 0, task: null };
-  save.buildings.push(data);
-  spawnBuilding(data);
-  persist();
+  const have = save.buildings.find((b) => b && b.type === 'pantry');
+  if (!have) {
+    let a = nearestFreeAnchor('pantry', PANTRY_HOME.x, PANTRY_HOME.z);
+    if (!a) a = nearestFreeAnchor('pantry', BUILD.x + 12, BUILD.z - 10);
+    if (!a) { const spot = findBuildingSpot('pantry'); if (spot) a = nearestFreeAnchor('pantry', spot[0], spot[1]); }
+    if (!a) return;
+    const f = fpOf('pantry');
+    const data = { id: 'b' + Date.now().toString(36) + 'pn', type: 'pantry',
+      gx: a.gx, gz: a.gz, x: anchorX(a.gx, f.w), z: anchorZ(a.gz, f.h), rot: 0, task: null };
+    save.buildings.push(data);
+    spawnBuilding(data);
+    save.pantryVer = 2;
+    persist();
+    return;
+  }
+  if (save.pantryVer !== 2) {
+    // older saves parked the barn on the left edge; walk it in without touching anything else
+    const a = nearestFreeAnchor('pantry', PANTRY_HOME.x, PANTRY_HOME.z, have.id);
+    if (a) { have.gx = a.gx; have.gz = a.gz; placeAt(have); }
+    save.pantryVer = 2;
+    persist();
+  }
 }
 $('pantry').addEventListener('click', (e) => {
   if (e.target === $('pantry') || e.target.closest('#pClose')) { closePantry(); return; }
@@ -10771,6 +10809,7 @@ function refreshPlotView(data, force) {
   v.cropState = state;
   if (stage < 0) return;
   const g = cropField(data.crop, stage);
+  g.scale.setScalar(1.5);           // denser beds: the plants now fill their tiles
   v.crop = g;
   v.group.add(g);
 }
@@ -12122,7 +12161,7 @@ function onResize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.fov = w / h < 1 ? 52 : 38;
+  camera.fov = w / h < 1 ? 46 : 34;   // near-isometric: back rows stay solid instead of shrinking away
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);
