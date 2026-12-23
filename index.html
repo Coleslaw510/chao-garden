@@ -1227,73 +1227,69 @@
     text-shadow: 0 1px 0 rgba(255,255,255,0.5);
   }
   .shopBackBtn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.75), 0 1px 0 #a35f00; }
-  .shopBody { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 9px 11px 8px; }
-  .shopGrid {
-    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(104px, 1fr));
-    gap: 9px; height: 100%;
+  .shopBody { flex: 1; min-height: 0; overflow: hidden; display: flex; padding: 9px 10px 7px; }
+  /* Big parchment cards in a left-to-right rail, Township style */
+  .shopRail {
+    display: flex; gap: 9px; align-items: stretch; width: 100%; height: 100%;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    touch-action: pan-x; scroll-snap-type: x proximity; padding: 2px 2px 4px;
   }
-  .sCat {
-    position: relative; overflow: hidden; padding: 0; cursor: pointer; font-family: inherit;
-    display: flex; flex-direction: column; border-radius: 15px;
-    border: 2.5px solid #d6f2ff;
-    background: radial-gradient(circle at 50% 40%, #ccf4ff 0%, #8ad6f8 34%, #45a3e2 68%, #2a76be 100%);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 4px 0 #1a5c9c, 0 9px 16px rgba(4,24,50,0.36);
+  .shopRail::-webkit-scrollbar { height: 0; }
+  .sCat, .itemCard {
+    position: relative; flex: 0 0 auto; width: clamp(148px, 22vw, 196px); scroll-snap-align: center;
+    display: flex; flex-direction: column; align-items: stretch; padding: 9px 9px 8px;
+    border-radius: 15px; font-family: inherit; cursor: pointer; text-align: center;
+    background: linear-gradient(180deg, #fff9ec 0%, #f9e9cb 58%, #efd9ae 100%);
+    border: 2.5px solid #fffdf4;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.95), inset 0 -2px 0 rgba(150,110,50,0.16),
+      0 3px 0 #b98f52, 0 9px 18px rgba(4,24,50,0.32);
     transition: transform 0.1s ease;
   }
-  .sCat:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 1px 0 #1a5c9c; }
-  .sCat::before {
-    content: ''; position: absolute; left: -30%; top: -60%; width: 160%; height: 190%;
-    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.22) 0deg 4deg, rgba(255,255,255,0) 4deg 13deg);
-    animation: sunSpin 26s linear infinite; pointer-events: none;
+  .sCat:active, .itemCard:active { transform: translateY(2px); }
+  .cardName {
+    display: flex; align-items: center; justify-content: center; min-height: 30px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.12;
+    text-transform: uppercase; color: #7d4a1c; text-shadow: 0 1px 0 rgba(255,255,255,0.75);
   }
-  @keyframes sunSpin { to { transform: rotate(360deg); } }
-  .sCat .art {
-    position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%;
-    display: flex; align-items: center; justify-content: center; padding: 6px 8px 30px;
+  .cardRule {
+    height: 1.5px; margin: 4px 2px; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(150,105,45,0), rgba(150,105,45,0.42), rgba(150,105,45,0));
   }
-  .sCat .art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(4,30,60,0.45)); }
-  .sCat .art .artFallback svg { width: 54px; height: 54px; }
-  .sCat .ribbon {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 27px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; color: #402600;
-    background: linear-gradient(180deg, #fff0b4 0%, #ffd45e 40%, #eea41c 78%, #cf8506 100%);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), inset 0 -2px 0 rgba(140,80,0,0.28), 0 -2px 6px rgba(0,0,0,0.22);
+  .sCat .art, .itemCard .icArt {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1px;
+  }
+  .sCat .art img, .itemCard .icArt img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    filter: drop-shadow(0 5px 6px rgba(60,35,10,0.32));
+  }
+  .sCat .art .artFallback svg, .itemCard .icArt .artFallback svg { width: 58px; height: 58px; }
+  .cardFoot {
+    min-height: 13px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.6px;
+    text-transform: uppercase; color: #9a7442;
+  }
+  .itemCard .icOwn { padding: 1px 0 0; font-size: 9.5px; font-weight: 700; letter-spacing: 0.3px; color: #9a7442; }
+  .itemCard .icBuy {
+    margin: 5px 0 0; height: 30px; border-radius: 10px; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 13px; font-weight: 800; color: #4a2c00; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff2bd 0%, #ffd45e 44%, #eea41c 100%);
+    border: 2px solid #fff8d8;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 #b67306;
     text-shadow: 0 1px 0 rgba(255,255,255,0.55);
   }
-  .itemGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start; }
-  .itemCard {
-    position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 13px;
-    background: linear-gradient(180deg, #f4fcff 0%, #d6efff 62%, #bde3fb 100%);
-    border: 2px solid #ffffff;
-    box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #8fbfdd, 0 6px 12px rgba(4,24,50,0.26);
+  .itemCard .icBuy:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 1px 0 #b67306; }
+  .itemCard .icBuy svg { width: 15px; height: 15px; }
+  .itemCard .icLock {
+    margin: 5px 0 0; padding: 6px 0 7px; border-radius: 10px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.7px; line-height: 1.25;
+    text-transform: uppercase; color: #b4541e; background: rgba(180,120,60,0.14);
   }
-  .itemCard .icArt {
-    height: 66px; display: flex; align-items: center; justify-content: center; padding: 3px;
-    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e2f6ff 55%, #c2e6fb 100%);
+  .itemCard .icMax {
+    margin: 5px 0 0; padding: 6px 0 7px; border-radius: 10px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.7px;
+    text-transform: uppercase; color: #7d4a1c; background: rgba(180,140,60,0.18);
   }
-  .itemCard .icArt img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(6,32,64,0.35)); }
-  .itemCard .icArt .artFallback svg { width: 40px; height: 40px; }
-  .itemCard .icName { padding: 4px 6px 0; font-size: 11.5px; font-weight: 800; line-height: 1.15; color: #143563; }
-  .itemCard .icOwn { padding: 1px 6px 0; font-size: 9.5px; font-weight: 700; color: #527191; letter-spacing: 0.2px; }
-  .itemCard .icBuy {
-    margin: 5px 5px 5px; height: 27px; border-radius: 9px; cursor: pointer; font-family: inherit;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    font-size: 11.5px; font-weight: 800; color: #402600;
-    background: linear-gradient(180deg, #fff0b4 0%, #ffd45e 45%, #eea41c 100%);
-    border: 1.5px solid #fff6cf; box-shadow: 0 2px 0 #b67306;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
-  }
-  .itemCard .icBuy:active { transform: translateY(2px); box-shadow: 0 0 0 #b67306; }
-  .itemCard .icBuy svg { width: 13px; height: 13px; }
-  .itemCard.locked .icArt { filter: grayscale(0.55) brightness(0.94); }
-  .itemCard.locked .icName { color: #4a6a8c; }
-  .itemCard .icBuy:disabled { cursor: default; color: #4a5f74; background: linear-gradient(180deg, #e2edf6, #c3d5e4 60%, #a8bfd2); border-color: #f0f8ff; box-shadow: 0 2px 0 #7d97ab; text-shadow: none; }
-  .itemCard.maxed .icBuy:disabled { color: #7a4a00; background: linear-gradient(180deg, #ffe7a8, #f0c368 60%, #d9a63f); box-shadow: 0 2px 0 #a3771f; }
-  .itemDiv {
-    grid-column: 1 / -1; margin: 4px 0 0; padding: 3px 2px; font-size: 10.5px; font-weight: 800;
-    letter-spacing: 1.1px; text-transform: uppercase; color: #cfeaff; text-shadow: 0 1px 0 rgba(8,40,80,0.6);
-  }
+  .itemCard.locked .icArt { opacity: 0.92; }
   .shopFoot {
     flex: none; height: 38px; display: flex; align-items: center; justify-content: center; gap: 16px;
     background: linear-gradient(180deg, #17558f 0%, #0d3a6c 100%);
@@ -1331,7 +1327,8 @@
     .cBtn svg { width: 19px; height: 19px; }
     .shopHead { height: 38px; }
     .shopHead h2 { font-size: 15.5px; }
-    .sCat .ribbon { height: 24px; font-size: 11.5px; }
+    .cardName { font-size: 11.5px; min-height: 26px; }
+    .sCat, .itemCard { width: clamp(132px, 21vw, 168px); }
     .shopFoot { height: 34px; gap: 12px; }
     .sfItem { font-size: 12px; }
   }
@@ -7463,12 +7460,12 @@ const TABS = {
    SHOP — Clash-style 3x2 category grid built on real 3D thumbnails
    ===================================================================== */
 const SHOP_CARDS = [
-  { id: 'eggs', name: 'Eggs', art: 'cat:eggs' },
-  { id: 'garden', name: 'Garden', art: 'cat:garden' },
-  { id: 'buildings', name: 'Buildings', art: 'cat:buildings' },
-  { id: 'toys', name: 'Toys', art: 'cat:toys' },
-  { id: 'decor', name: 'Decor', art: 'cat:decor' },
-  { id: 'tools', name: 'Tools & Treats', art: 'cat:tools' },
+  { id: 'eggs', name: 'Eggs', art: 'cat:eggs', sub: 'Hatch a new Chao' },
+  { id: 'garden', name: 'Garden', art: 'cat:garden', sub: 'Plots & patches' },
+  { id: 'buildings', name: 'Buildings', art: 'cat:buildings', sub: 'Stands & cottages' },
+  { id: 'toys', name: 'Toys', art: 'cat:toys', sub: 'Playthings' },
+  { id: 'decor', name: 'Decor', art: 'cat:decor', sub: 'Lawn decorations' },
+  { id: 'tools', name: 'Tools & Treats', art: 'cat:tools', sub: 'Drives & fruit' },
 ];
 const SHOP_GROUPS = {
   garden: ['gardenPlot', 'berryPatch', 'goldBerryPatch'],
@@ -7521,19 +7518,22 @@ function shopThumb(key, fallback) {
   if (url) return `<img src="${url}" alt="">`;
   return `<span class="artFallback">${fallback ? fallback() : ''}</span>`;
 }
+const SHOP_RING = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#8a5a12" stroke-width="5.4"/><circle cx="16" cy="16" r="11" fill="none" stroke="#ffd34d" stroke-width="3"/></svg>';
 function shopItemCard(it) {
   const locked = save.lv < it.lv;
   const maxed = !!it.full;
-  let label;
-  if (locked) label = 'LV ' + it.lv;
-  else if (maxed) label = it.id.indexOf('egg:') === 0 ? 'NEST FULL' : 'MAX OWNED';
-  else label = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#b67306" stroke-width="5"/></svg>${it.cost}`;
-  const own = it.own.max == null ? `Owned: ${it.own.n}` : `Owned: ${it.own.n} / ${it.own.max}`;
+  let foot;
+  if (locked) foot = `<span class="icLock">LV ${it.lv} required</span>`;
+  else if (maxed) foot = `<span class="icMax">${it.id.indexOf('egg:') === 0 ? 'Nest full' : 'Max owned'}</span>`;
+  else foot = `<button class="icBuy" data-shopbuy="${it.id}">${SHOP_RING}${it.cost}</button>`;
+  const own = it.own.max == null ? `Owned ${it.own.n}` : `Owned ${it.own.n} / ${it.own.max}`;
   return `<div class="itemCard${locked ? ' locked' : ''}${maxed ? ' maxed' : ''}">
+    <span class="cardName">${it.name}</span>
+    <span class="cardRule"></span>
     <span class="icArt">${shopThumb(it.art, it.fallback)}</span>
-    <b class="icName">${it.name}</b>
+    <span class="cardRule"></span>
     <span class="icOwn">${own}</span>
-    <button class="icBuy" data-shopbuy="${it.id}"${locked || maxed ? ' disabled' : ''}>${label}</button>
+    ${foot}
   </div>`;
 }
 function updateShopFoot() {
@@ -7551,16 +7551,18 @@ function renderShop() {
   $('shopBackBtn').style.display = shopView ? 'flex' : 'none';
   if (!shopView) {
     $('shopTitle').textContent = 'SHOP';
-    body.innerHTML = `<div class="shopGrid">${SHOP_CARDS.map((c) => `<button class="sCat" data-shopcat="${c.id}"><span class="art">${shopThumb(c.art, SHOP_FALLBACK[c.id])}</span><span class="ribbon">${c.name}</span></button>`).join('')}</div>`;
+    body.innerHTML = `<div class="shopRail">${SHOP_CARDS.map((c) => `<button class="sCat" data-shopcat="${c.id}"><span class="cardName">${c.name}</span><span class="cardRule"></span><span class="art">${shopThumb(c.art, SHOP_FALLBACK[c.id])}</span><span class="cardRule"></span><span class="cardFoot">${c.sub || ''}</span></button>`).join('')}</div>`;
   } else {
     const card = SHOP_CARDS.find((c) => c.id === shopView) || SHOP_CARDS[0];
     $('shopTitle').textContent = card.name.toUpperCase();
     const items = shopItemsOf(shopView);
     const open = items.filter((i) => save.lv >= i.lv);
     const locked = items.filter((i) => save.lv < i.lv).sort((a, b) => a.lv - b.lv);
-    body.innerHTML = `<div class="itemGrid">${open.map(shopItemCard).join('')}${locked.length ? `<div class="itemDiv">Unlocks later</div>${locked.map(shopItemCard).join('')}` : ''}</div>`;
+    body.innerHTML = `<div class="shopRail">${open.map(shopItemCard).join('')}${locked.map(shopItemCard).join('')}</div>`;
   }
   body.scrollTop = 0;
+  const rail = body.querySelector('.shopRail');
+  if (rail) rail.scrollLeft = 0;
   updateShopFoot();
 }
 function openShop(cat) {
