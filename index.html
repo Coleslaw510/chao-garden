@@ -7026,7 +7026,8 @@ function spawnBuilding(data) {
   if (sb) {
     const f = fpOf(data.type);
     /* A tight feathered ellipse on the grass, then the billboard standing in its centre.
-       The PNG is cropped to its painted bounds, so the quad's bottom edge is the base. */
+       The PNG is cropped to its painted bounds, so the quad's bottom edge is the base -
+       which is why the sprite pivots on that edge and not on its middle. */
     const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
     cs.scale.set(f.w * TILE * 0.5, 1, f.h * TILE * 0.38);
     cs.position.y = 0.03;
@@ -7038,13 +7039,18 @@ function spawnBuilding(data) {
       transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
     }));
     sp.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
-    sp.center.set(0.5, 0.5);           // tight crop: the art's base is the quad's base
+    /* Bottom-centre pivot. With a centred pivot the quad hangs half its height below
+       y = 0 and the grass swallows the lower storey; anchoring the quad's own bottom
+       edge on the ground puts the painted base exactly on the grass. The anchor point
+       never moves when the facing changes, so all five angles stay planted. */
+    sp.center.set(0.5, 0);
     sp.position.y = 0.035;
     sp.renderOrder = 4;                // over the shadow and the highlight ring
     g.add(sp);
     spriteMesh = sp;
     // invisible box matching the exact footprint: taps, long-press Move and the
-    // green/red pads all resolve against this, so picking behaves identically
+    // green/red pads all resolve against this, so picking behaves identically.
+    // It covers the lower 3/4; the billboard quad above it picks up roof taps.
     const hh = Math.max(6, spriteH(data.type) * 0.75);
     const hb = new THREE.Mesh(new THREE.BoxGeometry(f.w * TILE, hh, f.h * TILE), PROP_HIT_MAT);
     hb.position.y = hh / 2;
