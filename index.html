@@ -407,6 +407,9 @@
   .ab.danger { color: #b8352f; box-shadow: inset 0 0 0 1px rgba(225,140,135,.65); }
   .ab.danger:active { background: rgba(255,240,238,.95); }
   .ab[disabled] { opacity: .55; }
+  #abRot .icFlip { display: none; }
+  #abRot.flipmode .icTurn { display: none; }
+  #abRot.flipmode .icFlip { display: block; }
 
   /* ---------- Move mode bar ---------- */
   #moveBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; width: min(352px, 93vw); display: none; }
@@ -418,6 +421,10 @@
   .mb svg { width: 24px; height: 24px; }
   .mb.ok { background: linear-gradient(180deg, #63e08a, #22a854); box-shadow: 0 4px 12px rgba(30,160,80,.45); }
   .mb.no { background: linear-gradient(180deg, #ff8a8a, #dc3f4f); box-shadow: 0 4px 12px rgba(190,50,60,.4); }
+  .mbFlip { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: linear-gradient(180deg, #ffffff, #dcecff); box-shadow: inset 0 0 0 1.5px rgba(120,175,230,.8), 0 3px 9px rgba(30,90,160,.22); }
+  .mbFlip svg { width: 22px; height: 22px; }
+  .mbFlip:active { transform: scale(.94); }
+  .mbFlip.hide { display: none; }
   .mb:active { transform: scale(.93); }
   #placeCtl { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 7; display: none; gap: 13px; }
   #placeCtl.show { display: flex; }
@@ -1958,13 +1965,14 @@
   <div class="abRow">
     <button class="ab" data-ab="move"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><em>Move</em></button>
     <button class="ab primary" data-ab="act" id="abAct"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg><em id="abActLabel">Train</em></button>
-    <button class="ab" data-ab="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><em>Turn</em></button>
+    <button class="ab" data-ab="rot" id="abRot"><svg class="icTurn" viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><svg class="icFlip" viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v17.2"/><path d="M9 8.2 4.4 12 9 15.8z"/><path d="M15 8.2 19.6 12 15 15.8z"/></svg><em id="abRotLabel">Turn</em></button>
     <button class="ab danger hide" data-ab="del" id="abDel"><svg viewBox="0 0 24 24" fill="none" stroke="#b8352f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.4h5V7"/><path d="M6.6 7l1.1 13.1h8.6L17.4 7"/><path d="M10.4 10.6v6.2M13.6 10.6v6.2"/></svg><em>Remove</em></button>
   </div>
 </div>
 
 <div id="moveBar">
   <div class="mbInfo"><b id="mbName">Toy Box</b><span id="mbHint">Drag the object or its pad</span></div>
+  <button class="mbFlip hide" id="mbFlip" aria-label="Flip building left or right"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6bb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v17.2"/><path d="M9 8.2 4.4 12 9 15.8z"/><path d="M15 8.2 19.6 12 15 15.8z"/></svg></button>
 </div>
 
 <div id="placeCtl">
@@ -5249,10 +5257,14 @@ const TORNADO = (() => {
 }
 
 /* =====================================================================
-   CAMERA RIG — Dragon City style pan / pinch-zoom / twist-rotate
+   CAMERA RIG — Township style: pan and pinch-zoom only, the angle never moves
    ===================================================================== */
 const MIN_D = 22, MAX_D = 340, MIN_P = 0.42, MAX_P = 1.12;
-const HOME = { x: 0, z: 1, yaw: 0, pitch: 0.66 };
+/* The view angle is locked. LOCK_PITCH is the same isometric tilt the illustrated
+   building sprites were painted from, so the billboards always sit square to the
+   camera. Orbit, twist and right-drag rotation are all disabled below. */
+const LOCK_YAW = 0, LOCK_PITCH = 0.66;
+const HOME = { x: 0, z: 1, yaw: LOCK_YAW, pitch: LOCK_PITCH };
 function fitDistance() {
   const aspect = window.innerWidth / window.innerHeight;
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
@@ -5267,12 +5279,12 @@ const goal = { ...rig };
 const vel = { x: 0, z: 0 };
 let flying = null;
 function resetCamera() { Object.assign(goal, { x: HOME.x, z: HOME.z, d: fitDistance(), yaw: HOME.yaw, pitch: HOME.pitch }); vel.x = vel.z = 0; }
-function flyTo(x, z, d, yaw = goal.yaw) { Object.assign(goal, { x, z, d, yaw }); vel.x = vel.z = 0; }
+function flyTo(x, z, d) { Object.assign(goal, { x, z, d }); vel.x = vel.z = 0; }
 function clampGoal() {
   const ex = goal.x / 168, ez = (goal.z + 2) / 112, k = Math.hypot(ex, ez);
   if (k > 1) { goal.x /= k; goal.z = (goal.z + 2) / k - 2; }
   goal.d = clamp(goal.d, MIN_D, MAX_D);
-  goal.pitch = clamp(goal.pitch, MIN_P, MAX_P);
+  goal.yaw = LOCK_YAW; goal.pitch = LOCK_PITCH;   // the view angle is pinned
 }
 function applyCamera(dt) {
   const k = 1 - Math.exp(-dt * 9);
@@ -5283,9 +5295,7 @@ function applyCamera(dt) {
   clampGoal();
   for (const key of ['x', 'z', 'd', 'pitch']) rig[key] += (goal[key] - rig[key]) * k;
   let dy = goal.yaw - rig.yaw; rig.yaw += dy * k;
-  // zooming in lowers the camera slightly for a more intimate view
-  const zf = (rig.d - MIN_D) / (MAX_D - MIN_D);
-  const pitch = rig.pitch - (1 - zf) * 0.12;
+  const pitch = LOCK_PITCH;          // zooming never tilts the view either
   const ty = B + 1;
   camera.position.set(
     rig.x + rig.d * Math.cos(pitch) * Math.sin(rig.yaw),
@@ -5325,11 +5335,11 @@ canvas.addEventListener('pointerdown', (e) => {
   vel.x = vel.z = 0;
   if (activePointers.size === 1) {
     tapCandidate = { x: e.clientX, y: e.clientY, t: performance.now() };
-    gesture = { mode: (e.button === 2 || e.ctrlKey || e.shiftKey) && e.pointerType === 'mouse' ? 'rotate' : 'pan', lx: e.clientX, ly: e.clientY, lt: performance.now() };
+    gesture = { mode: 'pan', lx: e.clientX, ly: e.clientY, lt: performance.now() };
   } else if (activePointers.size === 2) {
     tapCandidate = null;
     const f = twoFinger();
-    gesture = { mode: 'pinch', start: f, span0: f.span, d0: goal.d, yaw0: goal.yaw, pitch0: goal.pitch, lcx: f.cx, lcy: f.cy, lastSpan: f.span, lastAng: f.ang, twist: 0 };
+    gesture = { mode: 'pinch', span0: f.span, d0: goal.d, lcx: f.cx, lcy: f.cy };
   }
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -5344,30 +5354,11 @@ canvas.addEventListener('pointermove', (e) => {
     const dtp = Math.max(8, now - gesture.lt) / 1000;
     vel.x = lerp(vel.x, mx / dtp, 0.4); vel.z = lerp(vel.z, mz / dtp, 0.4);
     gesture.lx = e.clientX; gesture.ly = e.clientY; gesture.lt = now;
-  } else if (gesture.mode === 'rotate') {
-    goal.yaw -= (e.clientX - gesture.lx) * 0.006;
-    goal.pitch += (e.clientY - gesture.ly) * 0.004;
-    gesture.lx = e.clientX; gesture.ly = e.clientY;
   } else if (gesture.mode === 'pinch' && activePointers.size === 2) {
     const f = twoFinger();
-    // pure zoom: the camera distance tracks the finger span and nothing else
+    // pure zoom: the camera distance tracks the finger span and nothing else.
+    // a two-finger twist no longer turns the world — the angle is locked.
     goal.d = clamp(gesture.d0 * gesture.span0 / Math.max(20, f.span), MIN_D, MAX_D);
-    const spanRatio = Math.abs(f.span - gesture.lastSpan) / Math.max(24, gesture.lastSpan);
-    gesture.lastSpan = f.span;
-    let da = f.ang - gesture.lastAng;
-    da = Math.atan2(Math.sin(da), Math.cos(da));
-    gesture.lastAng = f.ang;
-    if (spanRatio > 0.012) {
-      // a real pinch is in progress — drop any twist it dragged along with it
-      gesture.twist = 0; gesture.yaw0 = goal.yaw;
-    } else {
-      gesture.twist += da;
-      const TWIST_DEADZONE = 0.314;   // ~18 degrees of slop before the world turns
-      if (Math.abs(gesture.twist) > TWIST_DEADZONE) {
-        const past = gesture.twist - Math.sign(gesture.twist) * TWIST_DEADZONE;
-        goal.yaw = gesture.yaw0 + past * 0.9;
-      }
-    }
     panBy(f.cx - gesture.lcx, f.cy - gesture.lcy);
     gesture.lcx = f.cx; gesture.lcy = f.cy;
   }
@@ -6961,14 +6952,14 @@ function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
    anchor in UV space (cy = 1 - the artwork's own bottom padding, so the painted base
    sits exactly on y = 0 instead of floating on its transparent margin). */
 const SPRITE_BUILDINGS = {
-  pantry:        { png: 'assets/buildings/pantry.png',        size: 20.49, cx: 0.495, cy: 0.092, shX: 6.4, shZ: 5.0 },
-  chaoCottage:   { png: 'assets/buildings/chao-house.png',    size: 16.04, cx: 0.500, cy: 0.131, shX: 5.0, shZ: 4.0 },
-  chaoBakery:    { png: 'assets/buildings/bakery.png',        size: 14.95, cx: 0.495, cy: 0.092, shX: 4.7, shZ: 3.4 },
-  toyWorkshop:   { png: 'assets/buildings/toy-workshop.png',  size: 15.33, cx: 0.508, cy: 0.098, shX: 4.8, shZ: 3.4 },
-  jamHut:        { png: 'assets/buildings/jam-hut.png',       size: 13.40, cx: 0.522, cy: 0.122, shX: 3.4, shZ: 2.7 },
-  juiceStand:    { png: 'assets/buildings/juice-stand.png',   size: 14.19, cx: 0.521, cy: 0.135, shX: 3.6, shZ: 2.8 },
-  gelatoCart:    { png: 'assets/buildings/gelato-cart.png',   size: 13.63, cx: 0.527, cy: 0.135, shX: 3.5, shZ: 2.7 },
-  orderBoard:    { png: 'assets/buildings/order-board.png',   size: 6.96,  cx: 0.500, cy: 0.122, shX: 1.7, shZ: 1.3 },
+  pantry:        { png: 'assets/buildings/pantry.png',        size: 20.49, cx: 0.495, cy: 0.092 },
+  chaoCottage:   { png: 'assets/buildings/chao-house.png',    size: 16.04, cx: 0.500, cy: 0.131 },
+  chaoBakery:    { png: 'assets/buildings/bakery.png',        size: 14.95, cx: 0.495, cy: 0.092 },
+  toyWorkshop:   { png: 'assets/buildings/toy-workshop.png',  size: 15.33, cx: 0.508, cy: 0.098 },
+  jamHut:        { png: 'assets/buildings/jam-hut.png',       size: 13.40, cx: 0.522, cy: 0.122 },
+  juiceStand:    { png: 'assets/buildings/juice-stand.png',   size: 14.19, cx: 0.521, cy: 0.135 },
+  gelatoCart:    { png: 'assets/buildings/gelato-cart.png',   size: 13.63, cx: 0.527, cy: 0.135 },
+  orderBoard:    { png: 'assets/buildings/order-board.png',   size: 6.96,  cx: 0.500, cy: 0.122 },
 };
 function isSpriteBuilding(type) { return !!SPRITE_BUILDINGS[type]; }
 const SPRITE_TEX = new Map();
@@ -6981,39 +6972,104 @@ function spriteTexFor(type) {
   SPRITE_TEX.set(type, t);
   return t;
 }
+/* Mirror cache: one flipped clone per type, sharing the same GPU upload as the original. */
+const SPRITE_FLIP_TEX = new Map();
+function flipTexFor(type) {
+  let t = SPRITE_FLIP_TEX.get(type);
+  if (t) return t;
+  t = spriteTexFor(type).clone();
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+  t.repeat.x = -1; t.offset.x = 1;     // u -> 1 - u
+  t.needsUpdate = true;
+  SPRITE_FLIP_TEX.set(type, t);
+  return t;
+}
 /* soft dark-green contact shadow so the billboards feel planted in the grass */
 const CONTACT_TEX = (() => {
   const c = makeCanvas(128, 128), g = c.getContext('2d');
   const gr = g.createRadialGradient(64, 64, 3, 64, 64, 63);
-  gr.addColorStop(0, 'rgba(24,58,30,0.58)');
-  gr.addColorStop(0.52, 'rgba(24,58,30,0.30)');
-  gr.addColorStop(1, 'rgba(24,58,30,0)');
+  gr.addColorStop(0, 'rgba(34,26,14,0.50)');
+  gr.addColorStop(0.52, 'rgba(34,26,14,0.26)');
+  gr.addColorStop(1, 'rgba(34,26,14,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   return toTex(c, false);
 })();
 const CONTACT_GEO = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
-const CONTACT_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, depthWrite: false });
+const CONTACT_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, depthWrite: false,
+  polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+/* Packed-dirt base pad, drawn from the same palette as the island's paths (dirtTex) so a
+   sprite building sits on a believable patch of ground instead of on bare grass. */
+const PAD_GEO = new THREE.PlaneGeometry(1, 1);
+const PAD_TEX = (() => {
+  const S = 256, c = makeCanvas(S, S), g = c.getContext('2d');
+  const round = (x, y, w, h, rad) => {
+    g.beginPath(); g.moveTo(x + rad, y);
+    g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad);
+    g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath();
+  };
+  g.clearRect(0, 0, S, S);
+  round(5, 5, S - 10, S - 10, 54);
+  g.fillStyle = 'rgba(213,174,116,0.96)'; g.fill();
+  g.save(); g.clip();
+  for (let k = 0; k < 26; k++) {
+    const x = Math.random() * S, y = Math.random() * S, rad = 12 + Math.random() * 34;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(236,204,150,0.5)' : 'rgba(176,132,84,0.34)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  const pebbles = ['#c49a62', '#e8c992', '#b08656', '#f0d6a6'];
+  for (let k = 0; k < 260; k++) {
+    g.fillStyle = pebbles[(Math.random() * pebbles.length) | 0];
+    g.globalAlpha = 0.3 + Math.random() * 0.42;
+    g.beginPath();
+    g.ellipse(Math.random() * S, Math.random() * S, 1 + Math.random() * 2.2, 1 + Math.random() * 1.6, Math.random() * 3, 0, 6.3);
+    g.fill();
+  }
+  g.globalAlpha = 1; g.restore();
+  round(8, 8, S - 16, S - 16, 51);
+  g.strokeStyle = 'rgba(122,86,50,0.26)'; g.lineWidth = 5; g.stroke();
+  return toTex(c, false);
+})();
+const PAD_MAT = new THREE.MeshBasicMaterial({ map: PAD_TEX, transparent: true, depthWrite: false,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
   if (def.farm && !data.fruitReadyAt) data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   const g = new THREE.Group();
   const sb = SPRITE_BUILDINGS[data.type];
+  let spriteMesh = null;
   if (sb) {
+    const f = fpOf(data.type);
+    /* Grounding, bottom up: a packed-dirt pad the size of the footprint, then a soft
+       contact shadow that pools at the base and spills a few centimetres onto the grass,
+       then the billboard whose *painted* bottom edge (not the quad's) rests on the pad. */
+    const padW = Math.max(2.6, f.w * TILE - 0.4), padH = Math.max(2.6, f.h * TILE - 0.4);
+    const pad = new THREE.Mesh(PAD_GEO, PAD_MAT);
+    pad.rotation.x = -Math.PI / 2;
+    pad.scale.set(padW, padH, 1);
+    pad.position.y = 0.035;
+    pad.renderOrder = 1;
+    g.add(pad);
+    const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
+    cs.scale.set(padW * 0.58, 1, padH * 0.58);
+    cs.position.y = 0.05;
+    cs.renderOrder = 2;
+    g.add(cs);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: spriteTexFor(data.type), transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
+      map: data.flip ? flipTexFor(data.type) : spriteTexFor(data.type),
+      transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
     }));
     sp.scale.set(sb.size, sb.size, 1);
-    sp.center.set(sb.cx, sb.cy);          // painted base lands on y = 0
-    sp.position.y = 0.02;
-    sp.renderOrder = 2;
+    sp.center.set(data.flip ? 1 - sb.cx : sb.cx, sb.cy);   // true painted base sits on the pad
+    sp.position.y = 0.06;
+    sp.renderOrder = 4;               // above the pad, the shadow and the highlight ring
     g.add(sp);
-    const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
-    cs.scale.set(sb.shX, 1, sb.shZ); cs.position.y = 0.03; cs.renderOrder = 1;
-    g.add(cs);
+    spriteMesh = sp;
     // invisible box matching the exact footprint: taps, long-press Move and the
     // green/red pads all resolve against this, so picking behaves identically
-    const f = fpOf(data.type), hh = Math.max(6, sb.size * 0.5);
+    const hh = Math.max(6, sb.size * 0.5);
     const hb = new THREE.Mesh(new THREE.BoxGeometry(f.w * TILE, hh, f.h * TILE), PROP_HIT_MAT);
     hb.position.y = hh / 2;
     g.add(hb);
@@ -7043,9 +7099,30 @@ function spawnBuilding(data) {
   g.traverse((o) => { o.userData.building = data; });
   if (!sb) addOutline(g, 0.026);          // sprites get no inverted-hull outline
   buildingGroup.add(g);
-  const view = { group: g, ring, outline, data, hlUntil: 0, bounce: 0 };
+  const view = { group: g, ring, outline, data, sprite: spriteMesh, hlUntil: 0, bounce: 0 };
   buildingViews.set(data.id, view);
   return view;
+}
+/* Flip a billboard left <-> right. The mirrored texture is a shared clone per type, and
+   the sprite anchor mirrors with it so the art pivots around its own painted centre. */
+function setBuildingFlip(data, on) {
+  if (!data || !isSpriteBuilding(data.type)) return;
+  data.flip = !!on;
+  const sb = SPRITE_BUILDINGS[data.type];
+  const v = buildingViews.get(data.id);
+  if (v && v.sprite) {
+    v.sprite.material.map = data.flip ? flipTexFor(data.type) : spriteTexFor(data.type);
+    v.sprite.center.set(data.flip ? 1 - sb.cx : sb.cx, sb.cy);
+  }
+  persist();
+}
+function flipBuilding(data) {
+  if (!data || !isSpriteBuilding(data.type)) return;
+  setBuildingFlip(data, !data.flip);
+  const v = buildingViews.get(data.id);
+  if (v) v.bounce = performance.now();
+  sfx('move');
+  toast(`${BUILDING_DEFS[data.type].name} flipped`);
 }
 function showViewHighlight(v, on, color) {
   if (!v) return;
@@ -7483,6 +7560,13 @@ function refreshActBar(data) {
     : def.gold ? 'Gold berries' : def.decor ? (def.comfort ? `Comfort +${def.comfort}%` : 'Decoration') : 'Berries';
   $('abActLabel').textContent = actPrimaryLabel(data);
   $('abDel').classList.toggle('hide', !def.decor);
+  /* illustrated buildings flip instead of turning: same button, mirror icon */
+  const rb = $('abRot'), flipMode = isSpriteBuilding(data.type);
+  if (rb) {
+    rb.classList.toggle('flipmode', flipMode);
+    const rl = $('abRotLabel');
+    if (rl) rl.textContent = flipMode ? 'Flip' : 'Turn';
+  }
 }
 function actPrimary(data) {
   if (!data) return;
@@ -7564,6 +7648,8 @@ $('actBar').addEventListener('click', (e) => {
   if (k === 'move') { startMove(actBuilding); return; }
   if (k === 'del') { askRemoveDecor(actBuilding); return; }
   if (k === 'rot') {
+    if (isSpriteBuilding(actBuilding.type)) { flipBuilding(actBuilding); return; }
+    // true 3D props and decorations still turn on the spot
     const v = buildingViews.get(actBuilding.id);
     actBuilding.rot = (actBuilding.rot || 0) + Math.PI / 4;
     if (v) v.group.rotation.y = actBuilding.rot;
@@ -7824,12 +7910,19 @@ function startMove(data, opts) {
   $('moveBar').classList.add('show');
   $('placeCtl').classList.add('show');
   $('mbName').textContent = BUILDING_DEFS[data.type].name;
+  const fb = $('mbFlip');
+  if (fb) fb.classList.toggle('hide', !isSpriteBuilding(data.type));
   const hint = $('mbHint');
   if (hint) hint.textContent = moveMode.fresh
     ? 'New buy — drag it onto a green pad · Cancel refunds the rings'
     : 'Drag the object or its pad · pinch to zoom';
   updatePlaceCtl();
 }
+$('mbFlip').addEventListener('click', () => {
+  if (!moveMode || !isSpriteBuilding(moveMode.data.type)) return;
+  setBuildingFlip(moveMode.data, !moveMode.data.flip);
+  sfx('move');
+});
 function grabOffset(sx, sy) {
   if (!moveMode) return { dx: 0, dz: 0 };
   const d = moveMode.data;
