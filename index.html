@@ -407,9 +407,7 @@
   .ab.danger { color: #b8352f; box-shadow: inset 0 0 0 1px rgba(225,140,135,.65); }
   .ab.danger:active { background: rgba(255,240,238,.95); }
   .ab[disabled] { opacity: .55; }
-  #abRot .icFlip { display: none; }
-  #abRot.flipmode .icTurn { display: none; }
-  #abRot.flipmode .icFlip { display: block; }
+  /* pass 18: the turn button is the facing button for illustrated buildings too */
 
   /* ---------- Move mode bar ---------- */
   #moveBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; width: min(352px, 93vw); display: none; }
@@ -421,10 +419,10 @@
   .mb svg { width: 24px; height: 24px; }
   .mb.ok { background: linear-gradient(180deg, #63e08a, #22a854); box-shadow: 0 4px 12px rgba(30,160,80,.45); }
   .mb.no { background: linear-gradient(180deg, #ff8a8a, #dc3f4f); box-shadow: 0 4px 12px rgba(190,50,60,.4); }
-  .mbFlip { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: linear-gradient(180deg, #ffffff, #dcecff); box-shadow: inset 0 0 0 1.5px rgba(120,175,230,.8), 0 3px 9px rgba(30,90,160,.22); }
-  .mbFlip svg { width: 22px; height: 22px; }
-  .mbFlip:active { transform: scale(.94); }
-  .mbFlip.hide { display: none; }
+  .mbRot { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: linear-gradient(180deg, #ffffff, #dcecff); box-shadow: inset 0 0 0 1.5px rgba(120,175,230,.8), 0 3px 9px rgba(30,90,160,.22); }
+  .mbRot svg { width: 22px; height: 22px; }
+  .mbRot:active { transform: scale(.94); }
+  .mbRot.hide { display: none; }
   .mb:active { transform: scale(.93); }
   #placeCtl { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 7; display: none; gap: 13px; }
   #placeCtl.show { display: flex; }
@@ -1965,14 +1963,14 @@
   <div class="abRow">
     <button class="ab" data-ab="move"><svg viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><em>Move</em></button>
     <button class="ab primary" data-ab="act" id="abAct"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg><em id="abActLabel">Train</em></button>
-    <button class="ab" data-ab="rot" id="abRot"><svg class="icTurn" viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><svg class="icFlip" viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v17.2"/><path d="M9 8.2 4.4 12 9 15.8z"/><path d="M15 8.2 19.6 12 15 15.8z"/></svg><em id="abRotLabel">Turn</em></button>
+    <button class="ab" data-ab="rot" id="abRot"><svg class="icTurn" viewBox="0 0 24 24" fill="none" stroke="#33507a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg><em id="abRotLabel">Turn</em></button>
     <button class="ab danger hide" data-ab="del" id="abDel"><svg viewBox="0 0 24 24" fill="none" stroke="#b8352f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.4h5V7"/><path d="M6.6 7l1.1 13.1h8.6L17.4 7"/><path d="M10.4 10.6v6.2M13.6 10.6v6.2"/></svg><em>Remove</em></button>
   </div>
 </div>
 
 <div id="moveBar">
   <div class="mbInfo"><b id="mbName">Toy Box</b><span id="mbHint">Drag the object or its pad</span></div>
-  <button class="mbFlip hide" id="mbFlip" aria-label="Flip building left or right"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6bb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v17.2"/><path d="M9 8.2 4.4 12 9 15.8z"/><path d="M15 8.2 19.6 12 15 15.8z"/></svg></button>
+  <button class="mbRot hide" id="mbRot" aria-label="Rotate building"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6bb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.6 5.9"/><path d="M20 5v6h-6"/></svg></button>
 </div>
 
 <div id="placeCtl">
@@ -3993,6 +3991,12 @@ function sanitizeBuildings() {
       changed = true;
       continue;
     }
+    /* pass 18: the single flipped boolean became a five-state facing */
+    if (typeof b.face !== 'number' || !(b.face >= 0 && b.face < 5)) {
+      b.face = b.flip ? 3 : 0;            // old mirrored saves keep their mirrored look
+      changed = true;
+    }
+    if ('flip' in b) { delete b.flip; changed = true; }
     keep.push(b);
   }
   if (changed) {
@@ -6948,41 +6952,53 @@ const MODEL_SCALE = {
 function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
 
 /* ---------- 2.5D illustrated buildings ----------
-   Straight-on front elevations on transparent PNGs. Every file is cropped tight to its
-   painted bounds, so the texture's own bottom edge IS the building's base and the quad
-   is exactly the art: `w`/`h` are the world size of that art. Widths are capped near
-   each footprint so a wide awning never swallows the neighbour's tiles. */
+   Three painted angles per building: `front` (straight on), `diag` (three-quarter) and
+   `side` (profile). Every file is cropped tight to its painted bounds, so the texture's
+   own bottom edge IS the building's base and the quad is exactly the art. `h` is shared
+   by all three angles - a building must never change size when it turns - while the
+   width follows each painting's own aspect. */
 const SPRITE_BUILDINGS = {
-  pantry:        { png: 'assets/buildings/pantry.png',        w: 15.60, h: 14.25 },
-  chaoCottage:   { png: 'assets/buildings/chao-house.png',    w: 10.40, h: 11.60 },
-  chaoBakery:    { png: 'assets/buildings/bakery.png',        w: 11.40, h: 11.34 },
-  toyWorkshop:   { png: 'assets/buildings/toy-workshop.png',  w: 11.60, h: 10.38 },
-  jamHut:        { png: 'assets/buildings/jam-hut.png',       w:  9.60, h:  8.99 },
-  juiceStand:    { png: 'assets/buildings/juice-stand.png',   w: 10.40, h:  7.84 },
-  gelatoCart:    { png: 'assets/buildings/gelato-cart.png',   w:  8.00, h:  9.20 },
-  orderBoard:    { png: 'assets/buildings/order-board.png',   w:  5.47, h:  4.60 },
+  pantry:        { file: 'pantry',       h: 14.25, front: 15.60, diag: 13.48, side: 17.36 },
+  chaoCottage:   { file: 'chao-house',   h: 11.60, front: 10.40, diag: 11.76, side: 11.20 },
+  chaoBakery:    { file: 'bakery',       h: 11.34, front: 11.40, diag: 10.60, side: 11.59 },
+  toyWorkshop:   { file: 'toy-workshop', h: 10.38, front: 11.60, diag: 10.27, side: 11.59 },
+  jamHut:        { file: 'jam-hut',      h:  8.99, front:  9.60, diag:  7.73, side:  7.83 },
+  juiceStand:    { file: 'juice-stand',  h:  7.84, front: 10.40, diag:  6.83, side:  5.82 },
+  gelatoCart:    { file: 'gelato-cart',  h:  9.20, front:  8.00, diag:  8.16, side:  6.35 },
+  orderBoard:    { file: 'order-board',  h:  4.60, front:  5.47, diag:  3.69, side:  2.49 },
 };
 function isSpriteBuilding(type) { return !!SPRITE_BUILDINGS[type]; }
+function spriteH(type) { return SPRITE_BUILDINGS[type].h; }
+function spriteW(type, art) { return SPRITE_BUILDINGS[type][art] || SPRITE_BUILDINGS[type].front; }
+function spriteUrl(type, art) { return `assets/buildings/${SPRITE_BUILDINGS[type].file}-${art}.png`; }
+/* The five facing states, in rotate order. 0 is the default straight-on elevation. */
+const FACINGS = [
+  { art: 'front', flip: false },   // 0 facing the screen
+  { art: 'diag',  flip: false },   // 1 three-quarter, looking down-right
+  { art: 'side',  flip: false },   // 2 profile, looking right
+  { art: 'side',  flip: true  },   // 3 profile, looking left
+  { art: 'diag',  flip: true  },   // 4 three-quarter, looking down-left
+];
+const FACE_LABEL = ['Front', 'Angled right', 'Right', 'Left', 'Angled left'];
+function faceOf(data) {
+  const n = data && data.face;
+  return (typeof n === 'number' && n >= 0 && n < FACINGS.length) ? (n | 0) : 0;
+}
+/* One texture per (building, angle, mirror). Textures are fetched on first use, so a
+   garden that never rotates a building only ever downloads the front paintings. */
 const SPRITE_TEX = new Map();
-function spriteTexFor(type) {
-  let t = SPRITE_TEX.get(type);
+function spriteTex(type, art, flip) {
+  const key = type + ':' + art + (flip ? ':m' : '');
+  let t = SPRITE_TEX.get(key);
   if (t) return t;
-  t = new THREE.TextureLoader().load(SPRITE_BUILDINGS[type].png);
+  t = new THREE.TextureLoader().load(spriteUrl(type, art));
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  SPRITE_TEX.set(type, t);
-  return t;
-}
-/* Mirror cache: one flipped clone per type, sharing the same GPU upload as the original. */
-const SPRITE_FLIP_TEX = new Map();
-function flipTexFor(type) {
-  let t = SPRITE_FLIP_TEX.get(type);
-  if (t) return t;
-  t = spriteTexFor(type).clone();
-  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-  t.repeat.x = -1; t.offset.x = 1;     // u -> 1 - u
-  t.needsUpdate = true;
-  SPRITE_FLIP_TEX.set(type, t);
+  if (flip) {                          // u -> 1 - u, mirrored on the same upload
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+    t.repeat.x = -1; t.offset.x = 1;
+  }
+  SPRITE_TEX.set(key, t);
   return t;
 }
 /* One soft feathered ellipse per building, dark olive-charcoal, fading to nothing at the
@@ -7016,11 +7032,12 @@ function spawnBuilding(data) {
     cs.position.y = 0.03;
     cs.renderOrder = 1;
     g.add(cs);
+    const face = FACINGS[faceOf(data)];
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: data.flip ? flipTexFor(data.type) : spriteTexFor(data.type),
+      map: spriteTex(data.type, face.art, face.flip),
       transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
     }));
-    sp.scale.set(sb.w, sb.h, 1);
+    sp.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
     sp.center.set(0.5, 0.5);           // tight crop: the art's base is the quad's base
     sp.position.y = 0.035;
     sp.renderOrder = 4;                // over the shadow and the highlight ring
@@ -7028,7 +7045,7 @@ function spawnBuilding(data) {
     spriteMesh = sp;
     // invisible box matching the exact footprint: taps, long-press Move and the
     // green/red pads all resolve against this, so picking behaves identically
-    const hh = Math.max(6, sb.h * 0.75);
+    const hh = Math.max(6, spriteH(data.type) * 0.75);
     const hb = new THREE.Mesh(new THREE.BoxGeometry(f.w * TILE, hh, f.h * TILE), PROP_HIT_MAT);
     hb.position.y = hh / 2;
     g.add(hb);
@@ -7062,24 +7079,28 @@ function spawnBuilding(data) {
   buildingViews.set(data.id, view);
   return view;
 }
-/* Flip a billboard left <-> right. The mirrored texture is a shared clone per type, and
-   the sprite anchor mirrors with it so the art pivots around its own painted centre. */
-function setBuildingFlip(data, on) {
+/* Point a billboard at one of the five facings. The quad keeps the same height and its
+   base on the ground, so the art stays planted dead centre of its contact shadow while
+   only the painted width changes with the angle. */
+function setBuildingFace(data, n) {
   if (!data || !isSpriteBuilding(data.type)) return;
-  data.flip = !!on;
+  data.face = ((n | 0) % FACINGS.length + FACINGS.length) % FACINGS.length;
+  delete data.flip;                       // the pass 16 mirror flag is gone
+  const face = FACINGS[data.face];
   const v = buildingViews.get(data.id);
   if (v && v.sprite) {
-    v.sprite.material.map = data.flip ? flipTexFor(data.type) : spriteTexFor(data.type);
+    v.sprite.material.map = spriteTex(data.type, face.art, face.flip);
+    v.sprite.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
   }
   persist();
 }
-function flipBuilding(data) {
+function rotateBuilding(data, quiet) {
   if (!data || !isSpriteBuilding(data.type)) return;
-  setBuildingFlip(data, !data.flip);
+  setBuildingFace(data, faceOf(data) + 1);
   const v = buildingViews.get(data.id);
   if (v) v.bounce = performance.now();
   sfx('move');
-  toast(`${BUILDING_DEFS[data.type].name} flipped`);
+  if (!quiet) toast(`${BUILDING_DEFS[data.type].name}: ${FACE_LABEL[faceOf(data)]}`);
 }
 function showViewHighlight(v, on, color) {
   if (!v) return;
@@ -7517,12 +7538,11 @@ function refreshActBar(data) {
     : def.gold ? 'Gold berries' : def.decor ? (def.comfort ? `Comfort +${def.comfort}%` : 'Decoration') : 'Berries';
   $('abActLabel').textContent = actPrimaryLabel(data);
   $('abDel').classList.toggle('hide', !def.decor);
-  /* illustrated buildings flip instead of turning: same button, mirror icon */
-  const rb = $('abRot'), flipMode = isSpriteBuilding(data.type);
+  /* illustrated buildings cycle their five facings on the same button */
+  const rb = $('abRot'), spriteMode = isSpriteBuilding(data.type);
   if (rb) {
-    rb.classList.toggle('flipmode', flipMode);
     const rl = $('abRotLabel');
-    if (rl) rl.textContent = flipMode ? 'Flip' : 'Turn';
+    if (rl) rl.textContent = spriteMode ? 'Rotate' : 'Turn';
   }
 }
 function actPrimary(data) {
@@ -7605,7 +7625,7 @@ $('actBar').addEventListener('click', (e) => {
   if (k === 'move') { startMove(actBuilding); return; }
   if (k === 'del') { askRemoveDecor(actBuilding); return; }
   if (k === 'rot') {
-    if (isSpriteBuilding(actBuilding.type)) { flipBuilding(actBuilding); return; }
+    if (isSpriteBuilding(actBuilding.type)) { rotateBuilding(actBuilding); return; }
     // true 3D props and decorations still turn on the spot
     const v = buildingViews.get(actBuilding.id);
     actBuilding.rot = (actBuilding.rot || 0) + Math.PI / 4;
@@ -7867,18 +7887,17 @@ function startMove(data, opts) {
   $('moveBar').classList.add('show');
   $('placeCtl').classList.add('show');
   $('mbName').textContent = BUILDING_DEFS[data.type].name;
-  const fb = $('mbFlip');
-  if (fb) fb.classList.toggle('hide', !isSpriteBuilding(data.type));
+  const rb = $('mbRot');
+  if (rb) rb.classList.toggle('hide', !isSpriteBuilding(data.type));
   const hint = $('mbHint');
   if (hint) hint.textContent = moveMode.fresh
     ? 'New buy — drag it onto a green pad · Cancel refunds the rings'
     : 'Drag the object or its pad · pinch to zoom';
   updatePlaceCtl();
 }
-$('mbFlip').addEventListener('click', () => {
+$('mbRot').addEventListener('click', () => {
   if (!moveMode || !isSpriteBuilding(moveMode.data.type)) return;
-  setBuildingFlip(moveMode.data, !moveMode.data.flip);
-  sfx('move');
+  rotateBuilding(moveMode.data, true);
 });
 function grabOffset(sx, sy) {
   if (!moveMode) return { dx: 0, dz: 0 };
@@ -12008,7 +12027,7 @@ setInterval(() => { if (craftCtx) tickCraft(); }, 500);
    ===================================================================== */
 const THUMBS = {};
 /* the eight illustrated buildings use their own crisp PNG as the shop card art */
-for (const k of Object.keys(SPRITE_BUILDINGS)) THUMBS['build:' + k] = SPRITE_BUILDINGS[k].png;
+for (const k of Object.keys(SPRITE_BUILDINGS)) THUMBS['build:' + k] = spriteUrl(k, 'front');
 const THUMB_KEY = {
   'Starter Egg': 'egg:sky', 'Yellow & Pink Eggs': 'egg:yellow', 'Mint Egg': 'egg:mint',
   'Lavender Egg': 'egg:lavender', 'Two-Tone Rare Egg': 'egg:twoTone',
