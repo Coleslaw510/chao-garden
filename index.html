@@ -1617,6 +1617,9 @@
   #ppDo .ppCost { display: flex; align-items: center; gap: 3px; font-size: 15px; font-weight: 800; color: #4a2f10; font-variant-numeric: tabular-nums; }
   #ppDo .ppCost svg { width: 17px; height: 17px; }
   #ppDo em { font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; color: #6b4a22; }
+  #propPill.poor #ppDo { filter: grayscale(0.35) brightness(0.95); }
+  #propPill.poor #ppDo .ppCost { color: #b43018; }
+  #propPill.poor #ppDo em { color: #b43018; }
   /* decor remove confirmation, same cream card language */
   #delCard {
     position: fixed; left: 50%; top: 44%; z-index: 31; display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -4800,6 +4803,11 @@ const activePointers = new Map();
 let cameraLocked = false;
 let objDrag = false, holdPick = null;
 let gesture = null, tapCandidate = null;
+/* iOS turns every canvas tap into a synthesized click at the same point. When a card or a
+   HUD button happens to sit under the finger, that click presses it — which is how a single
+   tap on a boulder could remove it instantly, or open the Shop. Clicks that land outside the
+   canvas right after a tap was handled on the canvas are swallowed below. */
+let uiClickGuardUntil = 0;
 function worldPerPixel() { return 2 * rig.d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / window.innerHeight; }
 function panBy(dx, dy) {
   const w = worldPerPixel();
@@ -4871,6 +4879,7 @@ canvas.addEventListener('pointermove', (e) => {
 function endPointer(e) {
   if (!activePointers.has(e.pointerId)) return;
   activePointers.delete(e.pointerId);
+  uiClickGuardUntil = performance.now() + 420;
   if (tapCandidate && activePointers.size === 0 && performance.now() - tapCandidate.t < 450) { handleTap(e.clientX, e.clientY); vel.x = vel.z = 0; }
   else hidePropPill();   // the camera moved, so the card is stale
   tapCandidate = null;
@@ -4881,6 +4890,12 @@ function endPointer(e) {
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+document.addEventListener('click', (e) => {
+  if (performance.now() > uiClickGuardUntil) return;
+  if (e.target === canvas) return;
+  e.stopPropagation();
+  e.preventDefault();
+}, true);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = clamp(goal.d * Math.exp(e.deltaY * 0.0012), MIN_D, MAX_D); }, { passive: false });
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault());
@@ -6718,12 +6733,16 @@ function updatePlaceCtl() {
   el.style.left = clamp(sx, 68, window.innerWidth - 68) + 'px';
   el.style.top = Math.max(104, sy) + 'px';
 }
-$('ppDo').addEventListener('click', () => { if (propPick) clearProp(propPick); });
+$('ppDo').addEventListener('click', () => {
+  if (!propPick) return;
+  if (performance.now() - propShownAt < 260) return;   // the tap that opened the card
+  clearProp(propPick);
+});
 $('pcOk').addEventListener('click', () => endMove(true));
 $('pcNo').addEventListener('click', () => endMove(false));
 
 /* ---------- clearing natural props ---------- */
-let propPick = null, propPillTimer = 0, propPillGoal = null;
+let propPick = null, propPillTimer = 0, propPillGoal = null, propShownAt = 0, lastTapPt = null;
 function hidePropRec(rec) {
   if (!rec || rec.gone) return;
   rec.gone = true;
@@ -6775,6 +6794,7 @@ function showPropPill(rec) {
   const el = $('propPill');
   if (!el || !rec || rec.gone) return;
   propPick = rec;
+  propShownAt = performance.now();
   $('ppName').textContent = rec.kind === 'tree' ? 'Tree' : rec.kind === 'wildtree' ? 'Tree'
     : rec.kind === 'palm' ? 'Palm' : rec.kind === 'boulder' ? 'Boulder' : 'Rock';
   $('ppCost').innerHTML = ICON.ring + rec.price;
@@ -6786,8 +6806,16 @@ function showPropPill(rec) {
   const px = (v.x * 0.5 + 0.5) * window.innerWidth;
   const py = (-v.y * 0.5 + 0.5) * window.innerHeight;
   const w = el.offsetWidth, h = el.offsetHeight;
+  // sit above both the prop and the finger, so the tap that opened the card can never
+  // land on the Remove button it just revealed
+  const topY = Math.min(py, lastTapPt ? lastTapPt.y : py);
   el.style.left = clamp(px, w / 2 + 8, window.innerWidth - w / 2 - 8) + 'px';
-  el.style.top = Math.max(52, py - h - 8) + 'px';
+  el.style.top = Math.max(52, topY - h - 18) + 'px';
+  // make it obvious up front when the player cannot afford the clear
+  const poor = save.rings < rec.price;
+  el.classList.toggle('poor', poor);
+  const em = el.querySelector('#ppDo em');
+  if (em) em.textContent = poor ? 'Need Rings' : 'Remove';
 }
 /* the card is pinned to a spot in the world, so any camera move dismisses it */
 function checkPropCardCam() {
@@ -7141,6 +7169,7 @@ function positionBubble(dt) {
   if (bubbleRefresh <= 0) { bubbleRefresh = 0.5; renderBubble(); }
 }
 function handleTap(sx, sy) {
+  lastTapPt = { x: sx, y: sy };
   hidePropPill();
   closeDelCard();
   if (moveMode) return;
