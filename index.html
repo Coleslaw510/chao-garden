@@ -731,6 +731,19 @@
     box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 rgba(6,40,74,0.35); outline: none;
   }
   .setWho { margin: 0 0 10px !important; font-size: 11px !important; font-weight: 800 !important; color: #ffe9a8 !important; letter-spacing: 0.4px; }
+  .setAudioRow { display: flex; gap: 8px; margin: 4px 0 8px; }
+  .setAudioRow .setToggle {
+    flex: 1 1 0; height: 40px; margin: 0; padding: 0 6px; border-radius: 13px; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; color: #14456f;
+    background: linear-gradient(180deg, #f2fbff 0%, #c8ebff 48%, #9fd6f7 100%);
+    border: 2px solid #eaf9ff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.95), 0 3px 0 rgba(6,40,74,0.4);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .setAudioRow .setToggle:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 1px 0 rgba(6,40,74,0.4); }
+  .setAudioRow .setToggle.off {
+    color: #55636f; background: linear-gradient(180deg, #e7edf3 0%, #c2cdd7 48%, #a3b0bd 100%);
+    border-color: #eef4f8;
+  }
 
   /* ---------------- First-run welcome + one-page guide ---------------- */
   #welcome, #guide {
@@ -1977,6 +1990,10 @@
   <h3>Settings</h3>
   <p class="setWho" id="setWho">Playing as Chao Keeper</p>
   <label class="setField"><span>Username</span><input id="setName" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+  <div class="setAudioRow">
+    <button id="setMusic" class="setToggle">Music: On</button>
+    <button id="setSfx" class="setToggle">Sound: On</button>
+  </div>
   <button id="setGuide" class="setOk">Game Guide</button>
   <button id="setReload" class="setOk">Reload Latest Version</button>
   <button id="setReset" class="setDanger">Reset save</button>
@@ -3670,6 +3687,7 @@ function defaultSave() {
   const now = Date.now();
   return {
     v: 2, lv: 1, xp: 0, rings: 180, drives: 0, fruit: 3, username: '', welcomed: false, guideSeen: false,
+    audio: { music: true, sfx: true },
     chao: [], buildings: [], hatches: 0, caveTask: null, last: now, lastRace: 0,
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
@@ -4424,6 +4442,7 @@ function digCaveTile(i) {
   if ((save.tools.pickaxe || 0) <= 0) { toast("No pickaxes — Tails' Tornado brings more, or level up"); return; }
   save.tools.pickaxe--;
   t.dug = true;
+  sfx('dig');
   const depth = c.depth;
   const shardChance = 0.14 + depth * 0.025;
   const roll = Math.random();
@@ -4610,6 +4629,7 @@ function fillCrate(i) {
   if (stockOf(c.k) < c.n) { toast(`Need ${c.n} × ${CRATE_LABEL[c.k] || c.k}`); return; }
   takeStock(c.k, c.n);
   c.filled = true;
+  sfx('crate');
   addRings(90); gainXP(30);
   persist(); updateHUD(); renderPlane();
   toast(`Crate loaded · +90 rings · +30 XP`);
@@ -4621,6 +4641,7 @@ function planeAction() {
   if (p.crates.filter((c) => c.filled).length < 3) { toast('Fill all three crates first'); return; }
   setPlanePhase('away', Date.now() + 120000);
   planeAnim = { mode: 'out', t: 0 };
+  sfx('plane');
   persist(); renderPlane();
   toast('Tornado is airborne — back with rare tools in 2 minutes');
 }
@@ -4631,6 +4652,7 @@ function claimCargo() {
   setPlanePhase('dock');
   p.trips = (p.trips || 0) + 1; p.crates = rollCrates();
   popSparkles(TORNADO.dock.x, TORNADO.dock.y + 2, TORNADO.dock.z, 18, '#ffd86b');
+  sfx('crate');
   toast('Cargo claimed · 2 Axes · 2 Shovels · 2 Bolts · 1 Pickaxe');
   persist(); updateHUD(); closePlaneUI();
 }
@@ -4729,6 +4751,7 @@ function unlockZone(zn) {
     v.burst = { mesh: ring, t: 0 };
   }
   const gy = groundY(zn.x, zn.z);
+  sfx('unlock');
   popSparkles(zn.x, gy + 2.2, zn.z, 30, zn.glow);
   popSparkles(zn.x, gy + 5.4, zn.z, 16, '#ffffff');
   gainXP(70);
@@ -5282,6 +5305,7 @@ function addRings(n) {
   if (!n) return;
   save.rings += n;
   save.earned = (save.earned || 0) + Math.max(0, n);
+  if (n > 0) sfx('coin');
   updateHUD(); bump('pillRings');
 }
 function addFruit(n, kind) {
@@ -5411,8 +5435,221 @@ popEl.addEventListener('click', (e) => {
 window.addEventListener('resize', closePop);
 
 
+/* =====================================================================
+   AUDIO  --  every sound in the garden is synthesised live in WebAudio,
+   so the game stays a single file with no extra downloads. The ambience
+   is a soft four-bar island loop (Cmaj7 / Am7 / Fmaj7 / G7) with a pad,
+   a walking bass and pentatonic plucks, plus a small SFX kit.
+   ===================================================================== */
+let AC = null, aMaster = null, aMusic = null, aSfx = null, aNoiseBuf = null;
+let aMusicTimer = null, aMusicStep = 0, aNextTime = 0, aMusicPlaying = false, audioUnlocked = false;
+
+function audioCfg() {
+  if (!save.audio || typeof save.audio !== 'object') save.audio = { music: true, sfx: true };
+  if (typeof save.audio.music !== 'boolean') save.audio.music = true;
+  if (typeof save.audio.sfx !== 'boolean') save.audio.sfx = true;
+  return save.audio;
+}
+
+function audioInit() {
+  if (AC) {
+    if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  try { AC = new Ctor(); } catch (e) { AC = null; return null; }
+  aMaster = AC.createGain(); aMaster.gain.value = 0.9; aMaster.connect(AC.destination);
+  aMusic = AC.createGain(); aMusic.gain.value = 0.5; aMusic.connect(aMaster);
+  aSfx = AC.createGain(); aSfx.gain.value = 0.8; aSfx.connect(aMaster);
+  const len = Math.floor(AC.sampleRate * 1.2);
+  aNoiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+  const d = aNoiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return AC;
+}
+
+/* ---------- tiny synth helpers ---------- */
+function aBlip(freq, dur, type, gain, slideTo, delay, dest) {
+  if (!AC) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(Math.max(20, freq), t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+  const peak = Math.max(0.0004, gain == null ? 0.06 : gain);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.03, dur * 0.35));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(dest || aSfx);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function aNoiseBurst(dur, gain, freq, delay, q) {
+  if (!AC || !aNoiseBuf) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const s = AC.createBufferSource(); s.buffer = aNoiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass';
+  f.frequency.value = Math.max(60, freq || 1200); f.Q.value = q || 1;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0004, gain || 0.05), t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(aSfx);
+  s.start(t0); s.stop(t0 + dur + 0.03);
+}
+function aArp(notes, step, gain, type) {
+  notes.forEach((n, i) => aBlip(n, step * 2.4, type || 'triangle', gain || 0.06, 0, i * step));
+}
+
+/* ---------- the SFX kit ---------- */
+const SFX = {
+  tap: () => aBlip(580, 0.05, 'sine', 0.035, 460),
+  info: () => aBlip(680, 0.07, 'sine', 0.035, 820),
+  open: () => { aBlip(340, 0.15, 'sine', 0.05, 720); aNoiseBurst(0.12, 0.016, 1800, 0.02); },
+  close: () => aBlip(620, 0.12, 'sine', 0.04, 300),
+  coin: () => { aBlip(1180, 0.08, 'triangle', 0.05); aBlip(1560, 0.11, 'triangle', 0.035, 0, 0.05); },
+  buy: () => aArp([523, 659, 784, 1046], 0.05, 0.05),
+  sell: () => aArp([784, 659, 523], 0.045, 0.045),
+  error: () => { aBlip(190, 0.15, 'square', 0.035, 130); aBlip(140, 0.18, 'square', 0.028, 100, 0.08); },
+  plant: () => { aNoiseBurst(0.09, 0.04, 720, 0, 0.9); aBlip(300, 0.11, 'sine', 0.04, 520, 0.04); },
+  harvest: () => { aNoiseBurst(0.08, 0.04, 2600, 0, 1.4); aBlip(880, 0.09, 'triangle', 0.05, 1320, 0.03); },
+  scythe: () => { aNoiseBurst(0.15, 0.045, 3200, 0, 2.2); aBlip(700, 0.11, 'sine', 0.025, 1100); },
+  hatch: () => { aNoiseBurst(0.07, 0.045, 2400, 0, 1.6); aArp([784, 988, 1175, 1568], 0.065, 0.05); },
+  levelup: () => { aArp([523, 659, 784, 1046, 1318], 0.085, 0.06); aBlip(261, 0.5, 'sine', 0.04, 0, 0.02); },
+  quest: () => aArp([659, 784, 988], 0.075, 0.05),
+  pet: () => { aBlip(880, 0.06, 'sine', 0.04, 1180); aBlip(1180, 0.08, 'sine', 0.035, 1480, 0.055); },
+  feed: () => { aNoiseBurst(0.06, 0.04, 900, 0, 1.2); aNoiseBurst(0.06, 0.03, 700, 0.1, 1.2); },
+  craft: () => { aBlip(1046, 0.08, 'triangle', 0.045); aBlip(1318, 0.13, 'triangle', 0.04, 0, 0.075); },
+  crate: () => { aNoiseBurst(0.11, 0.05, 320, 0, 0.8); aBlip(180, 0.1, 'sine', 0.045, 120); },
+  dig: () => { aNoiseBurst(0.07, 0.05, 2800, 0, 3); aBlip(1200, 0.06, 'square', 0.025, 900); },
+  unlock: () => { aArp([392, 523, 659, 784, 1046], 0.095, 0.055); aNoiseBurst(0.35, 0.025, 1400, 0.05, 0.7); },
+  plane: () => { aBlip(120, 0.65, 'sawtooth', 0.04, 220); aNoiseBurst(0.55, 0.04, 620, 0, 0.6); },
+  race: () => aArp([523, 523, 784], 0.11, 0.05),
+  boost: () => { aNoiseBurst(0.2, 0.05, 2000, 0, 0.8); aBlip(400, 0.18, 'triangle', 0.04, 1200); },
+  finish: () => aArp([523, 659, 784, 1046, 1318, 1568], 0.09, 0.06),
+  move: () => { aBlip(420, 0.06, 'sine', 0.035, 560); aNoiseBurst(0.05, 0.016, 1600, 0.02); },
+  splash: () => { aNoiseBurst(0.22, 0.05, 1500, 0, 0.7); aBlip(300, 0.16, 'sine', 0.03, 140); },
+};
+
+function sfx(name) {
+  if (!AC || AC.state !== 'running') return;
+  if (!audioCfg().sfx) return;
+  const fn = SFX[name];
+  if (!fn) return;
+  try { fn(); } catch (e) {}
+}
+
+/* ---------- ambient island loop ---------- */
+const MUSIC_BEAT = 60 / 88;
+const MUSIC_PROG = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]];
+const MUSIC_MELODY = [
+  [76, 0, 79, 74, 0, 72, 0, 76],
+  [72, 0, 76, 0, 79, 0, 76, 72],
+  [77, 0, 72, 74, 0, 76, 0, 72],
+  [74, 0, 79, 0, 77, 74, 0, 71],
+];
+function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function musicVoice(midi, t0, dur, gain, type) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'triangle';
+  o.frequency.value = mtof(midi);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0004, gain), t0 + Math.min(0.3, dur * 0.4));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(aMusic);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function musicShaker(t0) {
+  if (!AC || !aNoiseBuf) return;
+  const s = AC.createBufferSource(); s.buffer = aNoiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5200;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.012, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+  s.connect(f); f.connect(g); g.connect(aMusic);
+  s.start(t0); s.stop(t0 + 0.1);
+}
+function scheduleBar(bar, t0) {
+  const chord = MUSIC_PROG[bar % MUSIC_PROG.length];
+  chord.forEach((m, i) => musicVoice(m, t0, MUSIC_BEAT * 4.3, i % 2 ? 0.02 : 0.028, i % 2 ? 'sine' : 'triangle'));
+  musicVoice(chord[0] - 24, t0, MUSIC_BEAT * 1.9, 0.035, 'sine');
+  musicVoice(chord[0] - 24, t0 + MUSIC_BEAT * 2, MUSIC_BEAT * 1.9, 0.028, 'sine');
+  const mel = MUSIC_MELODY[bar % MUSIC_MELODY.length];
+  mel.forEach((m, i) => { if (m) musicVoice(m, t0 + i * MUSIC_BEAT * 0.5, 0.6, 0.024, 'sine'); });
+  for (let i = 0; i < 8; i++) if (i % 2) musicShaker(t0 + i * MUSIC_BEAT * 0.5);
+}
+function musicTick() {
+  if (!AC || !aMusicPlaying) return;
+  const now = AC.currentTime;
+  if (aNextTime < now) aNextTime = now + 0.08;
+  while (aNextTime < now + 0.7) {
+    scheduleBar(aMusicStep, aNextTime);
+    aMusicStep++;
+    aNextTime += MUSIC_BEAT * 4;
+  }
+}
+function musicStart() {
+  if (!AC || aMusicPlaying) return;
+  if (!audioCfg().music) return;
+  aMusicPlaying = true;
+  aMusicStep = 0;
+  aNextTime = AC.currentTime + 0.2;
+  musicTick();
+  clearInterval(aMusicTimer);
+  aMusicTimer = setInterval(musicTick, 200);
+}
+function musicStop() {
+  aMusicPlaying = false;
+  if (aMusicTimer) { clearInterval(aMusicTimer); aMusicTimer = null; }
+}
+
+function audioUnlock() {
+  if (audioUnlocked) return;
+  const ac = audioInit();
+  if (!ac) return;
+  audioUnlocked = true;
+  audioCfg();
+  if (save.audio.music) musicStart();
+  paintAudioButtons();
+}
+function setAudio(kind, on) {
+  const cfg = audioCfg();
+  cfg[kind] = !!on;
+  persist();
+  if (kind === 'music') {
+    if (cfg.music) { audioInit(); musicStart(); } else musicStop();
+  } else if (cfg.sfx && on) {
+    audioInit(); sfx('info');
+  }
+  paintAudioButtons();
+}
+function paintAudioButtons() {
+  const cfg = audioCfg();
+  const m = $('setMusic'), q = $('setSfx');
+  if (m) { m.textContent = cfg.music ? 'Music: On' : 'Music: Off'; m.classList.toggle('off', !cfg.music); }
+  if (q) { q.textContent = cfg.sfx ? 'Sound: On' : 'Sound: Off'; q.classList.toggle('off', !cfg.sfx); }
+}
+document.addEventListener('pointerdown', audioUnlock, true);
+document.addEventListener('keydown', audioUnlock, true);
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('button, .pill, .itemCard, .sCat, .pTile, .cBtn, .ab, .rclose')) sfx('tap');
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (!AC) return;
+  if (document.hidden) { try { AC.suspend(); } catch (e) {} }
+  else if (audioUnlocked) { try { AC.resume(); } catch (e) {} }
+});
+
 let toastTimer = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+  sfx(/not enough|no |none|cannot|can't|busy|full|locked|missing|first|already/i.test(msg) ? 'error' : 'info');
+}
 let levelQueue = [], lvModalOpen = false;
 function levelUpFx() { queueLevel(save.lv); }
 function queueLevel(lv) { levelQueue.push(lv); if (!lvModalOpen) showNextLevel(); }
@@ -5429,6 +5666,7 @@ function showNextLevel() {
   if (lv == null) { lvModalOpen = false; return; }
   lvModalOpen = true;
   closePop();
+  sfx('levelup');
   const row = levelRow(lv);
   $('lvNumBig').textContent = lv;
   const bust = chaoBust();
@@ -5529,6 +5767,7 @@ function claimQuest(id) {
   delete q.prog[id];
   bump('pillRings'); gainXP(def.xp); persist();
   renderQuestPanel(); if (drawer.classList.contains('open')) renderTab();
+  sfx('quest');
   toast(`Quest complete! +${def.rings} rings`);
 }
 $('questBtn').addEventListener('click', () => { $('questPanel').classList.toggle('open'); renderQuestPanel(); });
@@ -5720,6 +5959,7 @@ function hatchEgg(egg) {
   ch.hopT = 0; ch.hopH = 2.8; ch.hopDur = 0.85; ch.happyT = 2.6;
   popHearts(ch.root.position.x, ch.root.position.y + 5.5, ch.root.position.z, 6);
   save.hatches++;
+  sfx('hatch');
   gainXP(45); questEvent('hatch');
   const tierName = { hero: 'Hero Chao', dark: 'Dark Chao', sonic: 'Sonic Chao' }[egg.type];
   toast(tierName ? `${ch.name} hatched! A ${tierName} joins the garden` : `${ch.name} hatched! A new Neutral Chao joins the garden`);
@@ -6628,6 +6868,7 @@ function buyBuilding(type) {
   bump('pillRings'); updateHUD(); gainXP(15); questEvent('build'); questEvent('build:' + type);
   persist(); renderTab();
   closeDrawer();
+  sfx('buy');
   startMove(data, { fresh: true, refund: def.cost });
   toast(`${def.name} — drag it onto a green pad, then tap the tick`);
 }
@@ -7354,6 +7595,7 @@ function endMove(ok) {
   $('moveBar').classList.remove('show');
   if (ok) {
     placeAt(d);
+    sfx('move');
     persist();
   } else if (m.fresh) {
     const i = save.buildings.findIndex((b) => b.id === d.id);
@@ -7364,6 +7606,7 @@ function endMove(ok) {
     objDrag = false;
     deselectBuilding();
     updateHUD(); bump('pillRings'); persist(); renderTab();
+    sfx('sell');
     toast(`Cancelled — ${m.refund} rings refunded`);
     return;
   } else {
@@ -7658,6 +7901,7 @@ function dropFruit() {
   scene.add(m);
   const f = { mesh: m, gy, vy: 0, landed: false, ch };
   feedFruits.push(f);
+  sfx('feed');
   if (ch) {
     ch.seek = f; ch.target = null; ch.wait = 0;
     if (ch.state === 'sit') ch.state = 'idle';
@@ -7695,6 +7939,7 @@ function petChao(ch) {
   ch.data.hunger = clamp(ch.data.hunger - 2, 0, 100);
   ch.happyT = 1.6;
   happyHop(ch, false);
+  sfx('pet');
   popHearts(ch.root.position.x, ch.root.position.y + 5.4, ch.root.position.z, 3);
   gainXP(2); questEvent('pet'); persist();
 }
@@ -8294,9 +8539,10 @@ function shopBuy(id) {
   if (id.indexOf('build:') === 0) { closeShop(); buyBuilding(id.slice(6)); return; }
   if (id.indexOf('egg:') === 0) { buyEgg(id.slice(4)); renderShop(); return; }
   const spend = (cost, fn, msg) => {
-    if (save.rings < cost) { toast('Not enough rings'); return; }
+    if (save.rings < cost) { sfx('error'); toast('Not enough rings'); return; }
     save.rings -= cost;
     fn();
+    sfx('buy');
     updateHUD(); bump('pillRings'); persist(); renderShop(); toast(msg);
   };
   if (id === 'tool:kit') {
@@ -8542,17 +8788,21 @@ let setArmed = false;
 function openSettings() {
   setArmed = false;
   paintName();
+  paintAudioButtons();
   $('setReset').textContent = 'Reset save';
   $('setReset').classList.remove('armed');
   $('settings').classList.add('show');
   closeDrawer();
+  sfx('open');
 }
 $('setBtn').addEventListener('click', openSettings);
 $('setReload').addEventListener('click', () => {
   // hard-refresh the page without touching the save
   location.replace(location.pathname + '?v=' + Date.now());
 });
-$('setClose').addEventListener('click', () => $('settings').classList.remove('show'));
+$('setMusic').addEventListener('click', () => { audioInit(); setAudio('music', !audioCfg().music); });
+$('setSfx').addEventListener('click', () => { setAudio('sfx', !audioCfg().sfx); });
+$('setClose').addEventListener('click', () => { $('settings').classList.remove('show'); sfx('close'); });
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').classList.remove('show'); });
 $('setReset').addEventListener('click', () => {
   if (!setArmed) {
@@ -9088,6 +9338,7 @@ function startRace(key) {
   $('raceEnd').classList.remove('show');
   $('raceTapHint').style.display = 'none';
   raceEl.classList.add('racing');
+  sfx('race');
 }
 function closeRace() {
   raceEl.classList.remove('show', 'racing');
@@ -9109,6 +9360,7 @@ function raceTap() {
   if (Math.abs(race.marker - race.sweet) < 0.1) {
     y.boost = 1.05; y.jump = 0.8;
     y.stamina = Math.min(100, y.stamina + 26);
+    sfx('boost');
     race.perfect++;
     race.msg = 'PERFECT SURGE!'; race.msgT = 1.1;
     race.sweetT = 0.01;
@@ -9116,10 +9368,12 @@ function raceTap() {
     if (p) for (let i = 0; i < 6; i++) racePuff(p.x, p.y + 1.4, p.z, '#ffe08a');
   } else if (y.stamina >= 22) {
     y.boost = 0.5; y.jump = 0.55; y.stamina -= 22;
+    sfx('boost');
     race.msg = 'BOOST!'; race.msgT = 0.5;
     const p = raceRacers[0] && raceRacers[0].ch.root.position;
     if (p) for (let i = 0; i < 3; i++) racePuff(p.x, p.y + 0.4, p.z, race.key === 'swim' ? '#bfeaff' : '#f2e3c0');
   } else {
+    sfx('error');
     race.msg = 'Out of stamina'; race.msgT = 0.6;
   }
 }
@@ -9167,6 +9421,7 @@ function finishRace() {
   r.chao.happyT = 2.6; happyHop(r.chao, true);
   popHearts(r.chao.root.position.x, r.chao.root.position.y + 5, r.chao.root.position.z, 5);
   gainXP(rw.xp); questEvent('race'); updateHUD(); bump('pillRings'); persist();
+  sfx(place === 1 ? 'finish' : 'quest');
   $('raceTapHint').style.display = 'none';
   $('raceEndTitle').textContent = place === 1 ? '1st place!' : place === 2 ? '2nd place!' : '3rd place!';
   const reWho = $('raceEndWho');
@@ -10379,6 +10634,7 @@ function plantCrop(data, key, quiet) {
   if (v) { v.bounce = performance.now(); v.hlUntil = performance.now() + 420; }
   popSparkles(data.x, groundY(data.x, data.z) + 1.2, data.z, 5, '#8a5a32');
   popSparkles(data.x, groundY(data.x, data.z) + 2.2, data.z, 3, '#9ad06a');
+  sfx('plant');
   updateHUD();
   if (!quiet) {
     toast(fromPantry
@@ -10398,6 +10654,7 @@ function harvestPlot(data) {
   data.crop = null; data.readyAt = 0; data.plantAt = 0;
   refreshPlotView(data, true);
   popSparkles(data.x, groundY(data.x, data.z) + 2, data.z, 8, '#ffe9a8');
+  sfx('harvest');
   gainXP(8); questEvent('harvest');
   toast(`+${n} ${CROPS[crop].name} to the pantry`);
   persist();
@@ -10462,6 +10719,7 @@ function scytheHarvest(data) {
   refreshPlotView(data, true);
   popSparkles(data.x, groundY(data.x, data.z) + 2, data.z, 9, '#ffe9a8');
   popLabel(data.x, groundY(data.x, data.z) + 5.4, data.z, '+' + n + ' ' + def.name);
+  sfx('harvest');
   gainXP(8); questEvent('harvest');
   updateHUD();
   persist();
@@ -10529,6 +10787,7 @@ function beginScythe(e, data) {
   scythe = { count: 0, crops: new Map(), cut: new Set(), seed: data || null,
     x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
   lockCamera();
+  sfx('scythe');
   const el = $('scythe');
   el.classList.remove('armed');
   el.style.display = 'block';
@@ -11133,7 +11392,7 @@ function tickCraft() {
   const q = craftQueue(c.kind, c.data);
   const now = Date.now();
   const ready = q.some((x) => x.doneAt <= now);
-  if (q.length !== c.seen || ready !== c.hadReady) { renderCraft(); return; }
+  if (q.length !== c.seen || ready !== c.hadReady) { if (ready && !c.hadReady) sfx('craft'); renderCraft(); return; }
   for (const el of $('cfBay').querySelectorAll('[data-cid]')) {
     const id = el.dataset.cid;
     if (!id) continue;
