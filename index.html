@@ -2199,11 +2199,11 @@
   function frame() {
     if (done) return;
     var ms = Date.now() - t0;
-    var target = ready ? 100 : 88 * (1 - Math.pow(1 - Math.min(1, ms / 1500), 2));
+    var target = ready ? 100 : 88 * (1 - Math.pow(1 - Math.min(1, ms / 2400), 2));
     p += (target - p) * 0.16;
     if (target - p < 0.3) p = target;
     paint();
-    if (ready && p >= 99.4 && ms > 850) { finish(); return; }
+    if (ready && p >= 99.4 && ms > 1900) { finish(); return; }
     raf = requestAnimationFrame(frame);
   }
   function finish(msg) {
@@ -2219,7 +2219,7 @@
       window.__splashHidden = true;
       try { document.dispatchEvent(new CustomEvent('splash:hide')); } catch (e) {}
       setTimeout(function () { el.style.display = 'none'; }, 800);
-    }, 300);
+    }, msg ? 260 : 950);
   }
   function showError(msg) {
     var card = document.getElementById('bootErr');
