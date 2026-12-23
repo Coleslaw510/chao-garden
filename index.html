@@ -2199,11 +2199,11 @@
   function frame() {
     if (done) return;
     var ms = Date.now() - t0;
-    var target = ready ? 100 : 88 * (1 - Math.pow(1 - Math.min(1, ms / 2400), 2));
+    var target = ready ? 100 : 88 * (1 - Math.pow(1 - Math.min(1, ms / 4800), 2));
     p += (target - p) * 0.16;
     if (target - p < 0.3) p = target;
     paint();
-    if (ready && p >= 99.4 && ms > 1900) { finish(); return; }
+    if (ready && p >= 99.4 && ms > 3800) { finish(); return; }
     raf = requestAnimationFrame(frame);
   }
   function finish(msg) {
@@ -2219,7 +2219,7 @@
       window.__splashHidden = true;
       try { document.dispatchEvent(new CustomEvent('splash:hide')); } catch (e) {}
       setTimeout(function () { el.style.display = 'none'; }, 800);
-    }, msg ? 260 : 950);
+    }, msg ? 300 : 1900);
   }
   function showError(msg) {
     var card = document.getElementById('bootErr');
@@ -2261,7 +2261,7 @@
   paint();
   raf = requestAnimationFrame(frame);
   /* hard stop: never leave the garden hidden behind the splash */
-  setTimeout(function () { if (!done) { ready = true; finish(); } }, 8000);
+  setTimeout(function () { if (!done) { ready = true; finish(); } }, 11000);
 })();
 </script>
 
