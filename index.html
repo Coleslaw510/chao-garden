@@ -3681,7 +3681,7 @@ const selRingMat = new THREE.MeshBasicMaterial({ color: '#7ff0ff', transparent: 
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 const rippleMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false });
 
-const CHAO_GROW = 1.6;             // Chao read as specks beside the rocks and palms
+const CHAO_GROW = 1.2;             // cute and clearly smaller than a door or a kiosk counter
 const CHAO_SCALE = 2.0 * CHAO_GROW;
 function buildChao(def) {
   const col = new THREE.Color(def.color);
@@ -5258,9 +5258,9 @@ function fitDistance() {
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
   const hf = Math.atan(Math.tan(vf) * aspect);
   const dW = 70 / Math.tan(hf), dH = 46 / Math.tan(vf);
-  /* the fitted distance framed the whole valley, which left the buildings as specks.
-     halving it opens right on the meadow: board, stand, pantry and plots up front. */
-  return clamp(Math.max(dW * 0.95, dH * 0.95), 78, 230) / 2.05;
+  /* goldilocks: close enough that the village reads big, far enough that the pantry,
+     stand, board, plots and the pond edge all sit on screen together. */
+  return clamp(Math.max(dW * 0.95, dH * 0.95), 78, 230) / 1.46;
 }
 const rig = { x: HOME.x, z: HOME.z, d: fitDistance(), yaw: HOME.yaw, pitch: HOME.pitch };
 const goal = { ...rig };
@@ -6092,7 +6092,7 @@ const eggGeo = (() => {
 })();
 const EGG_SLOTS = [[-1.0, 0.2], [1.05, -0.3]];
 const eggViews = new Map();
-const EGG_S = 1.5, EGG_REST_Y = TERR_Y + 1.45 * EGG_S;   // 1.5x eggs, sitting proud of the nest
+const EGG_S = 1.15, EGG_REST_Y = TERR_Y + 1.45 * EGG_S;  // eggs stay in proportion with the Chao
 function eggTint(type) { return new THREE.Color(CHAO_COLORS[type] || '#ffffff').lerp(new THREE.Color('#ffffff'), 0.5); }
 function syncEggMeshes() {
   const ids = new Set(save.eggs.map((e) => e.id));
@@ -6948,23 +6948,81 @@ function makeBuildingModel(type) {
    Buildings that already carry an internal scale (orderBoard) or already fill their
    footprint (pantry) get a smaller multiplier on purpose. */
 const MODEL_SCALE = {
-  juiceStand: 1.8, chaoBakery: 1.8, jamHut: 1.8, toyWorkshop: 1.8, gelatoCart: 1.8,
-  chaoCottage: 1.8, orderBoard: 1.28, pantry: 1.45,
   toybox: 1.6, hammock: 1.6, swimFloat: 1.6, flyHoop: 1.6, runHurdle: 1.6, powerBench: 1.6,
   trampoline: 1.6, runTrack: 1.6, punchBag: 1.6, gardenSwing: 1.6,
   fountain: 1.45, flowerBed: 1.4, lantern: 1.4, bench: 1.4, rockGarden: 1.35, stonePath: 1.3,
   berryPatch: 1.55, goldBerryPatch: 1.55,
 };
 function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
+
+/* ---------- 2.5D illustrated buildings ----------
+   These eight structures are crisp transparent PNG billboards standing in the 3D
+   world. `size` is the world height of the square sprite, `cx`/`cy` are the sprite
+   anchor in UV space (cy = 1 - the artwork's own bottom padding, so the painted base
+   sits exactly on y = 0 instead of floating on its transparent margin). */
+const SPRITE_BUILDINGS = {
+  pantry:        { png: 'assets/buildings/pantry.png',        size: 20.49, cx: 0.495, cy: 0.092, shX: 6.4, shZ: 5.0 },
+  chaoCottage:   { png: 'assets/buildings/chao-house.png',    size: 16.04, cx: 0.500, cy: 0.131, shX: 5.0, shZ: 4.0 },
+  chaoBakery:    { png: 'assets/buildings/bakery.png',        size: 14.95, cx: 0.495, cy: 0.092, shX: 4.7, shZ: 3.4 },
+  toyWorkshop:   { png: 'assets/buildings/toy-workshop.png',  size: 15.33, cx: 0.508, cy: 0.098, shX: 4.8, shZ: 3.4 },
+  jamHut:        { png: 'assets/buildings/jam-hut.png',       size: 13.40, cx: 0.522, cy: 0.122, shX: 3.4, shZ: 2.7 },
+  juiceStand:    { png: 'assets/buildings/juice-stand.png',   size: 14.19, cx: 0.521, cy: 0.135, shX: 3.6, shZ: 2.8 },
+  gelatoCart:    { png: 'assets/buildings/gelato-cart.png',   size: 13.63, cx: 0.527, cy: 0.135, shX: 3.5, shZ: 2.7 },
+  orderBoard:    { png: 'assets/buildings/order-board.png',   size: 6.96,  cx: 0.500, cy: 0.122, shX: 1.7, shZ: 1.3 },
+};
+function isSpriteBuilding(type) { return !!SPRITE_BUILDINGS[type]; }
+const SPRITE_TEX = new Map();
+function spriteTexFor(type) {
+  let t = SPRITE_TEX.get(type);
+  if (t) return t;
+  t = new THREE.TextureLoader().load(SPRITE_BUILDINGS[type].png);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  SPRITE_TEX.set(type, t);
+  return t;
+}
+/* soft dark-green contact shadow so the billboards feel planted in the grass */
+const CONTACT_TEX = (() => {
+  const c = makeCanvas(128, 128), g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 3, 64, 64, 63);
+  gr.addColorStop(0, 'rgba(24,58,30,0.58)');
+  gr.addColorStop(0.52, 'rgba(24,58,30,0.30)');
+  gr.addColorStop(1, 'rgba(24,58,30,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return toTex(c, false);
+})();
+const CONTACT_GEO = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
+const CONTACT_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, depthWrite: false });
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
   if (def.farm && !data.fruitReadyAt) data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   const g = new THREE.Group();
-  const model = makeBuildingModel(data.type);
-  model.scale.setScalar(modelScaleOf(data.type));
-  g.add(model);
-  if (model.userData.puffs) g.userData.puffs = model.userData.puffs;
+  const sb = SPRITE_BUILDINGS[data.type];
+  if (sb) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: spriteTexFor(data.type), transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
+    }));
+    sp.scale.set(sb.size, sb.size, 1);
+    sp.center.set(sb.cx, sb.cy);          // painted base lands on y = 0
+    sp.position.y = 0.02;
+    sp.renderOrder = 2;
+    g.add(sp);
+    const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
+    cs.scale.set(sb.shX, 1, sb.shZ); cs.position.y = 0.03; cs.renderOrder = 1;
+    g.add(cs);
+    // invisible box matching the exact footprint: taps, long-press Move and the
+    // green/red pads all resolve against this, so picking behaves identically
+    const f = fpOf(data.type), hh = Math.max(6, sb.size * 0.5);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(f.w * TILE, hh, f.h * TILE), PROP_HIT_MAT);
+    hb.position.y = hh / 2;
+    g.add(hb);
+  } else {
+    const model = makeBuildingModel(data.type);
+    model.scale.setScalar(modelScaleOf(data.type));
+    g.add(model);
+    if (model.userData.puffs) g.userData.puffs = model.userData.puffs;
+  }
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(def.r * 0.86, def.r, 44).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: '#54ff9a', transparent: true, opacity: 0.6, depthWrite: false }));
@@ -6979,11 +7037,11 @@ function spawnBuilding(data) {
     outline.position.y = 0.62; outline.visible = false; outline.renderOrder = 4;
     g.add(outline);
   }
-  const sh = blobShadow(def.r * 2.5 * Math.min(1.18, modelScaleOf(data.type))); sh.position.y = 0.05; g.add(sh);
+  if (!sb) { const sh = blobShadow(def.r * 2.5 * Math.min(1.18, modelScaleOf(data.type))); sh.position.y = 0.05; g.add(sh); }
   g.position.set(data.x, groundY(data.x, data.z), data.z);
   g.rotation.y = data.rot || 0;
   g.traverse((o) => { o.userData.building = data; });
-  addOutline(g, 0.026);
+  if (!sb) addOutline(g, 0.026);          // sprites get no inverted-hull outline
   buildingGroup.add(g);
   const view = { group: g, ring, outline, data, hlUntil: 0, bounce: 0 };
   buildingViews.set(data.id, view);
@@ -11896,6 +11954,8 @@ setInterval(() => { if (craftCtx) tickCraft(); }, 500);
    REAL 3D THUMBNAILS — one offscreen render per egg & building
    ===================================================================== */
 const THUMBS = {};
+/* the eight illustrated buildings use their own crisp PNG as the shop card art */
+for (const k of Object.keys(SPRITE_BUILDINGS)) THUMBS['build:' + k] = SPRITE_BUILDINGS[k].png;
 const THUMB_KEY = {
   'Starter Egg': 'egg:sky', 'Yellow & Pink Eggs': 'egg:yellow', 'Mint Egg': 'egg:mint',
   'Lavender Egg': 'egg:lavender', 'Two-Tone Rare Egg': 'egg:twoTone',
@@ -11955,7 +12015,7 @@ function buildThumbs() {
   thumbsBuilt = true;
   try {
     for (const type of Object.keys(BUILDING_DEFS)) {
-      if (type === 'raceCave') continue;
+      if (type === 'raceCave' || SPRITE_BUILDINGS[type]) continue;   // illustrated art instead
       try { THUMBS['build:' + type] = shoot(makeBuildingModel(type)); } catch (e) {}
     }
     for (const type of Object.keys(EGG_DEFS)) {
