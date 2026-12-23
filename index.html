@@ -239,8 +239,66 @@
   .act.locked { opacity: .6; }
   .act .lvbadge { margin-left: auto; padding: 3px 7px; border-radius: 9px; font-weight: 800; font-size: 11.5px; color: #fff; background: #8a97a8; white-space: nowrap; }
 
-  #loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: linear-gradient(#4fa9ea, #9fdcff); color: #fff; font-weight: 800; font-size: 22px; letter-spacing: 1px; transition: opacity 0.5s ease; text-shadow: 0 2px 6px rgba(0,40,90,0.35); }
+  /* ---------------- Splash / loading overlay ---------------- */
+  #loading {
+    position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #7ec8f6;
+    opacity: 1; transition: opacity 0.7s ease;
+  }
   #loading.hide { opacity: 0; pointer-events: none; }
+  #loading .spArt {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    object-fit: cover; object-position: center 46%;
+  }
+  #loading .spScrim {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
+    background: linear-gradient(180deg, rgba(4,28,56,0) 0%, rgba(4,28,56,0.34) 62%, rgba(4,28,56,0.52) 100%);
+  }
+  #loading .spSky {
+    position: absolute; left: calc(var(--sl) + 8px); right: calc(var(--sr) + 8px);
+    top: calc(var(--st) + max(2.4vh, 14px));
+    text-align: center; pointer-events: none;
+  }
+  #loading .spTitle {
+    margin: 0; padding-left: 0.14em; font-size: clamp(26px, 5.4vw, 66px); font-weight: 900;
+    letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.05;
+    color: #ffffff;
+    text-shadow:
+      0.035em 0 0 #14456f, -0.035em 0 0 #14456f, 0 0.035em 0 #14456f, 0 -0.035em 0 #14456f,
+      0.035em 0.035em 0 #14456f, -0.035em 0.035em 0 #14456f, 0.035em -0.035em 0 #14456f, -0.035em -0.035em 0 #14456f,
+      0 0.1em 0.16em rgba(6,32,64,0.45);
+  }
+  #loading .spSub {
+    margin: 5px 0 0; font-size: clamp(8.5px, 1.45vw, 13px); font-weight: 800; letter-spacing: 0.3em;
+    text-transform: uppercase; color: #ffffff; text-shadow: 0 2px 7px rgba(8,40,80,0.65);
+  }
+  #loading .spFoot {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 3vh);
+    width: min(640px, 84vw);
+  }
+  #loading .spBar {
+    position: relative; height: 20px; border-radius: 999px; overflow: hidden;
+    background: linear-gradient(180deg, #0a2846 0%, #123f6b 100%);
+    box-shadow: 0 0 0 2.5px #ffd86b, 0 0 0 5px rgba(8,34,62,0.7),
+                0 10px 26px rgba(4,22,44,0.55), inset 0 3px 8px rgba(0,0,0,0.5);
+  }
+  #loading #splashFill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 999px;
+    background: linear-gradient(180deg, #e2f8ff 0%, #74d3fb 40%, #22a0e6 74%, #0e6cb6 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.92), 0 0 16px rgba(112,220,255,0.85);
+  }
+  #loading .spBar::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 22%, rgba(255,255,255,0.5) 46%, rgba(255,255,255,0) 64%);
+    animation: spSheen 1.7s linear infinite;
+  }
+  @keyframes spSheen { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
+  #loading .spMeta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #f2fbff; text-shadow: 0 2px 6px rgba(6,30,60,0.8);
+  }
+  #loading .spTip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #loading .spPct { color: #ffe9a8; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
   /* ---------- Level-up unlock modal ---------- */
   #lvModal { position: fixed; inset: 0; z-index: 16; display: none; align-items: center; justify-content: center; background: rgba(14,38,68,.42); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
   #lvModal.show { display: flex; }
@@ -2085,7 +2143,21 @@
   <div id="raceTapHint">Tap anywhere to boost · hit the gold zone for a surge</div>
 </div>
 
-<div id="loading">CHAO GARDEN</div>
+<div id="loading">
+  <img class="spArt" src="assets/loading-bg.jpg" alt="" draggable="false">
+  <div class="spScrim"></div>
+  <div class="spSky">
+    <h1 class="spTitle">Chao Garden</h1>
+    <p class="spSub">Hatch, train and race your Chao</p>
+  </div>
+  <div class="spFoot">
+    <div class="spBar"><i id="splashFill"></i></div>
+    <div class="spMeta">
+      <span class="spTip" id="splashTip">Waking the Chao</span>
+      <span class="spPct" id="splashPct">0%</span>
+    </div>
+  </div>
+</div>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -5210,6 +5282,68 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   SPLASH  --  the full-screen loading card shown while three.js boots
+   ===================================================================== */
+const SPLASH_TIPS = ['Waking the Chao', 'Watering the garden', 'Filling the pantry',
+  'Charging the Tornado', 'Polishing the rings', 'Floating the waterfall'];
+const splash = { el: null, fill: null, pct: null, tip: null, t0: 0, p: 0, ready: false, done: false, tipT: null, tipI: 0, raf: 0 };
+
+function splashPaint() {
+  if (splash.fill) splash.fill.style.width = splash.p.toFixed(1) + '%';
+  if (splash.pct) splash.pct.textContent = Math.round(splash.p) + '%';
+}
+function splashFrame() {
+  if (!splash.el || splash.done) return;
+  const el = performance.now() - splash.t0;
+  const target = splash.ready ? 100 : 88 * (1 - Math.pow(1 - Math.min(1, el / 1500), 2));
+  splash.p += (target - splash.p) * 0.16;
+  if (target - splash.p < 0.3) splash.p = target;
+  splashPaint();
+  if (splash.ready && splash.p >= 99.4 && el > 850) { splashFinish(); return; }
+  splash.raf = requestAnimationFrame(splashFrame);
+}
+function splashStart() {
+  splash.el = $('loading');
+  if (!splash.el) return;
+  splash.fill = $('splashFill'); splash.pct = $('splashPct'); splash.tip = $('splashTip');
+  splash.t0 = performance.now();
+  splash.p = 3;
+  splashPaint();
+  if (splash.tip) {
+    splash.tipT = setInterval(() => {
+      if (splash.done || !splash.tip) return;
+      splash.tipI = (splash.tipI + 1) % SPLASH_TIPS.length;
+      splash.tip.textContent = SPLASH_TIPS[splash.tipI];
+    }, 1500);
+  }
+  splash.raf = requestAnimationFrame(splashFrame);
+  // safety net: never leave the player staring at the splash
+  setTimeout(() => { if (!splash.done) { splash.ready = true; splashFinish(); } }, 14000);
+}
+function splashFinish() {
+  if (splash.done) return;
+  splash.done = true;
+  splash.p = 100;
+  splashPaint();
+  if (splash.tip) splash.tip.textContent = 'Welcome to the garden';
+  if (splash.tipT) { clearInterval(splash.tipT); splash.tipT = null; }
+  cancelAnimationFrame(splash.raf);
+  setTimeout(() => {
+    if (!splash.el) return;
+    splash.el.classList.add('hide');
+    if (!save.welcomed) openWelcome();
+    setTimeout(() => { if (splash.el) splash.el.style.display = 'none'; }, 800);
+  }, 300);
+}
+function splashReady() {
+  if (splash.done) return;
+  splash.ready = true;
+  if (!splash.el) splashFinish();
+}
+splashStart();
+
 function setRay(sx, sy) {
   ndc.set(sx / window.innerWidth * 2 - 1, -(sy / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
@@ -11982,9 +12116,6 @@ updateHUD();
 renderQuestPanel();
 
 let firstFrame = true;
-if (!save.welcomed) {
-  setTimeout(() => { $('loading').classList.add('hide'); openWelcome(); }, 500);
-}
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
@@ -11992,7 +12123,7 @@ renderer.setAnimationLoop(() => {
     if (race && !race.over) raceUpdate(dt);
     updateRace3D(dt, t);
     renderer.render(raceScene, raceCam);
-    if (firstFrame) { firstFrame = false; setTimeout(() => $('loading').classList.add('hide'), 150); }
+    if (firstFrame) { firstFrame = false; splashReady(); }
     return;
   }
   for (const u of updaters) u(t, dt);
@@ -12026,7 +12157,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   if (firstFrame) {
     firstFrame = false;
-    setTimeout(() => $('loading').classList.add('hide'), 150);
+    splashReady();
     setTimeout(() => { buildThumbs(); if (drawer.classList.contains('open')) renderTab(); }, 200);
   }
 });
