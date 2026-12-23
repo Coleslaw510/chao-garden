@@ -6349,6 +6349,45 @@ function rayChao(sx, sy) {
   const hits = raycaster.intersectObjects(chaos.map((c) => c.hit), false);
   return hits.length ? hits[0].object.userData.chao : null;
 }
+/* Chao are small and always moving, so a finger on glass easily misses the raycast.
+   project the body to screen space and take the closest Chao under the touch instead. */
+function chaoScreenInfo(ch) {
+  if (!ch || !ch.root) return null;
+  const p = ch.root.position;
+  const v = new THREE.Vector3(p.x, p.y + 3.4, p.z).project(camera);
+  if (v.z > 1) return null;
+  const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+  const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+  // project a point three world units to the side to estimate its on-screen size
+  const e = new THREE.Vector3(p.x + 3, p.y + 3.4, p.z).project(camera);
+  const ex = (e.x * 0.5 + 0.5) * window.innerWidth;
+  return { x, y, size: Math.abs(ex - x) };
+}
+function chaoNear(sx, sy, pad) {
+  let best = null, bd = 1e9;
+  for (const ch of chaos) {
+    const s = chaoScreenInfo(ch);
+    if (!s) continue;
+    const r = Math.max(38, s.size * 0.9) + (pad || 0);
+    const d = Math.hypot(s.x - sx, s.y - sy);
+    if (d <= r && d < bd) { bd = d; best = ch; }
+  }
+  return best;
+}
+/* a Chao and a ripe plot can overlap on screen — the closer one wins */
+function touchCandidateAt(sx, sy) {
+  const ch = chaoNear(sx, sy);
+  const plot = ripePlotNear(sx, sy);
+  if (ch && plot) {
+    const c = chaoScreenInfo(ch), p = plotScreenPos(plot);
+    const cd = c ? Math.hypot(c.x - sx, c.y - sy) : 1e9;
+    const pd = p ? Math.hypot(p.x - sx, p.y - sy) : 1e9;
+    return cd <= pd ? { chao: ch } : { plot };
+  }
+  if (ch) return { chao: ch };
+  if (plot) return { plot };
+  return null;
+}
 function rayEgg(sx, sy) {
   setRay(sx, sy);
   const meshes = [...eggViews.values()].map((v) => v.mesh);
@@ -7475,7 +7514,7 @@ function handleTap(sx, sy) {
   closeDelCard();
   if (moveMode) return;
   if (fishGame && !fishGame.over) { fishAudioReady(); fishTapAction(); return; }
-  const ch = rayChao(sx, sy);
+  const ch = rayChao(sx, sy) || chaoNear(sx, sy, 8);
   if (ch) { selected = ch; happyHop(ch, true); gainXP(1); renderBubble(); return; }
   if (rayDock(sx, sy)) { dockTap(); return; }
   const egg = rayEgg(sx, sy);
@@ -7573,11 +7612,12 @@ canvas.addEventListener('pointerdown', (e) => {
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     return;
   }
-  const ripePlot = ripePlotNear(e.clientX, e.clientY);
-  if (ripePlot) { beginScythe(e, ripePlot); return; }
+  const cand = touchCandidateAt(e.clientX, e.clientY);
+  if (cand && cand.plot) { beginScythe(e, cand.plot); return; }
   const pick = pickAt(e.clientX, e.clientY);
-  if (!pick || !pick.chao) return;   // buildings and props never drag; taps are resolved in handleTap
-  const ct = { ch: pick.chao, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
+  const chaoHit = (pick && pick.chao) || (cand && cand.chao) || null;
+  if (!chaoHit) return;   // buildings and props never drag; taps are resolved in handleTap
+  const ct = { ch: chaoHit, sx: e.clientX, sy: e.clientY, t0: performance.now(), mode: 'pending', lastPet: 0, dropTarget: null, timer: 0 };
   ct.timer = setTimeout(() => {
     if (chaoTouch !== ct || ct.mode !== 'pending') return;
     ct.mode = 'pet'; ct.lastPet = performance.now();
@@ -7600,8 +7640,13 @@ canvas.addEventListener('pointermove', (e) => {
   }
   if (chaoTouch) {
     const ct = chaoTouch, now = performance.now();
-    if (ct.mode === 'pending' && Math.hypot(e.clientX - ct.sx, e.clientY - ct.sy) > 12) {
+    const moved = Math.hypot(e.clientX - ct.sx, e.clientY - ct.sy);
+    if (ct.mode === 'pending' && moved > 12) {
       clearTimeout(ct.timer);
+      ct.mode = 'drag';
+      beginLift(ct.ch);
+    } else if (ct.mode === 'pet' && moved > 16) {
+      // press-and-hold to pet, then slide: still picks the Chao up instead of petting forever
       ct.mode = 'drag';
       beginLift(ct.ch);
     }
