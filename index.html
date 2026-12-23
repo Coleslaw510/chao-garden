@@ -5462,7 +5462,8 @@ function spawnChao(opts) {
     habit: null, habitCd: 8 + Math.random() * 14,
   });
   ch.root.position.set(anchor[0], zone === 'pond' ? POND_Y : groundY(anchor[0], anchor[1]), anchor[1]);
-  addOutline(ch.root, 0.05, 'parts', 6);
+  // no inverted-hull outline on chao: the dark shell read as a heavy black edge on the soft,
+  // round SA2 models, so they are drawn clean and let the toon shading carry the silhouette
   ch.root.rotation.y = ch.heading;
   ch.hit.userData.chao = ch;
   chaos.push(ch);
@@ -5948,7 +5949,7 @@ function inOpenZone(x, z) {
 function buildingValid(x, z, ignoreId, type) {
   const def = BUILDING_DEFS[type];
   if (!def) return false;
-  if (island.normDist(x, z) > 0.86 && !inOpenZone(x, z)) return false;
+  if (island.normDist(x, z) > 0.94 && !inOpenZone(x, z)) return false;
   if (pondField(x, z) > -0.06) return false;
   if (terrace.normDist(x, z) < 1.16) return false;
   for (const b of blockers) if (b.normDist(x, z) < 1.15) return false;
@@ -6453,7 +6454,7 @@ $('pkClose').addEventListener('click', closePicker);
    TILE GRID — strict rectangular footprints, snapping, pads and lines
    ===================================================================== */
 const TILE = 3.4;                                 // world units per grid tile
-const GX0 = -48, GX1 = 48, GZ0 = -30, GZ1 = 30;   // tile index bounds
+const GX0 = -50, GX1 = 50, GZ0 = -32, GZ1 = 32;   // tile index bounds (out to the grass edge)
 /* every placeable item owns a rectangular footprint in tiles */
 const FOOTPRINTS = {
   gardenPlot: [2, 2], berryPatch: [2, 2], goldBerryPatch: [2, 2],
@@ -6478,7 +6479,7 @@ function tileOpen(gx, gz) {
   if (hit !== undefined) return hit;
   const x = tileCenterX(gx), z = tileCenterZ(gz);
   let ok = true;
-  if (island.normDist(x, z) > 0.86 && !inOpenZone(x, z)) ok = false;
+  if (island.normDist(x, z) > 0.94 && !inOpenZone(x, z)) ok = false;
   if (ok && pondField(x, z) > -0.06) ok = false;
   if (ok && terrace.normDist(x, z) < 1.16) ok = false;
   if (ok) for (const b of blockers) if (b.normDist(x, z) < 1.15) { ok = false; break; }
