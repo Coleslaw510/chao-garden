@@ -54,6 +54,9 @@
     font-weight: 800; font-size: 20px; letter-spacing: 0.2px; color: #1f2a3c;
   }
   .pill.lv { padding: 0 16px; gap: 5px; }
+  .pill.chao { padding: 0 14px 0 7px; gap: 5px; }
+  .pill.chao svg { width: 30px; height: 30px; }
+  .pill.chao .num { min-width: 42px; font-size: 17px; letter-spacing: 0; }
   .pill.lv small { font-size: 15px; font-weight: 700; color: #3c4a62; }
   .pill svg { width: 28px; height: 28px; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.18)); }
   .pill .num { min-width: 30px; text-align: right; flex: 1; }
@@ -217,6 +220,8 @@
   .quest .claim { border: 0; border-radius: 10px; padding: 6px 9px; font-family: inherit; font-weight: 800; font-size: 11.5px; color: #fff; background: #2fc05e; cursor: pointer; }
   .quest .claim.off { background: rgba(40,80,130,.18); color: #5a6a82; }
   .qhint { font-size: 11px; color: #5b6b84; padding: 6px 2px 2px; }
+  .qWho { margin: 0 0 7px; font-size: 12px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; color: #16457a; }
+  .rWho { margin: -2px 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #2c4363; }
 
   /* ---------- Build toolbar ---------- */
   #buildBar { position: fixed; left: 50%; bottom: calc(16px + var(--sb)); z-index: 6; display: flex; gap: 8px; padding: 7px; border-radius: 18px; background: rgba(255,255,255,.82); border: 1.5px solid #fff; box-shadow: 0 6px 20px rgba(20,60,110,.28); opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px); transition: opacity .2s ease, transform .2s ease; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -717,6 +722,86 @@
   .setCard .setDanger { border: 2px solid #ffd0c8; background: linear-gradient(180deg, #ff8a7a, #d63a2c); color: #ffffff; }
   .setCard .setDanger.armed { background: linear-gradient(180deg, #ff5a4a, #a8231a); }
   .setCard .setOk { border: 2px solid #fff3c4; background: var(--gc-gold); color: #5a3200; }
+  .setField { display: block; margin: 2px 0 4px; text-align: left; }
+  .setField span { display: block; margin: 0 2px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: #cfeaff; }
+  .setField input {
+    width: 100%; height: 40px; padding: 0 12px; border-radius: 12px; font-family: inherit;
+    font-size: 14px; font-weight: 800; color: #1f4a7a; text-align: center; letter-spacing: 0.4px;
+    background: linear-gradient(180deg, #fffdf5, #eaf6ff); border: 2px solid #fff8d8;
+    box-shadow: inset 0 2px 0 #ffffff, 0 2px 0 rgba(6,40,74,0.35); outline: none;
+  }
+  .setWho { margin: 0 0 10px !important; font-size: 11px !important; font-weight: 800 !important; color: #ffe9a8 !important; letter-spacing: 0.4px; }
+
+  /* ---------------- First-run welcome + one-page guide ---------------- */
+  #welcome, #guide {
+    position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center;
+    padding: calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));
+    background: radial-gradient(circle at 50% 30%, rgba(46,132,208,0.5), rgba(5,22,44,0.78));
+    -webkit-backdrop-filter: blur(7px) saturate(1.15); backdrop-filter: blur(7px) saturate(1.15);
+  }
+  #welcome.show, #guide.show { display: flex; }
+  .wcCard {
+    position: relative; width: min(430px, 94vw); padding: 16px 16px 15px; border-radius: 24px; text-align: center;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 36%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 18px 44px rgba(4,20,44,0.6);
+    animation: zoneIn 0.24s ease both;
+  }
+  .wcCard h3 {
+    margin: 0 0 3px; font-size: 21px; font-weight: 900; letter-spacing: 0.6px; color: #ffffff;
+    text-shadow: 0 2px 0 #11457e, 0 0 14px rgba(180,232,255,0.6);
+  }
+  .wcSub { margin: 0 0 12px; font-size: 11.5px; font-weight: 700; color: #d6f1ff; }
+  .wcArt { width: 54px; height: 54px; margin: 0 auto 6px; display: block; filter: drop-shadow(0 4px 6px rgba(4,30,60,0.45)); }
+  .wcArt svg { width: 100%; height: 100%; }
+  .wcInput {
+    width: 100%; height: 46px; padding: 0 14px; border-radius: 14px; font-family: inherit;
+    font-size: 16px; font-weight: 800; color: #1f4a7a; text-align: center; letter-spacing: 0.6px;
+    background: linear-gradient(180deg, #fffdf5, #eaf6ff); border: 2px solid #fff8d8;
+    box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 rgba(6,40,74,0.32); outline: none;
+  }
+  .wcInput::placeholder { color: #9db4c8; font-weight: 700; }
+  .wcHint { min-height: 15px; margin: 6px 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px; color: #ffd9d2; }
+  .wcGo {
+    width: 100%; height: 48px; margin-top: 4px; border-radius: 15px; cursor: pointer; font-family: inherit;
+    font-size: 15px; font-weight: 900; letter-spacing: 1.6px; color: #5a3200;
+    background: var(--gc-gold); border: 2.5px solid #fff6cf;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.8), 0 4px 0 #a35f00, 0 9px 18px rgba(6,30,60,0.4);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .wcGo:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 0 1px 0 #a35f00; }
+  .gCard {
+    position: relative; width: min(660px, 96vw); max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 13px 14px 13px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, #3aa7ee 0%, #2a86d6 30%, #1a5cab 100%);
+    border: 3px solid #a9e2ff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 18px 44px rgba(4,20,44,0.6);
+    animation: zoneIn 0.24s ease both;
+  }
+  .gCard h3 { margin: 0 0 2px; font-size: 18px; font-weight: 900; letter-spacing: 1.4px; color: #ffffff; text-shadow: 0 2px 0 #11457e; }
+  .gSub { margin: 0 0 9px; font-size: 10.5px; font-weight: 700; color: #d6f1ff; letter-spacing: 0.3px; }
+  .gRow {
+    display: flex; align-items: flex-start; gap: 9px; margin-bottom: 6px; padding: 7px 9px;
+    border-radius: 13px; text-align: left;
+    background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(234,246,255,0.93));
+    border: 1.5px solid #ffffff; box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgba(6,40,74,0.22);
+  }
+  .gArt { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .gArt svg { width: 100%; height: 100%; }
+  .gTxt b { display: block; font-size: 12px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #16457a; }
+  .gTxt span { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; line-height: 1.32; color: #3c5a78; }
+  @media (max-height: 460px) {
+    .gCard { padding: 10px 11px 10px; border-radius: 18px; }
+    .gCard h3 { font-size: 15px; }
+    .gSub { margin-bottom: 6px; }
+    .gRow { padding: 5px 8px; margin-bottom: 4px; }
+    .gArt { width: 26px; height: 26px; }
+    .gTxt b { font-size: 11px; }
+    .gTxt span { font-size: 10px; line-height: 1.25; }
+    .wcGo { height: 42px; font-size: 13px; }
+    .wcCard { padding: 12px 13px 12px; }
+    .wcArt { width: 42px; height: 42px; }
+  }
   .bpantry { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 2px 9px; }
   .bpill {
     display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 999px;
@@ -1279,6 +1364,15 @@
     text-transform: uppercase; color: #6b4a12; background: linear-gradient(180deg, #fff0bd, #ffd45e 60%, #eea41c);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 0 #b67306;
   }
+  .icEffect {
+    display: block; margin: 2px auto 0; padding: 2px 8px 3px; max-width: 100%;
+    border-radius: 9px; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.2;
+    text-transform: uppercase; color: #eaf9ff;
+    background: linear-gradient(180deg, #55b7ee 0%, #2b83cf 58%, #1b5fa4 100%);
+    border: 1.5px solid rgba(190,238,255,0.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 0 #164a80;
+    text-shadow: 0 1px 0 rgba(6,40,74,0.6);
+  }
   .cardRule {
     height: 1.5px; margin: 4px 2px; border-radius: 2px;
     background: linear-gradient(90deg, rgba(150,105,45,0), rgba(150,105,45,0.42), rgba(150,105,45,0));
@@ -1727,6 +1821,10 @@
     <svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.45" stop-color="#ffc915"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="#8a5a00" stroke-width="7.5"/><ellipse cx="16" cy="16" rx="11.5" ry="13" fill="none" stroke="url(#rg)" stroke-width="5.5"/><path d="M9 9 Q12 5.5 16 5" stroke="#fffbe0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
     <span class="num" id="ringNum">100</span>
   </div>
+  <div class="pill chao" id="pillChao" data-pop="chao" role="button" tabindex="0">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f9ff"/><stop offset="0.5" stop-color="#a6e4ff"/><stop offset="1" stop-color="#63bfe8"/></linearGradient></defs><path d="M16 6.6c-4.9 0-8.6 3.7-8.6 8.4 0 2.2 1 3.5 1 4.8 0 1.3-1 2.1-1 3.6 0 2.5 2.8 3.8 8.6 3.8s8.6-1.3 8.6-3.8c0-1.5-1-2.3-1-3.6 0-1.3 1-2.6 1-4.8 0-4.7-3.7-8.4-8.6-8.4z" fill="url(#chG)" stroke="#2f6f9c" stroke-width="1.7" stroke-linejoin="round"/><ellipse cx="12.4" cy="15.4" rx="1.7" ry="1.9" fill="#2f6f9c"/><ellipse cx="19.6" cy="15.4" rx="1.7" ry="1.9" fill="#2f6f9c"/><ellipse cx="12" cy="14.7" rx="0.6" ry="0.7" fill="#ffffff"/><ellipse cx="19.2" cy="14.7" rx="0.6" ry="0.7" fill="#ffffff"/><circle cx="16" cy="4.6" r="2.4" fill="#ffe9a8" stroke="#c99a2e" stroke-width="1.4"/></svg>
+    <span class="num" id="chaoNum">0 / 2</span>
+  </div>
 </div>
 
 <div id="rotateHint">Turn your phone sideways for the full garden</div>
@@ -1860,10 +1958,28 @@
 
 <div id="settings"><div class="setCard">
   <h3>Settings</h3>
-  <p>Reset your garden or jump back into free play.</p>
+  <p class="setWho" id="setWho">Playing as Chao Keeper</p>
+  <label class="setField"><span>Username</span><input id="setName" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+  <button id="setGuide" class="setOk">Game Guide</button>
   <button id="setReload" class="setOk">Reload Latest Version</button>
   <button id="setReset" class="setDanger">Reset save</button>
   <button id="setClose" class="setOk">Close</button>
+</div></div>
+
+<div id="welcome"><div class="wcCard">
+  <span class="wcArt" id="wArt"></span>
+  <h3>Welcome to Chao Garden!</h3>
+  <p class="wcSub">Pick a name the garden will remember</p>
+  <input id="wName" class="wcInput" type="text" maxlength="18" placeholder="Chao Keeper" autocomplete="off" spellcheck="false" aria-label="Username">
+  <div class="wcHint" id="wHint"></div>
+  <button id="wGo" class="wcGo">CONTINUE</button>
+</div></div>
+
+<div id="guide"><div class="gCard">
+  <h3>QUICK GUIDE</h3>
+  <p class="gSub">Five things to try in your first ten minutes</p>
+  <div id="gList"></div>
+  <button id="gGo" class="wcGo">START PLAYING</button>
 </div></div>
 
 <div id="zoneModal"><div class="zoneCard">
@@ -1931,7 +2047,7 @@
   <button id="raceBoost">BOOST</button>
   <div id="raceMsg"></div>
   <div id="racePick"><button class="rclose" id="racePickClose" aria-label="Close">&times;</button><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
-  <div id="raceEnd"><button class="rclose" id="raceEndClose" aria-label="Close">&times;</button><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
+  <div id="raceEnd"><button class="rclose" id="raceEndClose" aria-label="Close">&times;</button><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="rWho" id="raceEndWho"></div><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
   <div id="raceTapHint">Tap anywhere to boost · hit the gold zone for a surge</div>
 </div>
 
@@ -3536,7 +3652,7 @@ const QUEST_POOL = [
 function defaultSave() {
   const now = Date.now();
   return {
-    v: 2, lv: 1, xp: 0, rings: 180, drives: 0, fruit: 3,
+    v: 2, lv: 1, xp: 0, rings: 180, drives: 0, fruit: 3, username: '', welcomed: false, guideSeen: false,
     chao: [], buildings: [], hatches: 0, caveTask: null, last: now, lastRace: 0,
     earned: 0, fruitMix: { round: 3, gold: 0, berry: 0 }, fishLog: {}, fishStock: 0,
     pantry: { berry: 0, peach: 0, grain: 0 }, treats: { juice: 0, swim: 0, speed: 0 }, orders: [],
@@ -3552,7 +3668,15 @@ function defaultSave() {
 }
 let save;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { save = null; }
+const hadSave = !!(save && save.v === 2);
 if (!save || save.v !== 2) save = defaultSave();
+/* first-run welcome: only brand new saves see it, returning saves are migrated silently */
+const freshSave = !hadSave;
+if (typeof save.username !== 'string') save.username = '';
+save.username = save.username.trim().slice(0, 18);
+if (!save.username) save.username = freshSave ? '' : 'Chao Keeper';
+if (typeof save.welcomed !== 'boolean') save.welcomed = !freshSave;
+if (typeof save.guideSeen !== 'boolean') save.guideSeen = !freshSave;
 if (!save.quests || !Array.isArray(save.quests.active)) save.quests = defaultSave().quests;
 if (typeof save.earned !== 'number') save.earned = Math.max(0, save.rings || 0);
 if (!save.fruitMix || typeof save.fruitMix !== 'object') save.fruitMix = { round: save.fruit || 0, gold: 0, berry: 0 };
@@ -5059,6 +5183,12 @@ function fmtTime(ms) {
 function updateHUD() {
   $('lvNum').textContent = save.lv;
   $('ringNum').textContent = save.rings;
+  const cn = $('chaoNum');
+  if (cn) {
+    cn.textContent = chaoSlotsText();
+    const pill = $('pillChao');
+    if (pill) pill.classList.toggle('full', chaoUsed() >= chaoCap());
+  }
   const row = levelRow(save.lv);
   const pct = row.xpNext === Infinity ? 100 : clamp(save.xp / row.xpNext * 100, 0, 100);
   const bar = $('xpFill'); if (bar) bar.style.width = pct + '%';
@@ -5177,6 +5307,17 @@ function popHTML(kind) {
       </div>
       <div class="psec">${maxed ? 'Unlocked' : 'Next level unlocks'}</div>
       <div class="plist">${tags}</div>`;
+  }
+  if (kind === 'chao') {
+    const cap = chaoCap(), used = chaoUsed();
+    const houses = cottageCount();
+    return `<div class="ph">${ICON.chao}<b>${used} / ${cap}</b><span style="font-weight:800">chao</span></div>
+      <div class="psub">${used >= cap ? 'Every bed is taken — build another Chao Cottage for +2 space.' : `${cap - used} free slot${cap - used === 1 ? '' : 's'}. Each Chao Cottage adds +2 capacity and helps Chao rest faster.`}</div>
+      <div class="pgrid" style="margin-top:9px">
+        <div class="pcell">${ICON.chao}<b>${chaos.length}</b><span>Hatched</span></div>
+        <div class="pcell">${ICON.nest}<b>${save.eggs.length}</b><span>Eggs</span></div>
+        <div class="pcell">${ICON.cottage}<b>${houses}</b><span>Cottages</span></div>
+      </div>`;
   }
   if (kind === 'rings') {
     return `<div class="ph">${ICON.ring}<b>${save.rings}</b><span style="font-weight:800">rings</span></div>
@@ -5349,7 +5490,7 @@ function renderQuestPanel() {
   const next = MILESTONES.find((m) => save.lv < m.lv) || null;
   const ms = `<div class="msHead">${next ? `Next unlock · LV ${next.lv} ${next.label}` : 'Every milestone unlocked — Champion of the garden'}</div>
     <div class="msList">${MILESTONES.map((m) => `<div class="msRow ${save.lv >= m.lv ? 'on' : ''}"><b>LV ${m.lv}</b><span>${m.label}</span><em>${save.lv >= m.lv ? 'Done' : `${Math.max(0, m.lv - save.lv)} to go`}</em></div>`).join('')}</div>`;
-  $('questPanel').innerHTML = ms + q.active.map((id) => {
+  $('questPanel').innerHTML = `<div class="qWho">${userName()}'s Garden</div>` + ms + q.active.map((id) => {
     const def = QUEST_POOL.find((d) => d.id === id);
     if (!def) return '';
     const cur = Math.min(q.prog[id] || 0, def.target), done = cur >= def.target;
@@ -5632,7 +5773,7 @@ const BUILDING_DEFS = {
   gardenPlot: { name: 'Garden Plot', lv: 1, cost: 40, r: 3.6, plot: true, maxOwned: 18, blurb: 'Plant & harvest crops', color: '#7a5230' },
   juiceStand: { name: 'Juice Stand', lv: 1, cost: 60, r: 3.8, craft: true, maxOwned: 1, blurb: 'Craft Chao Treats', color: '#ff8a5a' },
   orderBoard: { name: 'Order Board', lv: 1, cost: 70, r: 4.4, orders: true, maxOwned: 1, blurb: 'Fill orders for rings', color: '#b98a52' },
-  chaoCottage: { name: 'Chao Cottage', lv: 2, cost: 260, r: 4.5, cottage: true, maxOwned: 3, blurb: 'Housing · +2 Chao cap · fast rest', color: '#f2a6c6' },
+  chaoCottage: { name: 'Chao Cottage', lv: 2, cost: 260, r: 5.0, cottage: true, maxOwned: 3, blurb: 'Housing · +2 Chao cap · fast rest', color: '#f2a6c6' },
   chaoBakery: { name: 'Chao Bakery', lv: 4, cost: 340, r: 4.7, bake: true, maxOwned: 1, blurb: 'Bake high-value Chao treats', color: '#e8a35a' },
   jamHut: { name: 'Jam & Candy Hut', lv: 6, cost: 420, r: 4.4, craft: true, craftKind: 'jam', maxOwned: 1, blurb: 'Berry Jam · Peach Spread · Star Drops', color: '#d9548a' },
   toyWorkshop: { name: 'Toy Workshop', lv: 8, cost: 560, r: 4.6, craft: true, craftKind: 'workshop', maxOwned: 1, blurb: 'Mini-Shoes · Bubble Floatie · Hero Whistle', color: '#4f86d8' },
@@ -5647,7 +5788,7 @@ const BUILDING_DEFS = {
   rockGarden: { name: 'Rock Garden', lv: 1, cost: 55, r: 2.8, maxOwned: 8, decor: true, comfort: 2, blurb: 'Mossy stones · +2% comfort', color: '#a9b2ba' },
   stonePath: { name: 'Stone Path', lv: 3, cost: 60, r: 2.4, maxOwned: 10, decor: true, comfort: 2, blurb: 'Winding stones · +2% comfort', color: '#cfc6b6' },
   fountain: { name: 'Chao Fountain', lv: 6, cost: 480, r: 4.2, maxOwned: 1, decor: true, comfort: 12, blurb: 'Bubbling centrepiece · +12% comfort', color: '#5fc8f0' },
-  pantry: { name: 'Pantry', lv: 1, cost: 0, r: 4.6, pantry: true, maxOwned: 1, blurb: 'Stores food, tools & drives', color: '#c98a52' },
+  pantry: { name: 'Pantry', lv: 1, cost: 0, r: 7.8, pantry: true, maxOwned: 1, blurb: 'Stores food, tools & drives', color: '#c98a52' },
   bigRock: { name: 'Boulder', lv: 1, cost: 85, r: 3.4, maxOwned: 6, decor: true, blurb: 'A big mossy boulder for the lawn', color: '#b8a890' },
   wildTree: { name: 'Shade Tree', lv: 1, cost: 110, r: 3.6, maxOwned: 6, decor: true, blurb: 'A leafy tree that never sheds fruit', color: '#4f9e46' },
 };
@@ -5825,37 +5966,90 @@ function makeBuildingModel(type) {
     board.position.set(0, 2.1, 1.36); g.add(board);
   }
   if (type === 'chaoCottage') {
-    // rounded pastel shell hut: warm doorway, leaf roof trim, flowers, chimney puff
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.3, 0.5, 12), lam('#e8d3b4'));
+    // cosy toon house: cream walls, blue shingled roof with gold trim, arched door,
+    // glowing windows with flower boxes and a chimney that puffs smoke
+    const base = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.5, 6.8), lam('#e6d6bb'));
     base.position.y = 0.25; g.add(base);
-    const shellMat = toonMat({ color: '#f7b6cd', shininess: 44, specular: '#ffffff', flatShading: true });
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(3.85, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
-    dome.position.y = 0.45; dome.scale.y = 0.94; g.add(dome);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + 0.4;
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 6), lam(i % 2 ? '#8fd7a8' : '#6fc38c'));
-      leaf.scale.set(1, 0.28, 1.5);
-      leaf.position.set(Math.cos(a) * 2.85, 3.0, Math.sin(a) * 2.85);
-      leaf.rotation.set(0.5, -a, 0.2);
-      g.add(leaf);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(7.0, 4.4, 6.0), lam('#fff5e4'));
+    wall.position.y = 2.7; g.add(wall);
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(7.22, 0.46, 6.22), lam('#f2a6c6'));
+    skirt.position.y = 0.72; g.add(skirt);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.38, 4.5, 0.38), lam('#f2a6c6'));
+      post.position.set(sx * 3.3, 2.72, sz * 2.8); g.add(post);
     }
-    const door = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.4, 0.6), lam('#8a5a30'));
-    door.position.set(0, 1.2, 3.4); g.add(door);
-    const arch = new THREE.Mesh(new THREE.SphereGeometry(1.0, 12, 8, 0, Math.PI), lam('#8a5a30'));
-    arch.position.set(0, 2.4, 3.4); g.add(arch);
-    const glowDoor = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ color: '#ffd08a' }));
-    glowDoor.position.set(0, 1.15, 3.72); g.add(glowDoor);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2 + 0.2, rad = 3.15 + rr(-0.2, 0.2);
-      const f = new THREE.Mesh(new THREE.SphereGeometry(0.34, 6, 5), lam(i % 2 ? '#ffe04a' : '#ff8fb0'));
-      f.position.set(Math.cos(a) * rad, 0.85, Math.sin(a) * rad);
-      g.add(f);
+    // gable ends under the roof
+    const gs = new THREE.Shape();
+    gs.moveTo(-3.5, 0); gs.lineTo(3.5, 0); gs.lineTo(0, 2.4); gs.lineTo(-3.5, 0);
+    const gGeo = new THREE.ShapeGeometry(gs);
+    const gMat = toonMat({ color: '#fff5e4', side: THREE.DoubleSide });
+    for (const sz of [-1, 1]) { const gm = new THREE.Mesh(gGeo, gMat); gm.position.set(0, 4.88, sz * 3.0); g.add(gm); }
+    // pitched shingled roof, gold ridge and trim
+    for (const sz of [-1, 1]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.46, 4.15), lam('#4f86d8'));
+      r.position.set(0, 6.12, sz * 1.6); r.rotation.x = sz * -0.62; g.add(r);
+      for (let i = 0; i < 4; i++) {
+        const row = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.17, 0.52), lam(i % 2 ? '#6da0e6' : '#3f72c4'));
+        row.position.set(0, 0.29, -1.5 + i * 0.96); r.add(row);
+      }
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.22, 0.28), lam('#f7b733'));
+      trim.position.set(0, 0.3, sz * 2.02); r.add(trim);
     }
-    const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 2.2, 8), lam('#c9d4e0'));
-    chim.position.set(1.7, 4.0, -1.5); g.add(chim);
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 7), toonMat({ color: '#ffffff', transparent: true, opacity: 0.42 }));
-    puff.position.set(1.7, 5.4, -1.5); g.add(puff);
-    g.userData.cottagePuff = puff;
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.44, 0.62), lam('#f7b733'));
+    ridge.position.y = 7.36; g.add(ridge);
+    // arched wooden front door with knob, frame and doorstep
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.3), lam('#f7b733'));
+    frame.position.set(0, 1.85, 3.0); g.add(frame);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.5, 0.34), lam('#8a5a30'));
+    door.position.set(0, 1.72, 3.08); g.add(door);
+    const arch = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam('#8a5a30'));
+    arch.scale.set(1, 0.85, 0.34); arch.position.set(0, 2.92, 3.08); g.add(arch);
+    const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.7), new THREE.MeshBasicMaterial({ color: '#ffd08a' }));
+    doorGlow.position.set(0, 1.5, 3.27); g.add(doorGlow);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), lam('#f7b733'));
+    knob.position.set(0.66, 1.7, 3.3); g.add(knob);
+    const stoop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.28, 1.0), lam('#dcc9a6'));
+    stoop.position.set(0, 0.5, 3.5); g.add(stoop);
+    const stoop2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 1.4), lam('#cdb894'));
+    stoop2.position.set(0, 0.32, 3.62); g.add(stoop2);
+    // glowing framed windows with flower boxes
+    for (const sx of [-1, 1]) {
+      const wf = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.5, 0.2), lam('#f7b733'));
+      wf.position.set(sx * 2.25, 2.72, 3.0); g.add(wf);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 1.12), new THREE.MeshBasicMaterial({ color: '#ffd98a' }));
+      glow.position.set(sx * 2.25, 2.72, 3.12); g.add(glow);
+      for (const m of [-1, 1]) {
+        const mull = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.12, 0.06), lam('#c98a3c'));
+        mull.position.set(sx * 2.25 + m * 0.28, 2.72, 3.16); g.add(mull);
+      }
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.32, 0.44), lam('#a8703c'));
+      box.position.set(sx * 2.25, 1.85, 3.22); g.add(box);
+      for (let i = 0; i < 4; i++) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 6), lam(i % 2 ? '#ff8fb0' : '#ffe04a'));
+        fl.position.set(sx * 2.25 - 0.58 + i * 0.39, 2.05, 3.24); g.add(fl);
+      }
+      // side window
+      const sf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 1.5), lam('#f7b733'));
+      sf.position.set(sx * 3.55, 2.72, -0.4); g.add(sf);
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.05), new THREE.MeshBasicMaterial({ color: '#ffd98a' }));
+      sg.position.set(sx * 3.66, 2.72, -0.4); sg.rotation.y = sx * Math.PI / 2; g.add(sg);
+    }
+    // brick chimney + soft smoke puffs
+    const chim = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.8, 0.95), lam('#d98a6a'));
+    chim.position.set(2.15, 7.5, -1.65); g.add(chim);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.26, 1.18), lam('#b06a4a'));
+    cap.position.set(2.15, 8.95, -1.65); g.add(cap);
+    const puffs = [];
+    for (let i = 0; i < 3; i++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 7), toonMat({ color: '#ffffff', transparent: true, opacity: 0.4 }));
+      puff.position.set(2.15, 9.2, -1.65);
+      puff.userData.y0 = 9.2;
+      puff.userData.phase = i / 3;
+      g.add(puff);
+      puffs.push(puff);
+    }
+    g.userData.cottagePuff = puffs[0];
+    g.userData.puffs = puffs;
     return g;
   }
   if (type === 'bigRock') {
@@ -5887,49 +6081,88 @@ function makeBuildingModel(type) {
     return g;
   }
   if (type === 'pantry') {
-    // cosy storage barn: cream plank walls, warm timber frame, blue roof with a gold ridge
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.2, 0.5, 12), lam('#e8d3b4'));
-    base.position.y = 0.25; g.add(base);
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(7.6, 4.3, 6.2), lam('#f7e8ca'));
-    wall.position.y = 2.4; g.add(wall);
-    const plank = lam('#e2cba4');
-    for (let i = 0; i < 6; i++) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(7.64, 0.15, 6.24), plank);
-      p.position.y = 0.72 + i * 0.7; g.add(p);
+    // proper storage barn: cream plank walls, bold blue pitched roof with gold trim,
+    // framed double doors and crates stacked out front (about 1.7x the old shed)
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(6.9, 7.3, 0.7, 16), lam('#dcc39c'));
+    plinth.position.y = 0.35; g.add(plinth);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(12.6, 7.2, 9.8), lam('#f9ecd2'));
+    wall.position.y = 4.3; g.add(wall);
+    for (let i = 0; i < 7; i++) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(12.68, 0.22, 9.88), lam(i % 2 ? '#efdab4' : '#e6cfa4'));
+      p.position.y = 1.35 + i * 0.98; g.add(p);
     }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, 4.5, 0.46), lam('#b07a42'));
-      post.position.set(sx * 3.62, 2.4, sz * 2.92); g.add(post);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.86, 7.7, 0.86), lam('#a8703c'));
+      post.position.set(sx * 5.95, 4.3, sz * 4.55); g.add(post);
     }
-    const roofMat = lam('#3f7fd0');
-    for (const sz of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.42, 3.95), roofMat);
-      r.position.set(0, 5.5, sz * 1.55); r.rotation.x = sz * -0.53; g.add(r);
-    }
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.46, 0.58), lam('#f7b733'));
-    ridge.position.y = 6.42; g.add(ridge);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(12.95, 0.52, 10.1), lam('#a8703c'));
+    sill.position.y = 0.95; g.add(sill);
     const gableShape = new THREE.Shape();
-    gableShape.moveTo(-3.8, 0); gableShape.lineTo(3.8, 0); gableShape.lineTo(0, 1.9); gableShape.lineTo(-3.8, 0);
+    gableShape.moveTo(-6.3, 0); gableShape.lineTo(6.3, 0); gableShape.lineTo(0, 3.15); gableShape.lineTo(-6.3, 0);
     const gableGeo = new THREE.ShapeGeometry(gableShape);
-    const gableMat = toonMat({ color: '#f7e8ca', side: THREE.DoubleSide });
+    const gableMat = toonMat({ color: '#f9ecd2', side: THREE.DoubleSide });
     for (const sz of [-1, 1]) {
       const gm = new THREE.Mesh(gableGeo, gableMat);
-      gm.position.set(0, 4.5, sz * 3.06); g.add(gm);
+      gm.position.set(0, 7.85, sz * 4.9); g.add(gm);
     }
-    const door = new THREE.Mesh(new THREE.BoxGeometry(2.7, 3.0, 0.3), lam('#8a5a30'));
-    door.position.set(0, 1.75, 3.16); g.add(door);
+    for (const sz of [-1, 1]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(13.9, 0.68, 7.0), lam('#3f7fd0'));
+      r.position.set(0, 9.42, sz * 2.6); r.rotation.x = sz * -0.55; g.add(r);
+      for (let i = 0; i < 5; i++) {
+        const row = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.19, 0.5), lam(i % 2 ? '#5b98e0' : '#346db8'));
+        row.position.set(0, 0.4, -2.7 + i * 1.25); r.add(row);
+      }
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.26, 0.32), lam('#f7b733'));
+      trim.position.set(0, 0.4, sz * 3.4); r.add(trim);
+    }
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.62, 1.15), lam('#f7b733'));
+    ridge.position.y = 11.1; g.add(ridge);
+    // framed double doors with gold cross-bracing
     for (const sx of [-1, 1]) {
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 0.12), lam('#f7b733'));
-      brace.position.set(sx * 1.33, 1.75, 3.32); g.add(brace);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.4, 0.42), lam('#8a5a30'));
+      leaf.position.set(sx * 1.56, 3.6, 5.02); g.add(leaf);
+      for (const d of [-1, 1]) {
+        const br = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.1, 0.16), lam('#f7b733'));
+        br.position.set(sx * 1.56, 3.6, 5.26); br.rotation.z = d * 0.63; g.add(br);
+      }
+      const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 0.2), lam('#f7b733'));
+      hinge.position.set(sx * 3.06, 3.6, 5.26); g.add(hinge);
     }
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.22, 0.16), lam('#f7b733'));
-    lintel.position.set(0, 3.28, 3.32); g.add(lintel);
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.95), new THREE.MeshBasicMaterial({ color: '#ffd98a' }));
-    win.position.set(2.5, 2.55, 3.13); g.add(win);
-    const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.7, 10), lam('#e8c46a'));
-    bale.rotation.z = Math.PI / 2; bale.position.set(-2.75, 0.8, 2.5); g.add(bale);
-    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), lam('#c58a4a'));
-    crate.position.set(2.75, 0.72, 2.4); crate.rotation.y = 0.32; g.add(crate);
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.36, 0.3), lam('#f7b733'));
+    lintel.position.set(0, 6.42, 5.26); g.add(lintel);
+    for (const sx of [-1, 1]) {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.6, 0.26), lam('#f7b733'));
+      jamb.position.set(sx * 3.16, 3.6, 5.26); g.add(jamb);
+    }
+    // warm windows either side of the doors
+    for (const sx of [-1, 1]) {
+      const wf = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 0.22), lam('#a8703c'));
+      wf.position.set(sx * 4.7, 5.0, 5.0); g.add(wf);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 1.1), new THREE.MeshBasicMaterial({ color: '#ffd98a' }));
+      glow.position.set(sx * 4.7, 5.0, 5.13); g.add(glow);
+    }
+    // crates, barrel and hay bale stacked outside
+    for (const c of [[-5.05, 0.7, 4.9, 0.3], [-3.55, 0.7, 4.85, -0.4], [-5.05, 2.05, 4.9, 0.15]]) {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, 1.35), lam('#c58a4a'));
+      crate.position.set(c[0], c[1], c[2]); crate.rotation.y = c[3]; g.add(crate);
+      for (const d of [-1, 1]) {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 1.4), lam('#a8703c'));
+        strap.position.set(c[0], c[1] + d * 0.5, c[2]); strap.rotation.y = c[3]; g.add(strap);
+      }
+    }
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 1.5, 12), lam('#b0703c'));
+    barrel.position.set(5.25, 0.76, 4.6); g.add(barrel);
+    for (const yy of [0.45, 1.25]) {
+      const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.14, 12), lam('#8a5a30'));
+      hoop.position.set(5.25, yy - 0.09, 4.6); g.add(hoop);
+    }
+    const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.9, 12), lam('#e8c46a'));
+    bale.rotation.z = Math.PI / 2; bale.position.set(-5.9, 0.82, 3.1); g.add(bale);
+    // little gold sign over the doors
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.0, 0.18), lam('#fff6dd'));
+    sign.position.set(0, 7.2, 5.02); g.add(sign);
+    const signRim = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 0.22), lam('#f7b733'));
+    signRim.position.set(0, 7.76, 5.03); g.add(signRim);
     return g;
   }
   if (type === 'berryPatch' || type === 'goldBerryPatch') {
@@ -6252,7 +6485,9 @@ function spawnBuilding(data) {
   const def = BUILDING_DEFS[data.type];
   if (def.farm && !data.fruitReadyAt) data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   const g = new THREE.Group();
-  g.add(makeBuildingModel(data.type));
+  const model = makeBuildingModel(data.type);
+  g.add(model);
+  if (model.userData.puffs) g.userData.puffs = model.userData.puffs;
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(def.r * 0.86, def.r, 44).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: '#54ff9a', transparent: true, opacity: 0.6, depthWrite: false }));
@@ -6854,7 +7089,7 @@ const FOOTPRINTS = {
   toybox: [2, 2], hammock: [2, 2], swimFloat: [2, 2], flyHoop: [2, 2], runHurdle: [2, 2], powerBench: [2, 2],
   juiceStand: [2, 2], chaoBakery: [3, 2], chaoCottage: [3, 3], orderBoard: [2, 1],
   jamHut: [2, 2], toyWorkshop: [3, 2], gelatoCart: [2, 2],
-  flowerBed: [1, 1], lantern: [1, 1], bench: [1, 1], rockGarden: [1, 1], raceCave: [3, 3], pantry: [3, 2],
+  flowerBed: [1, 1], lantern: [1, 1], bench: [1, 1], rockGarden: [1, 1], raceCave: [3, 3], pantry: [4, 3],
   trampoline: [2, 2], runTrack: [2, 2], punchBag: [2, 2], gardenSwing: [2, 2], stonePath: [1, 1], fountain: [2, 2],
   bigRock: [2, 2], wildTree: [2, 2],
 };
@@ -7896,6 +8131,42 @@ function shopToolTotal() {
   const t = save.tools || {};
   return (t.axe || 0) + (t.shovel || 0) + (t.bolt || 0) + (t.pickaxe || 0);
 }
+/* one short line telling the player exactly what a purchase does */
+const BUILD_EFFECT = {
+  chaoCottage: '+2 Chao Capacity',
+  gardenPlot: 'Plant & Harvest',
+  berryPatch: 'Grows Berries',
+  goldBerryPatch: 'Grows Gold Berries',
+  juiceStand: 'Crafts Smoothies',
+  chaoBakery: 'Crafts Pies & Donuts',
+  jamHut: 'Crafts Jams & Candy',
+  toyWorkshop: 'Crafts Chao Toys',
+  gelatoCart: 'Crafts Gelato Treats',
+  orderBoard: 'Orders for Rings',
+  swimFloat: '+Swim Training',
+  runHurdle: '+Run Training',
+  flyHoop: '+Fly Training',
+  powerBench: '+Power Training',
+  trampoline: '+Fly Training',
+  runTrack: '+Run Training',
+  punchBag: '+Power Training',
+  hammock: '+Happiness',
+  toybox: '+Happiness',
+  gardenSwing: '+Happiness',
+  bigRock: 'Lawn Decor',
+  wildTree: 'Lawn Decor',
+};
+function buildEffect(k) {
+  const d = BUILDING_DEFS[k] || {};
+  if (BUILD_EFFECT[k]) return BUILD_EFFECT[k];
+  if (d.decor) return d.comfort ? `+${d.comfort}% Order Tips` : 'Lawn Decor';
+  if (d.craft) return 'Crafts Treats';
+  if (d.plot) return 'Plant & Harvest';
+  return '';
+}
+const EGG_EFFECT = { sky: 'Classic Stats', yellow: 'Classic Stats', pink: 'Classic Stats',
+  mint: 'Sweet Stats', lavender: 'Sweet Stats', twoTone: 'Rare Stats',
+  hero: 'Hero Stats', dark: 'Dark Stats', sonic: 'Elite Sonic Chao' };
 function shopBuildItem(k) {
   const d = BUILDING_DEFS[k];
   if (!d) return null;
@@ -7903,13 +8174,14 @@ function shopBuildItem(k) {
   let lv = d.lv;
   if (k === 'chaoCottage' && n >= cottageSlots() && cottageSlots() < 3) lv = n === 0 ? 2 : n === 1 ? 5 : 8;
   return { id: 'build:' + k, name: d.name, art: 'build:' + k, fallback: () => buildArt(k), cost: d.cost, lv,
-    sub: d.blurb, own: { n, max: mx }, full: n >= mx };
+    sub: d.blurb, effect: buildEffect(k), own: { n, max: mx }, full: n >= mx };
 }
 function shopItemsOf(cat) {
   if (cat === 'eggs') {
     return Object.entries(EGG_DEFS).map(([k, d]) => ({
       id: 'egg:' + k, name: d.name, art: 'egg:' + k, fallback: () => ICON.egg(EGG_ART[k] || '#9fd8f0'),
-      cost: d.cost, lv: d.lv, sub: d.blurb, badge: `${d.tier || 'Classic'} · ${d.perk || 'Neutral start'}`,
+      cost: d.cost, lv: d.lv, sub: d.blurb, effect: EGG_EFFECT[k] || (d.tier ? `${d.tier} Stats` : 'Classic Stats'),
+      badge: `${d.tier || 'Classic'} · ${d.perk || 'Neutral start'}`,
       own: { n: save.eggs.length, max: nestSlots() }, full: save.eggs.length >= nestSlots(),
     }));
   }
@@ -7944,6 +8216,7 @@ function shopItemCard(it) {
   const own = it.own.max == null ? `Owned: ${it.own.n}` : `Owned: ${it.own.n} / ${it.own.max}`;
   return `<div class="itemCard${locked ? ' locked' : ''}${maxed ? ' maxed' : ''}">
     <span class="cardName">${it.name}</span>
+    ${it.effect ? `<span class="icEffect">${it.effect}</span>` : ''}
     ${it.badge ? `<span class="icBadge">${it.badge}</span>` : ''}
     <span class="cardRule"></span>
     <span class="icArt">${shopThumb(it.art, it.fallback)}</span>
@@ -8245,6 +8518,7 @@ $('menuOpen').addEventListener('click', () => (drawer.classList.contains('open')
 let setArmed = false;
 function openSettings() {
   setArmed = false;
+  paintName();
   $('setReset').textContent = 'Reset save';
   $('setReset').classList.remove('armed');
   $('settings').classList.add('show');
@@ -8268,6 +8542,67 @@ $('setReset').addEventListener('click', () => {
   }
   hardReset();
 });
+/* ---------- username, welcome card and one-page guide ---------- */
+const DEFAULT_NAME = 'Chao Keeper';
+function userName() { return (save && save.username) ? save.username : DEFAULT_NAME; }
+function cleanName(v) {
+  const t = String(v == null ? '' : v).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim();
+  return t.slice(0, 18);
+}
+function paintName() {
+  const who = $('setWho');
+  if (who) who.textContent = 'Playing as ' + userName();
+  const nm = $('setName');
+  if (nm && document.activeElement !== nm) nm.value = userName();
+}
+function setUserName(v) {
+  const n = cleanName(v);
+  if (!n) return false;
+  save.username = n;
+  persist();
+  paintName();
+  renderQuestPanel();
+  return true;
+}
+const GUIDE_ROWS = [
+  ['Farm & Harvest', 'Tap empty soil, then drag a seed down from the crop bar. Tap ripe crops to set the scythe, then grab it and sweep.', () => ICON.sprout],
+  ['Craft & Orders', 'Make treats at the Juice Stand, Bakery and shops, then fill Orders for rings and XP.', () => ICON.juice],
+  ['Raise Chao', 'Buy eggs in the Shop, place Chao Houses for +2 Chao Capacity, and use toys to build stats.', () => ICON.chao],
+  ['Race, Fly & Dig', 'Enter Stadium Cups for emblems, launch Tails\' Plane for tools, and dig in the Crystal Cave.', () => ICON.flag],
+  ['Build & Clear', 'Long-press any building to move it, or tap rocks and trees to clear space for rings.', () => ICON.boulder],
+];
+function renderGuide() {
+  const list = $('gList');
+  if (!list) return;
+  list.innerHTML = GUIDE_ROWS.map((r) => `<div class="gRow"><span class="gArt">${r[2]()}</span><span class="gTxt"><b>${r[0]}</b><span>${r[1]}</span></span></div>`).join('');
+}
+function openGuide() { renderGuide(); $('guide').classList.add('show'); }
+function closeGuide() { $('guide').classList.remove('show'); }
+function openWelcome() {
+  $('wArt').innerHTML = ICON.chao;
+  $('wName').value = save.username || DEFAULT_NAME;
+  $('wHint').textContent = '';
+  $('welcome').classList.add('show');
+  const inp = $('wName');
+  if (inp) { try { inp.setSelectionRange(0, inp.value.length); } catch (e) {} }
+}
+function finishWelcome() {
+  if (!setUserName($('wName').value)) { $('wHint').textContent = 'Pick a name first'; return; }
+  save.welcomed = true;
+  persist();
+  $('welcome').classList.remove('show');
+  openGuide();
+}
+$('wGo').addEventListener('click', finishWelcome);
+$('wName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finishWelcome(); } });
+$('wName').addEventListener('input', () => { $('wHint').textContent = ''; });
+$('gGo').addEventListener('click', () => { save.guideSeen = true; persist(); closeGuide(); toast(`Welcome, ${userName()}!`); });
+$('setGuide').addEventListener('click', () => { $('settings').classList.remove('show'); openGuide(); });
+$('setName').addEventListener('change', () => {
+  if (!setUserName($('setName').value)) { $('setName').value = userName(); toast('Names cannot be blank'); }
+});
+$('setName').addEventListener('blur', () => { if (!setUserName($('setName').value)) $('setName').value = userName(); });
+
 $('closeDrawer').addEventListener('click', closeDrawer);
 drawerBack.addEventListener('click', closeDrawer);
 
@@ -8811,6 +9146,8 @@ function finishRace() {
   gainXP(rw.xp); questEvent('race'); updateHUD(); bump('pillRings'); persist();
   $('raceTapHint').style.display = 'none';
   $('raceEndTitle').textContent = place === 1 ? '1st place!' : place === 2 ? '2nd place!' : '3rd place!';
+  const reWho = $('raceEndWho');
+  if (reWho) reWho.textContent = userName() + ' · ' + r.chao.name;
   const order = raceStandings();
   const heights = { 1: 62, 2: 44, 3: 30 };
   const art = (o) => chaoPortrait({ color: o.color }) || '';
@@ -10222,6 +10559,22 @@ function endScythe() {
   updateHUD();
 }
 
+/* soft chimney smoke on every Chao Cottage */
+function updateCottageSmoke(t) {
+  for (const v of buildingViews.values()) {
+    const puffs = v.group.userData.puffs;
+    if (!puffs) continue;
+    for (let i = 0; i < puffs.length; i++) {
+      const p = puffs[i];
+      const k = (t * 0.24 + p.userData.phase) % 1;
+      p.position.y = p.userData.y0 + k * 3.4;
+      p.position.x = 2.15 + Math.sin(k * 5.2 + i) * 0.5 * k;
+      p.scale.setScalar(0.55 + k * 1.25);
+      p.material.opacity = 0.42 * Math.min(1, k * 6) * (1 - k);
+    }
+  }
+}
+
 /* ---------- crafting ---------- */
 /* one generic queue driver for every crafting building */
 function craftCore(kind, key, data) {
@@ -11347,6 +11700,9 @@ updateHUD();
 renderQuestPanel();
 
 let firstFrame = true;
+if (!save.welcomed) {
+  setTimeout(() => { $('loading').classList.add('hide'); openWelcome(); }, 500);
+}
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
@@ -11366,6 +11722,7 @@ renderer.setAnimationLoop(() => {
   }
   updateFeedFruits(dt, t);
   updateTrees(dt, t);
+  updateCottageSmoke(t);
   updateZones(dt);
   updatePlane(dt, t);
   updateCollecting(dt);
