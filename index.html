@@ -207,9 +207,9 @@
   #badges { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
   .badge { position: absolute; transform: translate(-50%,-100%); pointer-events: auto; cursor: pointer; border: 1.5px solid #fff; border-radius: 14px; padding: 4px 10px; font-family: inherit; font-weight: 800; font-size: 12px; letter-spacing: .2px; color: #1f3350; background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(232,244,255,.9)); box-shadow: 0 3px 10px rgba(20,60,110,.3); white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .badge.timer { background: rgba(24,44,70,.74); color: #fff; border-color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
-  .badge.ready { background: linear-gradient(180deg,#ffe98a,#ffbf18); color: #5a3a00; animation: badgeBounce 1.1s ease-in-out infinite; }
-  .badge.claim { background: linear-gradient(180deg,#9bf0a6,#2fc05e); color: #0a3a17; animation: badgeBounce .9s ease-in-out infinite; }
-  @keyframes badgeBounce { 0%,100% { transform: translate(-50%,-100%); } 50% { transform: translate(-50%,-138%); } }
+  .badge.ready { background: linear-gradient(180deg,#ffe98a,#ffbf18); color: #5a3a00; box-shadow: 0 3px 10px rgba(20,60,110,.3), inset 0 1px 0 #fff8d8; }
+  .badge.claim { background: linear-gradient(180deg,#9bf0a6,#2fc05e); color: #0a3a17; box-shadow: 0 3px 10px rgba(20,60,110,.3), inset 0 1px 0 #d8ffe2; }
+  .badge.ready:active, .badge.claim:active { transform: translate(-50%,-100%) scale(.94); }
 
   /* ---------- Quests ---------- */
   #questBtn { position: fixed; top: calc(10px + var(--st)); right: calc(14px + var(--sr)); z-index: 5; height: 40px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 7px; font-family: inherit; font-weight: 800; font-size: 15px; color: #1f2a3c; cursor: pointer; background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(232,242,252,.55)); border: 1.5px solid var(--glass-border); box-shadow: 0 3px 10px rgba(30,70,120,.22), inset 0 1px 0 rgba(255,255,255,.9); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); }
@@ -1910,6 +1910,33 @@
   .pTile b { font-size: 18px; font-weight: 900; color: #6b4210; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #fff8e6; }
   .pCost { min-height: 18px; margin: 11px 0 9px; font-size: 12.5px; font-weight: 900; letter-spacing: 0.7px; color: #9a7136; }
   .pCost .cShort { color: #c02b1c; }
+  /* sell row: tap a pantry item and it offers its ring value */
+  .pSell {
+    display: none; align-items: center; gap: 9px; margin: 9px 0 0; padding: 8px 9px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(236,246,255,0.84));
+    border: 2px solid #fff; box-shadow: inset 0 2px 0 #fff, 0 3px 10px rgba(30,70,120,0.16);
+  }
+  .pSell.show { display: flex; }
+  .pSell .sArt { flex: 0 0 34px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+  .pSell .sArt svg, .pSell .sArt img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(120,80,30,0.24)); }
+  .pSell .sMid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pSell .sName { font-size: 13.5px; font-weight: 900; color: #1c3350; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pSell .sVal { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: #8a6a3a; font-variant-numeric: tabular-nums; }
+  .pSell .sVal svg { width: 13px; height: 13px; }
+  .pSell button {
+    flex: none; height: 34px; padding: 0 11px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; color: #5a3200;
+    background: linear-gradient(180deg, #ffe89a, #f59f00); border: 1.5px solid #fff3c4;
+    box-shadow: inset 0 1px 0 #fff8d8, 0 2px 0 #a35f00;
+  }
+  .pSell button.all { color: #fff; background: linear-gradient(180deg, #5cc4ff, #1f7ad4); border-color: #bfe9ff; box-shadow: inset 0 1px 0 #e6f8ff, 0 2px 0 #0d4a8c; }
+  .pSell button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); }
+  .pTile.sel { background: rgba(255,255,255,0.95); box-shadow: inset 0 0 0 3px #ffc61a, 0 0 0 2px #fff; }
+  @media (max-height: 500px) {
+    .pSell { margin-top: 6px; padding: 6px 7px; gap: 7px; }
+    .pSell .sArt { flex-basis: 28px; width: 28px; height: 28px; }
+    .pSell button { height: 30px; padding: 0 9px; font-size: 10.5px; }
+  }
   .pFoot {
     display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 20px;
     background: linear-gradient(180deg, rgba(226,196,142,0.55), rgba(203,168,112,0.42));
@@ -2217,6 +2244,7 @@
     <button class="pTab" data-ptab="tools">Tools</button>
   </div>
   <div class="pGrid" id="pGrid"></div>
+  <div class="pSell" id="pSell"></div>
   <div class="pCost" id="pCost"></div>
   <div class="pFoot">
     <span class="pCap" id="pCap">CAPACITY: 0 / 45</span>
@@ -11418,6 +11446,7 @@ const PANTRY_FOOD = ['berry', 'peach', 'grain', 'apple', 'fish', 'juice', 'swim'
 const PANTRY_TOOLS = ['axe', 'shovel', 'bolt', 'pickaxe', 'drive', 'shard'];
 const PANTRY_BASE = 45, PANTRY_STEP = 25, PANTRY_MAX_LV = 8;
 let pantryTab = 'food';
+let pantryPick = null;
 function pantryLevel() { return clamp(save.pantryLevel || 1, 1, PANTRY_MAX_LV); }
 function pantryCapacity() { return PANTRY_BASE + PANTRY_STEP * (pantryLevel() - 1); }
 function pantryCountOf(k) {
@@ -11447,11 +11476,53 @@ function pantryFull(n) {
 }
 function pantryUpCost() { const lv = pantryLevel(); return { axe: lv, shovel: lv, bolt: lv }; }
 function canPantryUp() { const c = pantryUpCost(); return ['axe', 'shovel', 'bolt'].every((k) => (save.tools[k] || 0) >= c[k]); }
+/* What the barn pays for each item. Food only - expansion tools, pickaxes, drives and shards
+   are never sold, so an upgrade can never be blocked by a stray tap. */
+const SELL_PRICE = {
+  berry: 6, peach: 14, grain: 22, apple: 5, fish: 9,
+  juice: 22, swim: 34, speed: 44,
+  jam: 55, spread: 68, stardrop: 82,
+  minishoes: 95, floatie: 105, whistle: 125,
+  sundae: 80, peachpop: 92, starfloat: 108,
+  pie: 60, muffin: 85, donut: 120,
+};
+function sellPriceOf(k) { return SELL_PRICE[k] || 0; }
+function itemLabelOf(k) {
+  if (TIP_INFO[k] && TIP_INFO[k][0]) return TIP_INFO[k][0];
+  const r = (typeof recipeAny === 'function' ? recipeAny(k) : null);
+  return (r && r.name) || 'Item';
+}
+function renderPantrySell() {
+  const bar = $('pSell');
+  if (!bar) return;
+  const k = pantryPick, n = k ? pantryCountOf(k) : 0, price = k ? sellPriceOf(k) : 0;
+  if (!k || !n || !price) { bar.classList.remove('show'); bar.innerHTML = ''; if (!n) pantryPick = null; return; }
+  const art = PANTRY_ICON[k] || (typeof craftArtAny === 'function' ? craftArtAny(k) : '');
+  bar.innerHTML = (art ? '<span class="sArt">' + art + '</span>' : '')
+    + '<span class="sMid"><span class="sName">' + itemLabelOf(k) + ' &times;' + n + '</span>'
+    + '<span class="sVal">' + ICON.ring + price + ' each &middot; all ' + (price * n) + '</span></span>'
+    + '<button data-sell1="' + k + '">Sell 1</button>'
+    + '<button class="all" data-sellall="' + k + '">Sell All</button>';
+  bar.classList.add('show');
+}
+function sellFromPantry(k, n) {
+  const price = sellPriceOf(k);
+  if (!price) { toast('That is not for sale'); return; }
+  const take = Math.min(Math.max(0, n | 0), pantryCountOf(k));
+  if (take <= 0) { toast('Nothing left to sell'); renderPantry(); return; }
+  takeStock(k, take);
+  const gain = take * price;
+  addRings(gain);
+  if (pantryCountOf(k) <= 0) pantryPick = null;
+  sfx('sell'); bump('pillRings');
+  toast('Sold ' + take + ' ' + itemLabelOf(k) + ' - +' + gain + ' rings');
+  persist(); updateHUD(); renderPantry();
+}
 function renderPantry() {
   const list = pantryTab === 'food' ? PANTRY_FOOD : PANTRY_TOOLS;
   $('pGrid').innerHTML = list.map((k) => {
     const n = pantryCountOf(k), art = PANTRY_ICON[k] || (typeof craftArtAny === 'function' ? craftArtAny(k) : '');
-    return '<button class="pTile' + (n ? '' : ' zero') + '" data-pitem="' + k + '">'
+    return '<button class="pTile' + (n ? '' : ' zero') + (pantryPick === k ? ' sel' : '') + '" data-pitem="' + k + '">'
       + (art ? '<span class="pArt">' + art + '</span>' : '') + '<b>' + n + '</b></button>';
   }).join('');
   for (const b of $('pTabRow').querySelectorAll('[data-ptab]')) b.classList.toggle('on', b.dataset.ptab === pantryTab);
@@ -11467,6 +11538,7 @@ function renderPantry() {
   const up = $('pUp');
   up.disabled = maxed || !canPantryUp();
   up.textContent = maxed ? 'MAX' : 'UPGRADE';
+  renderPantrySell();
 }
 function upgradePantry() {
   if (pantryLevel() >= PANTRY_MAX_LV) { toast('The pantry is fully upgraded'); return; }
@@ -11498,8 +11570,8 @@ function openPantryUp() {
   $('pUpScreen').classList.add('show');
 }
 function closePantryUp() { const el = $('pUpScreen'); if (el) el.classList.remove('show'); }
-function openPantry() { renderPantry(); hideTip(); closePantryUp(); $('pantry').classList.add('show'); }
-function closePantry() { closePantryUp(); $('pantry').classList.remove('show'); hideTip(); }
+function openPantry() { pantryPick = null; renderPantry(); hideTip(); closePantryUp(); $('pantry').classList.add('show'); }
+function closePantry() { pantryPick = null; closePantryUp(); $('pantry').classList.remove('show'); hideTip(); }
 /* the barn belongs beside the meadow hub, just off the path - not out at the far-left edge */
 const PANTRY_HOME = { x: -26, z: 12 };   // a 4x3 block that is fully open, right off the path
 function ensurePantry() {
@@ -11529,12 +11601,21 @@ function ensurePantry() {
 $('pantry').addEventListener('click', (e) => {
   if (e.target === $('pantry') || e.target.closest('#pClose')) { closePantry(); return; }
   const tab = e.target.closest('[data-ptab]');
-  if (tab) { pantryTab = tab.dataset.ptab; hideTip(); renderPantry(); return; }
+  if (tab) { pantryTab = tab.dataset.ptab; pantryPick = null; hideTip(); renderPantry(); return; }
   if (e.target.closest('#pUp')) { openPantryUp(); return; }
   if (e.target.closest('#pUpNo')) { closePantryUp(); return; }
   if (e.target.closest('#pUpGo')) { if (!canPantryUp() || pantryLevel() >= PANTRY_MAX_LV) { toast('Need more expansion tools'); return; } upgradePantry(); return; }
+  const sell1 = e.target.closest('[data-sell1]');
+  if (sell1) { sellFromPantry(sell1.dataset.sell1, 1); return; }
+  const sellAll = e.target.closest('[data-sellall]');
+  if (sellAll) { sellFromPantry(sellAll.dataset.sellall, pantryCountOf(sellAll.dataset.sellall)); return; }
   const tile = e.target.closest('[data-pitem]');
-  if (tile) showTip(tile, tile.dataset.pitem);
+  if (tile) {
+    const k = tile.dataset.pitem;
+    /* food opens the sell row, tools keep their info popover */
+    if (sellPriceOf(k) && pantryCountOf(k) > 0) { pantryPick = pantryPick === k ? null : k; hideTip(); renderPantry(); }
+    else { pantryPick = null; renderPantrySell(); showTip(tile, k); }
+  }
 });
 
 function stockOf(k) {
