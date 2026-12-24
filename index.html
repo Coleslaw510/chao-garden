@@ -6985,8 +6985,13 @@ const MODEL_FILES = {
    chest-to-eaves height, and nothing fills half the screen. */
 const MODEL_HEIGHT = {
   pantry: 13.2, chaoCottage: 11.6, chaoBakery: 11.3, toyWorkshop: 10.4,
-  jamHut: 8.8, juiceStand: 7.9, gelatoCart: 8.6, orderBoard: 5.0,
+  jamHut: 8.8, juiceStand: 7.9, gelatoCart: 8.6, orderBoard: 6.4,
 };
+/* how much of its tile rectangle a model is allowed to fill. The order board is a flat
+   2x1 panel, so the geometric-mean fit left it looking like a garden fence - it gets a
+   bigger multiplier and reads as the big notice board it is. */
+const MODEL_FIT = { orderBoard: 1.54 };
+function modelFit(type) { return MODEL_FIT[type] || 1.35; }
 function isModelBuilding(type) { return !!MODEL_FILES[type]; }
 function modelUrl(type) { return `assets/models/${MODEL_FILES[type]}.glb`; }
 function modelHeight(type) { return MODEL_HEIGHT[type] || 8; }
@@ -7013,7 +7018,7 @@ function prepareModel(root, type) {
   /* geometric-mean cap, then a 1.35 scale so the buildings keep the size the old billboard
      art had next to the Chao - a 4x3 barn reads as a barn, the 2x2 kiosks as kiosks. The
      height caps below keep every one of them from towering over the meadow. */
-  const fit = Math.sqrt(f.w * f.h) * TILE * 1.35;
+  const fit = Math.sqrt(f.w * f.h) * TILE * modelFit(type);
   const sc = Math.min(fit / Math.max(size.x, size.z, 0.001), modelHeight(type) / Math.max(size.y, 0.001));
   root.scale.setScalar(sc);
   root.updateMatrixWorld(true);
@@ -8418,7 +8423,7 @@ function hideDropRings() { for (const m of dropRings) m.visible = false; }
 let chaoTouch = null;
 
 function dropValid(x, z) {
-  if (island.normDist(x, z) > 0.88) return false;
+  if (island.normDist(x, z) > 0.93) return false;
   if (pondField(x, z) > -0.08) return false;
   for (const b of blockers) if (b.normDist(x, z) < 1.16) return false;
   for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + 0.6) return false;
@@ -8454,8 +8459,11 @@ function moveLift(ct, sx, sy) {
   dragPlane.constant = -groundY(ch.root.position.x, ch.root.position.z);
   let px = ch.root.position.x, pz = ch.root.position.z;
   if (raycaster.ray.intersectPlane(dragPlane, _hit)) { px = _hit.x; pz = _hit.z; }
-  ch.root.position.x = clamp(px, -96, 96);
-  ch.root.position.z = clamp(pz, -58, 54);
+  /* wide bounds: the drag used to be pinned to a small box around the starter meadow, so
+     a Chao could not be carried past the middle of the island. The island is 178 x 112,
+     and dropValid() below does the real edge check, so this only stops a runaway raycast. */
+  ch.root.position.x = clamp(px, -165, 165);
+  ch.root.position.z = clamp(pz, -102, 106);
   const targets = liftTargets();
   const t = nearestDropTarget(ch.root.position.x, ch.root.position.z, targets);
   ct.dropTarget = t;
