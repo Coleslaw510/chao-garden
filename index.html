@@ -359,6 +359,22 @@
   #raceBoost { position: absolute; right: calc(18px + var(--sr)); bottom: calc(56px + var(--sb)); z-index: 3; width: 92px; height: 92px; border-radius: 50%; display: none; border: 4px solid #fff6d6; font-family: inherit; font-weight: 700; font-size: 14px; letter-spacing: 1px; color: #5a3200; background: radial-gradient(circle at 50% 26%, #fff6d6, #ffd86b 34%, #f59f00 76%, #d98200); box-shadow: inset 0 4px 0 rgba(255,255,255,.85), 0 8px 0 #a35f00, 0 14px 26px rgba(90,50,0,.42); text-shadow: 0 1px 0 rgba(255,255,255,.6); }
   #race.racing #raceBoost { display: block; }
   #raceBoost:active { transform: translateY(5px); box-shadow: inset 0 4px 0 rgba(255,255,255,.7), 0 3px 0 #a35f00; }
+  #race.tourney #racePulse, #race.tourney #raceBoost, #race.tourney #raceTapHint, #race.tourney #raceTap { display: none !important; }
+  #raceStand { position: absolute; left: calc(14px + var(--sl)); top: calc(58px + var(--st)); z-index: 3; display: none; flex-direction: column; gap: 4px; width: 178px; }
+  #race.tourney #raceStand { display: flex; }
+  #raceStand .st { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 11px; background: rgba(12,36,66,.5); color: #eaf6ff; font-size: 11px; font-weight: 800; letter-spacing: .2px; }
+  #raceStand .st b { width: 17px; height: 17px; border-radius: 9px; background: rgba(255,255,255,.22); font-size: 10px; display: flex; align-items: center; justify-content: center; flex: none; }
+  #raceStand .st span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #raceStand .st i { font-style: normal; opacity: .78; font-size: 10px; }
+  #raceStand .st.you { background: linear-gradient(180deg,#ffe9a8,#ffc61a); color: #4a2c00; box-shadow: 0 2px 0 #c98a00; }
+  #raceStand .st.you b { background: rgba(255,255,255,.6); }
+  .courses.modes { flex-direction: column; gap: 7px; }
+  .courses.modes .course { display: flex; align-items: center; gap: 9px; text-align: left; padding: 8px 11px; }
+  .courses.modes .course svg { width: 30px; height: 30px; margin: 0; flex: none; }
+  .courses.modes .course small { margin-top: 1px; }
+  .course.back { flex: 0 0 auto; padding: 9px 9px; font-size: 11px; }
+  .course.back svg { width: 22px; height: 22px; }
+  .rcard .rnote { margin: 10px 0 0; font-size: 11px; font-weight: 800; color: #6a7d98; text-align: center; letter-spacing: .3px; }
   #raceMsg { position: absolute; left: 0; right: 0; top: 24%; text-align: center; z-index: 3; font-weight: 700; font-size: 26px; letter-spacing: 2px; color: #ffffff; text-shadow: 0 3px 0 #1a5cab, 0 0 18px rgba(255,255,255,.75); opacity: 0; transition: opacity .12s; pointer-events: none; }
   #raceMsg.show { opacity: 1; }
   #racePodium .pstep img { width: 58px; height: 58px; object-fit: contain; display: block; margin: 0 auto 3px; filter: drop-shadow(0 3px 4px rgba(20,70,130,.25)); }
@@ -1310,6 +1326,33 @@
   .digTile.done svg { width: 26px; height: 26px; }
   .digTile.stairs { background: radial-gradient(circle at 40% 30%, #4a3a6a, #221a33); border-color: rgba(255, 216, 107, 0.7); box-shadow: 0 0 12px rgba(255, 216, 107, 0.45); }
   .digTile .lootN { position: absolute; bottom: 2px; right: 4px; font-size: 9px; font-weight: 800; color: #ffe9a8; }
+  /* a rock that has been struck once or twice: visible cracks, so a swing always reads */
+  .digTile.crack1 { background: radial-gradient(circle at 34% 26%, #7d8a9c, #47535f 62%, #2a3341); }
+  .digTile.crack2 { background: radial-gradient(circle at 34% 26%, #66727f, #3a4450 62%, #232b36); filter: brightness(0.92); }
+  .digTile.crack1:after, .digTile.crack2:after {
+    content: ""; position: absolute; inset: 7px; border-radius: 6px; pointer-events: none;
+    background:
+      linear-gradient(74deg, transparent 46%, rgba(14,20,28,0.85) 48%, transparent 51%),
+      linear-gradient(-56deg, transparent 44%, rgba(14,20,28,0.7) 47%, transparent 53%);
+  }
+  .digTile.crack2:after { background:
+      linear-gradient(74deg, transparent 46%, rgba(10,14,20,0.9) 48%, transparent 51%),
+      linear-gradient(-56deg, transparent 44%, rgba(10,14,20,0.85) 47%, transparent 53%),
+      linear-gradient(8deg, transparent 45%, rgba(10,14,20,0.7) 48%, transparent 52%); }
+  .caveMins { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 0 0 8px; }
+  .caveMin {
+    display: flex; align-items: center; gap: 4px; padding: 4px 5px 4px 6px; border-radius: 11px;
+    background: linear-gradient(180deg, #ffffff, #e6f2fb); border: 2px solid #cfe3f2; font-size: 10px; font-weight: 800; color: #23415f;
+  }
+  .caveMin svg { width: 16px; height: 16px; }
+  .caveMin b { font-size: 11px; }
+  .caveMin .sell {
+    margin-left: 2px; padding: 2px 6px; border-radius: 7px; cursor: pointer; font-family: inherit;
+    font-size: 9px; font-weight: 800; color: #5a3200; border: 1.5px solid #ffe9a8;
+    background: var(--gc-gold); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 0 var(--gc-gold-lip);
+  }
+  .caveMin .sell:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 0 var(--gc-gold-lip); }
+  .caveMin .sell:disabled { filter: grayscale(0.6); opacity: 0.55; }
   .msHead {
     margin: 2px 2px 7px; padding: 8px 10px; border-radius: 12px; text-align: center;
     font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px; color: #5a3200;
@@ -1712,7 +1755,20 @@
   .cfLock .cfCost { display: flex; align-items: center; gap: 1px; padding: 0 5px 0 3px; border-radius: 8px; background: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 800; color: #143563; }
   .cfLock .cfCost svg { width: 12px; height: 12px; }
   .cfLock.poor .cfCost { color: #a81f1f; }
-  .cfStrip { display: flex; gap: 6px; overflow: hidden; padding: 1px; touch-action: none; }
+  /* the recipe row scrolls sideways so every recipe is reachable on a short iPhone screen */
+  .cfStrip {
+    display: flex; gap: 6px; padding: 1px 1px 3px; touch-action: pan-x;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .cfStrip::-webkit-scrollbar { display: none; }
+  .cfStrip .cfRec { scroll-snap-align: start; }
+  .cfEmpty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .cfEmpty svg { width: 92%; height: 92%; }
+  .cfIngs { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 5px; margin-top: 1px; }
+  .cfIngs i { display: flex; align-items: center; gap: 1px; font-style: normal; font-size: 8px; font-weight: 800; color: #2f7fb8; }
+  .cfIngs i.short { color: #c2402f; }
+  .cfIngs svg { width: 10px; height: 10px; }
   .cfRec {
     position: relative; flex: none; width: 80px; padding: 4px 3px 5px; border-radius: 14px; cursor: pointer; font-family: inherit;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -1763,6 +1819,37 @@
     .cfRec { width: 72px; }
     .cfStrip { gap: 5px; }
   }
+  /* Pantry upgrade sub-screen: a clean two-step confirmation, never a one-tap upgrade */
+  .pantryCard { position: relative; }
+  .pUpScreen {
+    position: absolute; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 18px 18px 16px; border-radius: 26px; text-align: center;
+    background: linear-gradient(180deg, #fff8e6 0%, #fbe9c6 46%, #f0d8ab 100%);
+  }
+  .pUpScreen.show { display: flex; }
+  .pUpScreen h4 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #7a4a12; }
+  .pUpCaps { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 800; color: #143563; }
+  .pUpCaps b { font-size: 20px; }
+  .pUpCaps .arrow { font-size: 18px; color: #b8894a; }
+  .pUpCaps .now b { color: #8a6a3a; }
+  .pUpCaps .next b { color: #1f7a3a; }
+  .pUpReq { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .pUpReq .req {
+    display: flex; align-items: center; gap: 4px; padding: 4px 9px 4px 5px; border-radius: 10px;
+    background: #fff; border: 2px solid #e7d3ac; font-size: 11px; font-weight: 800; color: #5a3a12;
+  }
+  .pUpReq .req svg { width: 17px; height: 17px; }
+  .pUpReq .req.short { border-color: #e08a7a; color: #a01f1f; background: #fff2ef; }
+  .pUpBtns { display: flex; gap: 8px; margin-top: 2px; }
+  .pUpGo, .pUpNo {
+    padding: 9px 18px; border-radius: 14px; cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px;
+    touch-action: manipulation;
+  }
+  .pUpGo { border: 2.5px solid #fff3c4; background: var(--gc-gold); color: #5a3200; box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 var(--gc-gold-lip); }
+  .pUpGo:disabled { filter: grayscale(0.55); opacity: 0.65; box-shadow: inset 0 2px 0 rgba(255,255,255,0.7); }
+  .pUpGo:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 0 1px 0 var(--gc-gold-lip); }
+  .pUpNo { border: 2px solid #cfdcea; background: linear-gradient(180deg, #ffffff, #e2eefa); color: #2f5a86; box-shadow: inset 0 2px 0 #fff, 0 3px 0 #b6cadd; }
+  .pUpNo:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #fff, 0 1px 0 #b6cadd; }
   /* Pantry — warm Township-style barn card with folder tabs and a big icon shelf */
   #pantry {
     position: fixed; inset: 0; z-index: 21; display: none; align-items: center; justify-content: center;
@@ -2118,6 +2205,7 @@
   <h3>Knuckles' Crystal Cave</h3>
   <div class="caveHead" id="caveHead"></div>
   <div class="caveGrid" id="caveGrid"></div>
+  <div class="caveMins" id="caveMins"></div>
   <div class="caveDrives" id="caveDrives"></div>
   <button id="caveFuse" class="zBtn">Fuse Rare Special Egg</button>
   <button id="caveShut" class="zClose">Back to Garden</button>
@@ -2135,6 +2223,15 @@
   <div class="pFoot">
     <span class="pCap" id="pCap">CAPACITY: 0 / 45</span>
     <button class="pUp" id="pUp">UPGRADE</button>
+  </div>
+  <div class="pUpScreen" id="pUpScreen">
+    <h4>Expand the Pantry</h4>
+    <div class="pUpCaps" id="pUpCaps"></div>
+    <div class="pUpReq" id="pUpReq"></div>
+    <div class="pUpBtns">
+      <button class="pUpNo" id="pUpNo">Back</button>
+      <button class="pUpGo" id="pUpGo">Confirm Upgrade</button>
+    </div>
   </div>
 </div></div>
 
@@ -2166,10 +2263,11 @@
 <div id="race">
   <div id="raceTap"></div>
   <div id="raceTop"><div class="chip" id="racePos">1st</div><div class="chip" id="raceDist">0%</div><button id="raceClose" aria-label="Leave race">&times;</button></div>
+  <div id="raceStand"></div>
   <div id="racePulse"><div class="pz" id="raceZone"></div><div class="pm" id="raceMark"></div></div>
   <button id="raceBoost">BOOST</button>
   <div id="raceMsg"></div>
-  <div id="racePick"><button class="rclose" id="racePickClose" aria-label="Close">&times;</button><div class="rcard"><h3>Pick a course</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
+  <div id="racePick"><button class="rclose" id="racePickClose" aria-label="Close">&times;</button><div class="rcard"><h3 id="racePickTitle">Chao Stadium</h3><p id="racePickSub">Your Chao's stats set the pace.</p><div class="courses" id="raceCourses"></div></div></div>
   <div id="raceEnd"><button class="rclose" id="raceEndClose" aria-label="Close">&times;</button><div class="rcard"><h3 id="raceEndTitle">1st place!</h3><div class="rWho" id="raceEndWho"></div><div class="podium" id="racePodium"></div><div class="rrew" id="raceRewards"></div><button id="raceBtn">Back to Garden</button></div></div>
   <div id="raceTapHint">Tap anywhere to boost · hit the gold zone for a surge</div>
 </div>
@@ -3975,6 +4073,9 @@ if (!Array.isArray(save.removedProps)) save.removedProps = [];
 if (!save.chaosDrives || typeof save.chaosDrives !== 'object') save.chaosDrives = { run: 0, swim: 0, power: 0, fly: 0 };
 for (const k of ['run', 'swim', 'power', 'fly']) if (typeof save.chaosDrives[k] !== 'number' || save.chaosDrives[k] < 0) save.chaosDrives[k] = 0;
 if (typeof save.eggShards !== 'number' || !isFinite(save.eggShards) || save.eggShards < 0) save.eggShards = 0;
+/* precious minerals mined in the cave (their own pouch, sold from the cave screen) */
+if (!save.minerals || typeof save.minerals !== 'object') save.minerals = {};
+for (const mk of ['emerald', 'amber', 'sapphire', 'gold']) if (typeof save.minerals[mk] !== 'number' || save.minerals[mk] < 0) save.minerals[mk] = 0;
 if (!save.cave || typeof save.cave !== 'object') save.cave = defaultCave();
 if (typeof save.cave.depth !== 'number' || save.cave.depth < 1) save.cave.depth = 1;
 if (typeof save.cave.digs !== 'number') save.cave.digs = 0;
@@ -3982,6 +4083,11 @@ if (!Array.isArray(save.cave.grid) || save.cave.grid.length !== 20) save.cave.gr
 if (!save.zones || typeof save.zones !== 'object') save.zones = { cove: false, terrace: false, beach: false };
 for (const k of ['cove', 'terrace', 'beach']) save.zones[k] = !!save.zones[k];
 if (!Array.isArray(save.toolGrants)) save.toolGrants = [];
+/* Coliseum trophies, emblems and Sonic-Chao progress */
+if (typeof save.emblems !== 'number' || !isFinite(save.emblems) || save.emblems < 0) save.emblems = 0;
+if (!save.trophies || typeof save.trophies !== 'object') save.trophies = {};
+for (const k of ['beginner', 'pro', 'champion']) if (typeof save.trophies[k] !== 'number' || save.trophies[k] < 0) save.trophies[k] = 0;
+if (typeof save.sonicUnlocked !== 'boolean') save.sonicUnlocked = false;
 /* keep one of every unique building, refund the extras, and drop unknown types */
 function sanitizeBuildings() {
   if (!Array.isArray(save.buildings)) { save.buildings = []; return; }
@@ -4163,6 +4269,147 @@ function nearestCottage(x, z) {
   }
   return null;
 }
+/* =====================================================================
+   CHAO ACTIVITY POSES - one distinct, readable animation per activity.
+   The base pose in updateChao handles walking, sitting and swimming; this layer
+   overrides it with the real activity: bench presses, a running cycle, paddling,
+   a curled sleep with floating Zzz, hoop flight, ball play, munching and idles.
+   ===================================================================== */
+const zzzTex = (() => {
+  const c = makeCanvas(64, 64), g = c.getContext('2d');
+  g.clearRect(0, 0, 64, 64);
+  g.font = 'bold 50px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 7; g.strokeStyle = 'rgba(36,86,140,0.55)';
+  g.strokeText('Z', 32, 34);
+  g.fillStyle = '#ffffff';
+  g.fillText('Z', 32, 34);
+  return toTex(c, false);
+})();
+function popZzz(x, y, z) {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: zzzTex, transparent: true, depthWrite: false, opacity: 0.95 }));
+  m.position.set(x + rr(-0.7, 0.7), y, z + rr(-0.5, 0.5));
+  m.scale.setScalar(rr(1.0, 1.7));
+  addParticle(m, { vx: rr(0.3, 0.8), vy: rr(0.9, 1.5), vz: rr(-0.25, 0.25), max: rr(1.8, 2.7), grav: -0.05, grow: 0.45 });
+}
+function chaoActKind(ch) {
+  if (ch.fx && ch.fx.type) return ch.fx.type;
+  if (ch.state === 'swim') return 'swim';
+  if (ch.eatT > 0) return 'eat';
+  if (ch.state === 'sit') {
+    return (ch.data.stam < 72 && nearestCottage(ch.root.position.x, ch.root.position.z)) ? 'sleep' : 'sit';
+  }
+  return ch.state === 'walk' ? 'walk' : 'idle';
+}
+function poseActivity(ch, t, dt, local) {
+  const kind = chaoActKind(ch);
+  const pv = ch.pivot, p = ch.root.position;
+  ch.actFxT = Math.max(0, (ch.actFxT || 0) - dt);
+  ch.actKind = kind;
+  const setArm = (rx, rz, phase) => {
+    for (const a of ch.arms) {
+      const sd = a.userData.side;
+      a.rotation.set(rx(sd), 0, rz(sd, phase));
+    }
+  };
+  if (kind === 'powerBench') {
+    /* rhythmic bench press: arms drive up and down, the whole body braces on the push */
+    const k = 0.5 + 0.5 * Math.sin(t * 3.4);
+    setArm(() => -0.35 - k * 1.45, (sd) => -sd * (0.42 + k * 0.18));
+    for (const f of ch.feet) f.position.set(f.userData.side * 0.34, 0.13, 0.24);
+    pv.position.y = -0.05 + k * 0.06;
+    pv.scale.y *= 1 + k * 0.035;
+    ch.head.rotation.set(0.14 + k * 0.12, 0, 0);
+    if (Math.random() < dt * 2.4) popSparkles(p.x, p.y + 2.1 + k * 0.8, p.z, 1, '#ffd0c8');
+  } else if (kind === 'runHurdle') {
+    /* a real running cycle: fast alternating legs, pumping arms, forward lean, dust */
+    const wc = t * 15.5;
+    for (const f of ch.feet) {
+      const sd = f.userData.side, ph = wc + (sd > 0 ? 0 : Math.PI);
+      f.position.set(sd * 0.27, 0.13 + Math.max(0, Math.sin(ph)) * 0.26, 0.1 + Math.sin(ph) * 0.3);
+      f.rotation.x = Math.sin(ph) * 0.5;
+    }
+    setArm((sd) => Math.sin(wc + (sd > 0 ? Math.PI : 0)) * 0.95, (sd) => -sd * 0.22);
+    pv.rotation.x = 0.24;
+    pv.position.y = Math.abs(Math.sin(wc)) * 0.13;
+    ch.head.rotation.set(0.16, 0, 0);
+    if (Math.random() < dt * 6) popSparkles(p.x, p.y + 0.5, p.z, 1, '#ffd6b0');
+  } else if (kind === 'swim' || kind === 'swimFloat') {
+    /* paddling: alternating arm strokes, gentle bob, ripple rings on the water */
+    const wc = t * 4.6;
+    setArm((sd) => Math.sin(wc + (sd > 0 ? 0 : Math.PI)) * 1.15, (sd) => -sd * 0.85);
+    pv.rotation.z = Math.sin(wc * 0.5) * 0.08;
+    pv.position.y = Math.sin(wc * 0.8) * 0.05;
+    ch.head.rotation.set(-0.07, Math.sin(wc * 0.4) * 0.26, 0);
+    if (kind === 'swimFloat') {
+      ch.ripple.visible = true;
+      const k = (t * 0.75) % 1;
+      ch.ripple.position.y = 0.12;
+      ch.ripple.scale.setScalar(1.7 + k * 2.4);
+      ch.ripple.material.opacity = 0.6 * (1 - k);
+      if (Math.random() < dt * 1.6) popSparkles(p.x, p.y + 0.4, p.z, 1, '#bfeaff');
+    }
+  } else if (kind === 'hammock' || kind === 'sleep') {
+    /* curled up, slow breathing, drifting Zzz */
+    const br = Math.sin(t * 1.15) * 0.035;
+    pv.scale.y *= 1 + br;
+    pv.position.y = -0.15 + br * 0.5;
+    pv.rotation.z = Math.sin(t * 0.7) * 0.045;
+    for (const f of ch.feet) f.position.set(f.userData.side * 0.3, 0.16, 0.34);
+    setArm(() => 0.55, (sd) => -sd * 0.1);
+    ch.head.rotation.set(0.32 + br * 1.2, Math.sin(t * 0.5) * 0.22, 0);
+    if (ch.actFxT <= 0) { ch.actFxT = 1.7 + Math.random(); popZzz(p.x, p.y + 5.2, p.z); }
+  } else if (kind === 'flyHoop') {
+    /* airborne: wings beat fast, arms swept back, gentle barrel roll */
+    for (const w of ch.wings) { const sd = w.userData.side; w.rotation.set(0, sd * (0.5 + Math.sin(t * 16) * 0.7), sd * 0.2); }
+    setArm(() => -0.9, (sd) => -sd * 0.5);
+    pv.rotation.z = Math.sin(t * 2.1) * 0.12;
+    pv.rotation.x = -0.18;
+    ch.head.rotation.set(-0.14, Math.sin(t * 1.4) * 0.2, 0);
+    if (Math.random() < dt * 2.2) popSparkles(p.x, p.y + 2.4, p.z, 1, '#ffe9a8');
+  } else if (kind === 'eat') {
+    /* sitting down to munch: happy head bobs and a little crumb puff */
+    const m = Math.sin(t * 11) * 0.5 + 0.5;
+    pv.position.y = -0.14 + m * 0.03;
+    for (const f of ch.feet) f.position.set(f.userData.side * 0.3, 0.16, 0.36);
+    setArm(() => 0.3, (sd) => -sd * 0.16);
+    ch.head.rotation.set(0.18 + m * 0.16, 0, 0);
+    if (Math.random() < dt * 2) popSparkles(p.x, p.y + 2.6, p.z, 1, '#ffe1a8');
+  } else if (kind === 'toybox' || kind === 'play') {
+    /* play: bounce on the spot, arms thrown up, occasional happy spin */
+    const k = Math.abs(Math.sin(t * 2.6));
+    pv.position.y = k * 0.16;
+    pv.scale.y *= 1 - k * 0.05;
+    setArm((sd) => -1.6 - k * 0.6, (sd) => -sd * 0.35);
+    ch.head.rotation.set(-0.1 - k * 0.1, Math.sin(t * 1.7) * 0.3, 0);
+    if (ch.actFxT <= 0 && Math.random() < 0.5) { ch.actFxT = 2.4; happyHop(ch, false); }
+  } else if (kind === 'idle') {
+    /* idle: soft waddle sway, a look around, and a rare proud spin */
+    pv.rotation.z = Math.sin(local * 1.6) * 0.05;
+    setArm((sd) => Math.sin(local * 1.9 + (sd > 0 ? 0 : 1.4)) * 0.1, (sd) => -sd * 0.18);
+    ch.head.rotation.y = Math.sin(local * 0.45) * 0.28;
+    if (ch.actFxT <= 0 && Math.random() < dt * 0.12) {
+      ch.actFxT = 5.5;
+      ch.spinT = 0.9;
+      popSparkles(p.x, p.y + 3, p.z, 4, '#ffe9a8');
+    }
+    /* the beach ball: a nearby Chao trots over and nudges it so it really rolls */
+    if (ballState && ballState.mesh && Math.hypot(ballState.x - p.x, ballState.z - p.z) < 3.4) {
+      const sp = Math.hypot(ballState.vx, ballState.vz);
+      if (sp < 4 && ch.actFxT <= 0) {
+        ch.actFxT = 1.6;
+        const a = Math.atan2(ballState.z - p.z, ballState.x - p.x) + rr(-0.6, 0.6);
+        ballState.vx = Math.cos(a) * 15; ballState.vz = Math.sin(a) * 15; ballState.vy = 6.5;
+        happyHop(ch, false);
+        popSparkles(ballState.x, ballState.y + 1.2, ballState.z, 3, '#ffe9a8');
+      }
+    }
+  }
+  /* the rare idle spin */
+  if (ch.spinT > 0) { ch.spinT = Math.max(0, ch.spinT - dt); ch.pivot.rotation.y += dt * 7; }
+  else ch.pivot.rotation.y *= 0.86;
+}
+
 function updateChao(ch, t, dt) {
   const p = ch.root.position;
   const local = t + ch.phase;
@@ -4349,6 +4596,8 @@ function updateChao(ch, t, dt) {
   }
   ch.head.position.y = 1.62 + (ch.state === 'sit' ? 0 : Math.sin(local * 2.3 + 0.6) * 0.015);
   for (const w of ch.wings) { const s = w.userData.side; const flap = ch.hopT >= 0 ? 14 : ch.state === 'swim' ? 3 : 2.2; w.rotation.set(0, s * (0.5 + Math.sin(local * flap) * (ch.hopT >= 0 ? 0.6 : 0.18)), s * 0.2); }
+  /* the activity layer sits on top of the base pose, so every prop reads differently */
+  if (!ch.held) poseActivity(ch, t, dt, local);
 
   // emotion ball / heart
   ch.happyT = Math.max(0, ch.happyT - dt);
@@ -4378,17 +4627,11 @@ const TOOL_ICONS = {
 };
 const LOCK_ICON = '<svg viewBox="0 0 32 32"><rect x="8" y="14" width="16" height="13" rx="3.4" fill="#ffd86b" stroke="#c98a00" stroke-width="1.6"/><path d="M11.6 14v-3.6a4.4 4.4 0 0 1 8.8 0V14" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="20.2" r="2.2" fill="#8a5a00"/></svg>';
 
-const ZONE_DEFS = [
-  { id: 'cove', name: 'Waterfall Cove', x: -150, z: -34, r: 16, lv: 3, need: { axe: 1, shovel: 1, bolt: 1 },
-    decal: '#63d6c4', glow: '#bff4ff',
-    blurb: 'A misty inlet on the western rim, where spray from the falls drifts over the grass. Clear the boulders and the cove becomes solid ground you can build on.' },
-  { id: 'terrace', name: 'Flower Terrace', x: 156, z: 16, r: 16, lv: 5, need: { axe: 2, shovel: 2, bolt: 1 },
-    decal: '#a8e070', glow: '#e8ffb4',
-    blurb: 'A sun-warmed meadow full of wildflowers. Tidy the brambles and the terrace opens up for a second row of buildings.' },
-  { id: 'beach', name: 'Sunny Beach', x: 60, z: 92, r: 17, lv: 7, need: { axe: 2, shovel: 2, bolt: 2 },
-    decal: '#ffdf9a', glow: '#fff3c0',
-    blurb: 'A bright sandy corner of the shore. Sweep the driftwood aside and you get a beachfront plot for the garden.' },
-];
+/* The island used to sell three locked outer zones. They are gone: the whole meadow,
+   cove and shoreline are open, buildable ground from LV 1, with the natural cliff and
+   ocean edge as the only border. ZONE_DEFS stays as an empty list so the older zone
+   helpers below simply never fire, and old saves keep loading untouched. */
+const ZONE_DEFS = [];
 const zoneViews = new Map();
 let zoneOpen = null;
 
@@ -4619,10 +4862,56 @@ function closeZoneUI() {
   zoneOpen = null;
   $('zoneModal').classList.remove('show');
 }
-/* ---------- Knuckles' Crystal Cave: dig grid, loot, shards, drives ---------- */
+/* ---------- Knuckles' Crystal Cave: dig grid, loot, shards, drives, minerals ---------- */
+/* precious minerals dug out of the cave walls, kept in a pouch you can sell for rings */
+const MINERALS = {
+  emerald:  { name: 'Emerald Shard', col: '#2fd08a', val: 45,  lv: 1 },
+  amber:    { name: 'Amber Quartz',  col: '#ffb340', val: 60,  lv: 1 },
+  sapphire: { name: 'Sapphire Ore',  col: '#3f8fe8', val: 90,  lv: 2 },
+  gold:     { name: 'Gold Nugget',   col: '#ffd23a', val: 140, lv: 3 },
+};
+const MINERAL_KEYS = Object.keys(MINERALS);
+function mineralIcon(col) {
+  return '<svg viewBox="0 0 32 32" aria-hidden="true">'
+    + '<path d="M16 3l8 7-3.4 15.4h-9.2L8 10z" fill="' + col + '" stroke="rgba(12,30,50,0.45)" stroke-width="1.6" stroke-linejoin="round"/>'
+    + '<path d="M16 3l3.4 7-3.4 15.4L12.6 10z" fill="#ffffff" opacity=".38"/>'
+    + '<path d="M8 10h16" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.4"/>'
+    + '</svg>';
+}
+const PICK_MAX = 6, PICK_REGEN_MS = 150000;      /* one pickaxe back every 2m 30s, up to 6 */
+function cavePickTick() {
+  const c = save.cave;
+  if (!c.pickAt) c.pickAt = Date.now();
+  if ((save.tools.pickaxe || 0) >= PICK_MAX) { c.pickAt = Date.now(); return; }
+  let got = 0;
+  while ((save.tools.pickaxe || 0) < PICK_MAX && Date.now() - c.pickAt >= PICK_REGEN_MS) {
+    save.tools.pickaxe = (save.tools.pickaxe || 0) + 1;
+    c.pickAt += PICK_REGEN_MS;
+    got++;
+  }
+  if (got) persist();
+}
+function cavePickEta() {
+  const c = save.cave;
+  if ((save.tools.pickaxe || 0) >= PICK_MAX) return 'full';
+  return fmtTime(Math.max(0, (c.pickAt || Date.now()) + PICK_REGEN_MS - Date.now()));
+}
+function sellMineral(k, n) {
+  const m = MINERALS[k];
+  if (!m) return;
+  const have = (save.minerals && save.minerals[k]) || 0;
+  const take = Math.min(have, n || 1);
+  if (!take) { toast('No ' + m.name + ' to sell'); return; }
+  save.minerals[k] = have - take;
+  addRings(m.val * take);
+  sfx('coin');
+  toast('Sold ' + take + ' ' + m.name + ' for ' + (m.val * take) + ' rings');
+  persist(); updateHUD(); renderCave();
+}
 function caveChao() { return selected && chaos.includes(selected) ? selected : (chaos[0] || null); }
 function openCaveUI() {
-  if (save.lv < 5) { toast('Crystal Cave unlocks at LV 5'); return; }
+  if (save.lv < 2) { toast('Crystal Cave unlocks at LV 2'); return; }
+  cavePickTick();
   renderCave();
   $('cave').classList.add('show');
 }
@@ -4630,15 +4919,27 @@ function closeCaveUI() { $('cave').classList.remove('show'); }
 function renderCave() {
   const c = save.cave;
   $('caveHead').innerHTML = `
-    <div class="caveStat">${TOOL_ICONS.pickaxe}<span><b>${save.tools.pickaxe || 0}</b><em>Pickaxes</em></span></div>
+    <div class="caveStat">${TOOL_ICONS.pickaxe}<span><b>${save.tools.pickaxe || 0}</b><em>${cavePickEta() === 'full' ? 'Pickaxes full' : '+' + cavePickEta()}</em></span></div>
     <div class="caveStat">${ICON.shard}<span><b>${save.eggShards || 0} / 5</b><em>Egg shards</em></span></div>
     <div class="caveStat">${ICON.crystal}<span><b>Depth ${c.depth}</b><em>Cave depth</em></span></div>`;
   const pick = save.tools.pickaxe || 0;
   $('caveGrid').innerHTML = c.grid.map((t, i) => {
-    if (!t.dug) return `<button class="digTile" data-dig="${i}" ${pick > 0 ? '' : 'disabled'}><i></i></button>`;
+    if (!t.dug) {
+      const need = caveHitsFor(c.depth), hit = t.crack || 0;
+      const cls = hit ? (hit >= need - 1 ? ' crack2' : ' crack1') : '';
+      return `<button class="digTile${cls}" data-dig="${i}" ${pick > 0 ? '' : 'disabled'}><i></i></button>`;
+    }
     if (t.stairs) return `<button class="digTile done stairs" data-descend="1" aria-label="Descend">${ICON.crystal}</button>`;
-    const art = t.loot === 'rings' ? ICON.ring : t.loot === 'shard' ? ICON.shard : t.loot === 'tool' ? TOOL_ICONS[t.tool || 'axe'] : t.loot === 'drive' ? ICON.drive : '';
+    const art = t.loot === 'rings' ? ICON.ring : t.loot === 'shard' ? ICON.shard
+      : t.loot === 'tool' ? TOOL_ICONS[t.tool || 'axe'] : t.loot === 'drive' ? ICON.drive
+      : t.loot === 'mineral' ? mineralIcon(MINERALS[t.mineral] ? MINERALS[t.mineral].col : '#9fd8f0') : '';
     return `<button class="digTile done" data-dug="${i}" disabled>${art}${t.n ? `<span class="lootN">${t.n}</span>` : ''}</button>`;
+  }).join('');
+  /* the mineral pouch, with a one-tap sell for each kind */
+  $('caveMins').innerHTML = MINERAL_KEYS.map((k) => {
+    const n = (save.minerals && save.minerals[k]) || 0;
+    return `<span class="caveMin">${mineralIcon(MINERALS[k].col)}<b>${n}</b><span style="opacity:.7">${MINERALS[k].name.split(' ')[0]}</span>`
+      + `<button class="sell" data-sell="${k}" ${n > 0 ? '' : 'disabled'}>${ICON.ring}${MINERALS[k].val}</button></span>`;
   }).join('');
   const ch = caveChao();
   const driveRow = ['run', 'swim', 'power', 'fly'].map((k) => `<button class="caveDrive" data-drive="${k}" ${(save.chaosDrives[k] || 0) > 0 && ch ? '' : 'disabled'}><span class="dot" style="background:${DRIVE_COLORS[k]}"></span>${k[0].toUpperCase() + k.slice(1)} ${save.chaosDrives[k] || 0}</button>`).join('');
@@ -4648,11 +4949,24 @@ function renderCave() {
   fuse.disabled = shards < 5;
   fuse.textContent = shards >= 5 ? 'Fuse Rare Special Egg' : `Rare Egg · ${shards} / 5 shards`;
 }
+function caveHitsFor(depth) { return 2 + (depth >= 6 ? 1 : 0); }
 function digCaveTile(i) {
   const c = save.cave, t = c.grid[i];
   if (!t || t.dug) return;
-  if ((save.tools.pickaxe || 0) <= 0) { toast("No pickaxes — Tails' Tornado brings more, or level up"); return; }
+  if ((save.tools.pickaxe || 0) <= 0) { toast("No pickaxes — they refill over time, or claim Tornado cargo"); return; }
   save.tools.pickaxe--;
+  if (!c.pickAt) c.pickAt = Date.now();
+  /* every rock takes a couple of swings: the first ones only crack it open */
+  const need = caveHitsFor(c.depth);
+  t.crack = (t.crack || 0) + 1;
+  if (t.crack < need) {
+    const cx = -60 + (i % 5) * 26, cz = -30 + Math.floor(i / 5) * 20;
+    sfx('dig');
+    for (let k = 0; k < 4; k++) popSparkles(cx, groundY(cx, cz) + 2, cz, 1, '#c9d6e4');
+    toast('Crack! ' + (need - t.crack) + ' more swing' + (need - t.crack === 1 ? '' : 's'));
+    persist(); updateHUD(); renderCave();
+    return;
+  }
   t.dug = true;
   sfx('dig');
   const depth = c.depth;
@@ -4672,6 +4986,15 @@ function digCaveTile(i) {
     const k = ['axe', 'shovel', 'bolt'][(Math.random() * 3) | 0];
     t.loot = 'tool'; t.tool = k; save.tools[k] = (save.tools[k] || 0) + 1;
     toast(`Expansion tool found: +1 ${k[0].toUpperCase() + k.slice(1)}`);
+  } else if (roll < shardChance + 0.62) {
+    /* precious minerals: richer the deeper the cave goes */
+    if (!save.minerals) save.minerals = { emerald: 0, amber: 0, sapphire: 0, gold: 0 };
+    const pool = MINERAL_KEYS.filter((mk) => (MINERALS[mk].lv || 1) <= 1 + Math.floor(depth / 3));
+    const mk = pool[(Math.random() * pool.length) | 0] || 'emerald';
+    const n = 1 + (Math.random() < 0.25 ? 1 : 0);
+    save.minerals[mk] = (save.minerals[mk] || 0) + n;
+    t.loot = 'mineral'; t.mineral = mk; t.n = n;
+    toast(`${MINERALS[mk].name} x${n} — sell it in the cave for ${MINERALS[mk].val * n} rings`);
   } else {
     const n = 30 + ((Math.random() * 35) | 0) + depth * 12;
     t.loot = 'rings'; t.n = n; addRings(n);
@@ -4748,7 +5071,7 @@ function setPlanePhase(next, returnAt) {
   p.docked = next === 'dock';
   p.flying = next === 'away';
   p.readyToClaim = next === 'cargo';
-  p.returnAt = next === 'away' ? (returnAt || Date.now() + 120000) : 0;
+  p.returnAt = next === 'away' ? (returnAt || Date.now() + 600000) : 0;
   return p;
 }
 function planeRunwayTap() {
@@ -4851,7 +5174,7 @@ function planeAction() {
   if (p.phase === 'cargo') { claimCargo(); return; }
   if (p.phase === 'away') return;
   if (p.crates.filter((c) => c.filled).length < 3) { toast('Fill all three crates first'); return; }
-  setPlanePhase('away', Date.now() + 120000);
+  setPlanePhase('away', Date.now() + 600000);
   planeAnim = { mode: 'out', t: 0 };
   sfx('plane');
   persist(); renderPlane();
@@ -5513,7 +5836,8 @@ function addRings(n) {
   updateHUD(); bump('pillRings');
 }
 function addFruit(n, kind) {
-  if (!n) return;
+  if (!n) return false;
+  if (pantryFull(n)) return false;                 /* full barn: apples stay on the grass */
   const k = kind || 'round', m = fruitMix();
   save.fruit += n; m[k] = (m[k] || 0) + n;
   updateHUD(); bump('pillFruit');
@@ -5590,14 +5914,14 @@ function popHTML(kind) {
     const t = save.tools;
     const row = (ic, nm, n, tip) => `<div class="pcell">${ic}<b>${n}</b><span>${nm}</span></div>`;
     return `<div class="ph">${TOOL_ICONS.axe}<b>${(t.axe || 0) + (t.shovel || 0) + (t.bolt || 0)}</b><span style="font-weight:800">tools</span></div>
-      <div class="psub">Expansion tools clear the locked zones around the island. Level up to earn more.</div>
+      <div class="psub">Expansion tools upgrade the Pantry. Earn more from the Tornado, the Crystal Cave and level ups.</div>
       <div class="pgrid">
         ${row(TOOL_ICONS.axe, 'Axes', t.axe || 0)}
         ${row(TOOL_ICONS.shovel, 'Shovels', t.shovel || 0)}
         ${row(TOOL_ICONS.bolt, 'Bolts', t.bolt || 0)}
       </div>
-      <div class="psec">Locked zones</div>
-      <div class="plist">${ZONE_DEFS.map((z) => `<span class="ptag">${save.zones[z.id] ? ICON.star : LOCK_ICON}${z.name}</span>`).join('')}</div>`;
+      <div class="psec">Where they come from</div>
+      <div class="plist"><span class="ptag">${ICON.star}Tornado cargo</span><span class="ptag">${ICON.star}Crystal Cave</span><span class="ptag">${ICON.star}Level ups</span></div>`;
   }
   return `<div class="ph">${ICON.fruit}<b>${save.fruit}</b><span style="font-weight:800">fruit</span></div>
     <div class="psec">In the basket</div>
@@ -7224,6 +7548,9 @@ function removeBuildingView(id) {
   buildingViews.delete(id);
 }
 function inOpenZone(x, z) {
+  return island.normDist(x, z) <= 0.985;      /* the whole island is open ground now */
+}
+function _unusedOpenZone(x, z) {
   for (const zn of ZONE_DEFS) {
     if (!save.zones[zn.id]) continue;
     if (Math.hypot(x - zn.x, z - zn.z) <= zn.r * 1.02) return true;
@@ -7619,9 +7946,10 @@ function cheerTask(data) {
   toast(`Cheered! ${Math.round(cut / 1000)}s off the session`);
   return true;
 }
-let actBuilding = null, pkTarget = null;
+let actBuilding = null, pkTarget = null, moveTapCand = null;
 function actPrimaryLabel(data) {
   const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.pantry) return 'Open Pantry';
   if (def.plot) {
     if (!data.crop) return 'Plant';
     return (data.readyAt || 0) <= now ? 'Harvest' : fmtTime((data.readyAt || now) - now);
@@ -7655,6 +7983,7 @@ function refreshActBar(data) {
 function actPrimary(data) {
   if (!data) return;
   const def = BUILDING_DEFS[data.type], now = Date.now();
+  if (def.pantry) { openPantry(); return; }
   if (def.plot) {
     if (data.crop && (data.readyAt || 0) <= now) harvestPlot(data);
     else openCropBar(data);
@@ -8209,13 +8538,13 @@ function clearProp(rec) {
   toast((rec.kind === 'tree' || rec.kind === 'wildtree') ? 'Tree cleared — the lawn is open'
     : rec.kind === 'palm' ? 'Palm cleared — the lawn is open' : 'Cleared — those tiles are buildable now');
 }
+/* A tap never dives into a menu any more: it selects the building and opens the compact
+   action bar, and the big Enter button on that bar opens the Pantry / craft bay / orders. */
 function buildingTap(data) {
+  if (!data) return;
   selectBuilding(data);
-  const def = BUILDING_DEFS[data.type] || {};
-  if (def.pantry) openPantry();
-  else if (def.plot) openCropBar(data);
-  else if (craftKindOf(def)) openCraftPanel(craftKindOf(def), data);
-  else if (def.orders) openBoardUI('board', data);
+  if (typeof data.x === 'number') popSparkles(data.x, groundY(data.x, data.z) + 2.4, data.z, 3, '#ffe9a8');
+  sfx('tap');
 }
 
 /* =====================================================================
@@ -8603,7 +8932,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (moveMode) {
     if (activePointers.size >= 2) { moveMode.dragging = false; objDrag = false; return; }
     const hit = rayBuilding(e.clientX, e.clientY);
-    if (!hit || !hit.data || hit.data.id !== moveMode.data.id) return;   // let the camera pan
+    if (!hit || !hit.data || hit.data.id !== moveMode.data.id) {
+      /* tap-to-place: remember the spot, and if the finger lifts without panning the
+         preview snaps straight onto that tile - dragging still pans the camera */
+      moveTapCand = { x: e.clientX, y: e.clientY, t: performance.now() };
+      return;   // let the camera pan
+    }
     objDrag = true; moveMode.dragging = true;
     gesture = null; tapCandidate = null;
     const off = grabOffset(e.clientX, e.clientY);
@@ -8666,6 +9000,7 @@ canvas.addEventListener('pointermove', (e) => {
     clearTimeout(holdPick.timer); holdPick = null;
   }
   if (scythe) { moveScythe(e.clientX, e.clientY); return; }
+  if (moveTapCand && Math.hypot(e.clientX - moveTapCand.x, e.clientY - moveTapCand.y) > 12) moveTapCand = null;
   if (moveMode && moveMode.dragging) { moveDragTo(e.clientX, e.clientY); return; }
   if (ballDrag) {
     if (!ballDrag.moved && Math.hypot(e.clientX - ballDrag.sx, e.clientY - ballDrag.sy) > 10) ballDrag.moved = true;
@@ -8693,7 +9028,15 @@ canvas.addEventListener('pointermove', (e) => {
 function endPointerInteraction(e) {
   if (holdPick) { clearTimeout(holdPick.timer); holdPick = null; }
   if (scythe) { endScythe(); return; }
-  if (moveMode) { moveMode.dragging = false; objDrag = false; return; }
+  if (moveMode) {
+    const cand = moveTapCand;
+    moveTapCand = null;
+    if (cand && !objDrag && performance.now() - cand.t < 520) {
+      moveMode.gdx = 0; moveMode.gdz = 0;
+      moveDragTo(cand.x, cand.y);
+    }
+    moveMode.dragging = false; objDrag = false; return;
+  }
   if (ballDrag) {
     if (!ballDrag.moved) kickBall(ballDrag.sx, ballDrag.sy);
     ballState.drag = false;
@@ -8782,7 +9125,7 @@ function shopItems(cat) {
   const out = [];
   if (cat === 'eggs') {
     for (const [k, d] of Object.entries(EGG_DEFS)) {
-      out.push({ lv: d.lv, html: () => actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, save.eggs.length >= nestSlots(), 'egg:' + k, { n: save.eggs.length, max: nestSlots(), full: save.eggs.length >= nestSlots() }) });
+      out.push({ lv: d.lv, html: () => actBtn('egg:' + k, '#7fd3ea', ICON.egg(EGG_ART[k] || '#9fd8f0'), d.name, `${d.blurb} · ${Math.round(d.dur / 1000)}s hatch`, d.cost + ' rings', d.lv, save.eggs.length >= nestSlots(), 'egg:' + k, { n: eggOwnedOf(k), max: null, full: save.eggs.length >= nestSlots() }) });
     }
   } else {
     for (const k of SHOP_BUILDINGS[cat] || []) {
@@ -8863,6 +9206,15 @@ const SHOP_FALLBACK = {
   eggs: () => ICON.egg(EGG_ART.sky), garden: () => ICON.sprout, buildings: () => ICON.bakery,
   toys: () => ICON.toybox, decor: () => ICON.star, tools: () => TOOL_ICONS.axe,
 };
+/* How many of one egg species the player actually owns: hatched Chao plus eggs still in
+   the nest. This used to read save.eggs.length for every card, which is why every egg
+   showed "0 / 2" no matter what was already living in the garden. */
+function eggOwnedOf(type) {
+  let n = 0;
+  for (const c of save.chao) if (c && c.type === type) n++;
+  for (const e of save.eggs) if (e && e.type === type) n++;
+  return n;
+}
 function shopToolTotal() {
   const t = save.tools || {};
   return (t.axe || 0) + (t.shovel || 0) + (t.bolt || 0) + (t.pickaxe || 0);
@@ -8916,9 +9268,11 @@ function shopItemsOf(cat) {
   if (cat === 'eggs') {
     return Object.entries(EGG_DEFS).map(([k, d]) => ({
       id: 'egg:' + k, name: d.name, art: 'egg:' + k, fallback: () => ICON.egg(EGG_ART[k] || '#9fd8f0'),
-      cost: d.cost, lv: d.lv, sub: d.blurb, effect: EGG_EFFECT[k] || (d.tier ? `${d.tier} Stats` : 'Classic Stats'),
+      cost: d.cost, lv: (k === 'sonic' && save.sonicUnlocked) ? 1 : d.lv,
+      sub: (k === 'sonic' && !save.sonicUnlocked) ? 'Win 3 Coliseum emblems to unlock early' : d.blurb,
+      effect: EGG_EFFECT[k] || (d.tier ? `${d.tier} Stats` : 'Classic Stats'),
       badge: `${d.tier || 'Classic'} · ${d.perk || 'Neutral start'}`,
-      own: { n: save.eggs.length, max: nestSlots() }, full: save.eggs.length >= nestSlots(),
+      own: { n: eggOwnedOf(k), max: null }, full: save.eggs.length >= nestSlots(),
     }));
   }
   if (cat === 'tools') {
@@ -9350,7 +9704,8 @@ drawerBack.addEventListener('click', closeDrawer);
 
 function buyEgg(type) {
   const d = EGG_DEFS[type];
-  if (save.lv < d.lv) { toast(`${d.name} unlocks at LV ${d.lv}`); return; }
+  const eggLv = (type === 'sonic' && save.sonicUnlocked) ? 1 : d.lv;
+  if (save.lv < eggLv) { toast(`${d.name} unlocks at LV ${eggLv}`); return; }
   if (save.eggs.length >= nestSlots()) { toast('The nest is full — hatch the egg first'); return; }
   if (chaoUsed() >= chaoCap()) { toast(`Chao ${chaoSlotsText()} — build a Chao Cottage for more space`); return; }
   if (save.rings < d.cost) { toast('Not enough rings'); return; }
@@ -9761,6 +10116,29 @@ function updateRacePuffs(dt) {
 }
 
 /* ---------- picker / lifecycle ---------- */
+const TOUR_TIERS = {
+  beginner: { key: 'beginner', name: 'Beginner Cup', lv: 2, entry: 120, base: 7.05, field: 4, rings: 420, emblems: 1, shards: 0, xp: 70, pts: 26 },
+  pro: { key: 'pro', name: 'Pro Cup', lv: 5, entry: 350, base: 7.7, field: 5, rings: 950, emblems: 1, shards: 1, xp: 140, pts: 40 },
+  champion: { key: 'champion', name: 'Champion Cup', lv: 8, entry: 800, base: 8.35, field: 6, rings: 2100, emblems: 2, shards: 2, xp: 240, pts: 60 },
+};
+const TOUR_NAMES = ['Nibbles', 'Pebble', 'Mango', 'Tofu', 'Biscuit', 'Sprout'];
+const TOUR_COLORS = ['pink', 'mint', 'yellow', 'lavender', 'sky'];
+const TOUR_LANES = [-3.5, 3.5, -2.1, 2.1, -0.7, 0.7];
+const EMBLEM_SVG = '<svg viewBox="0 0 32 32"><path d="M16 3.5 19.7 11l8.3 1.2-6 5.8 1.5 8.3L16 22.4 8.5 26.3 10 18 4 12.2 12.3 11z" fill="#ffd75e" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 7.6 18 12l4.8.7-3.5 3.4.9 4.8-4.2-2.3-4.2 2.3.9-4.8L8.2 12.7 13 12z" fill="#fff6d6" opacity=".9"/></svg>';
+function tourOrdinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function tourPace(ch) {
+  const st = ch.data.stats;
+  const trained = st.run.lv * 0.075 + (st.swim.lv + st.fly.lv) * 0.022 + st.stamina.lv * 0.03;
+  const rest = clamp(typeof ch.data.stam === 'number' ? ch.data.stam : 100, 25, 100);
+  return 6.55 + trained + (rest - 50) * 0.004;
+}
+function racePickHead(title, sub) {
+  const h = $('racePickTitle'); if (h) h.textContent = title;
+  $('racePickSub').textContent = sub;
+}
 function openRacePicker(ch) {
   const pick = ch && chaos.includes(ch) ? ch : (selected && chaos.includes(selected) ? selected : chaos.find((c) => !c.busy));
   if (!pick) { toast('Hatch a Chao before racing'); return; }
@@ -9768,20 +10146,80 @@ function openRacePicker(ch) {
   racePickChao = pick;
   closePop();
   closeDrawer();
-  $('racePickSub').textContent = `${pick.name} is warmed up · Rest ${Math.round(typeof pick.data.stam === 'number' ? pick.data.stam : 100)}% · Chao ${chaoSlotsText()}. Stats set the pace — tap BOOST in the gold zone.`;
-  $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
-    const lv = pick.data.stats[c.stat].lv;
-    return `<button class="course" data-course="${k}">${ICON[c.stat]}${c.name}<small>${c.label} · Lv ${lv}</small></button>`;
-  }).join('');
   $('raceEnd').classList.remove('show');
   $('racePick').classList.add('show');
   raceEl.classList.add('show');
-  raceEl.classList.remove('racing');
+  raceEl.classList.remove('racing', 'tourney');
   raceActive = true;
   cameraLocked = true;
   race = null;
   clearRacers();
   buildRaceTrack('run');
+  renderRaceMenu();
+}
+function renderRaceMenu() {
+  const chao = racePickChao;
+  if (!chao) return;
+  const tr = save.trophies || {};
+  const cups = (tr.beginner || 0) + (tr.pro || 0) + (tr.champion || 0);
+  racePickHead('Chao Stadium', `${chao.name} · Rest ${Math.round(typeof chao.data.stam === 'number' ? chao.data.stam : 100)}% · Emblems ${save.emblems || 0} / 3 · Trophies ${cups}`);
+  $('raceCourses').className = 'courses modes';
+  $('raceCourses').innerHTML = [
+    `<button class="course" data-mode="training">${ICON.run}<span>Training<small>Free · tap BOOST · stat XP</small></span></button>`,
+    ...Object.values(TOUR_TIERS).map((t) => {
+      const won = (tr[t.key] || 0);
+      return `<button class="course" data-tier="${t.key}">${ICON.star}<span>${t.name}<small>${t.entry} rings · LV ${t.lv} · ${t.field} racers${won ? ` · ${won} won` : ''}</small></span></button>`;
+    }),
+    chaos.filter((c) => !c.busy).length > 1 ? `<button class="course back" data-mode="swap">${ICON.star}Change Chao<small>Next racer</small></button>` : '',
+  ].join('');
+}
+function renderTrainingCourses() {
+  const chao = racePickChao;
+  if (!chao) return;
+  racePickHead('Training', `${chao.name} · free entry · tap BOOST in the gold zone for a surge.`);
+  $('raceCourses').className = 'courses';
+  $('raceCourses').innerHTML = Object.entries(COURSES).map(([k, c]) => {
+    const lv = chao.data.stats[c.stat].lv;
+    return `<button class="course" data-course="${k}">${ICON[c.stat]}${c.name}<small>${c.label} · Lv ${lv}</small></button>`;
+  }).join('') + `<button class="course back" data-mode="menu">${ICON.star}Back<small>Stadium</small></button>`;
+}
+function startTournament(tierKey) {
+  const t = TOUR_TIERS[tierKey], chao = racePickChao;
+  if (!t || !chao) return;
+  if ((save.lv || 1) < t.lv) { sfx('error'); toast(`${t.name} unlocks at LV ${t.lv}`); return; }
+  if ((save.rings || 0) < t.entry) { sfx('error'); toast(`Need ${t.entry} rings to enter the ${t.name}`); return; }
+  addRings(-t.entry);
+  const rest = clamp(typeof chao.data.stam === 'number' ? chao.data.stam : 100, 25, 100);
+  const pace = tourPace(chao);
+  buildRaceTrack('run');
+  clearRacers();
+  const rivals = [];
+  for (let i = 0; i < t.field - 1; i++) {
+    rivals.push({
+      name: TOUR_NAMES[i % TOUR_NAMES.length],
+      color: CHAO_COLORS[TOUR_COLORS[i % TOUR_COLORS.length]],
+      dist: 0, lane: TOUR_LANES[i % TOUR_LANES.length],
+      base: t.base * (0.9 + Math.random() * 0.13),
+      stam: 58 + Math.random() * 38,
+      phase: 1.2 + i * 0.9,
+    });
+  }
+  race = {
+    mode: 'tournament', tier: tierKey, key: 'run', c: COURSES.run, chao, len: 100, t: 0, over: false,
+    msg: '', msgT: 0, camInit: false, puffT: 0, placeT: 0, sweet: 0.5, sweetT: 99, marker: 0, markerDir: 1,
+    perfect: 0, checkpoints: [],
+    you: { name: chao.name, color: chao.color, dist: 0, base: pace, stamina: rest, stam: rest, boost: 0, jump: 0, lane: 0 },
+    rivals,
+  };
+  makeRaceRacer(chao.color, 0, chao.name, true, 0);
+  rivals.forEach((rv, i) => makeRaceRacer(rv.color, rv.lane, rv.name, false, 1.3 + i * 0.7));
+  $('racePick').classList.remove('show');
+  $('raceEnd').classList.remove('show');
+  $('raceTapHint').style.display = 'none';
+  raceEl.classList.add('tourney', 'racing');
+  sfx('race');
+  updateHUD();
+  persist();
 }
 function startRace(key) {
   const c = COURSES[key], chao = racePickChao;
@@ -9790,6 +10228,7 @@ function startRace(key) {
   buildRaceTrack(key);
   clearRacers();
   race = {
+    mode: 'training',
     key, c, chao, len: 100, t: 0, over: false, msg: '', msgT: 0, camInit: false, puffT: 0,
     sweet: 0.2 + Math.random() * 0.6, sweetT: 2.4, marker: 0, markerDir: 1, perfect: 0,
     checkpoints: [25, 50, 75].map((at) => ({ at, hit: false })),
@@ -9805,11 +10244,12 @@ function startRace(key) {
   $('racePick').classList.remove('show');
   $('raceEnd').classList.remove('show');
   $('raceTapHint').style.display = 'none';
+  raceEl.classList.remove('tourney');
   raceEl.classList.add('racing');
   sfx('race');
 }
 function closeRace() {
-  raceEl.classList.remove('show', 'racing');
+  raceEl.classList.remove('show', 'racing', 'tourney');
   $('racePick').classList.remove('show');
   $('raceEnd').classList.remove('show');
   $('raceMsg').classList.remove('show');
@@ -9823,7 +10263,7 @@ function raceStandings() {
   return all;
 }
 function raceTap() {
-  if (!race || race.over) return;
+  if (!race || race.over || race.mode === 'tournament') return;
   const y = race.you;
   if (Math.abs(race.marker - race.sweet) < 0.1) {
     y.boost = 1.05; y.jump = 0.8;
@@ -9847,6 +10287,7 @@ function raceTap() {
 }
 function raceUpdate(dt) {
   const r = race, y = r.you;
+  if (r.mode === 'tournament') { tourStep(r, dt); return; }
   r.t += dt;
   r.marker += r.markerDir * dt * 0.92;
   if (r.marker >= 1) { r.marker = 1; r.markerDir = -1; }
@@ -9871,6 +10312,29 @@ function raceUpdate(dt) {
   r.msgT = Math.max(0, r.msgT - dt);
   if (y.dist >= r.len || r.t > 45) finishRace();
 }
+function tourStep(r, dt) {
+  r.t += dt;
+  const y = r.you;
+  const u = clamp(y.dist / r.len, 0, 1);
+  const fatigue = 1 - (1 - clamp(y.stam / 100, 0, 1)) * 0.34 * u;
+  y.dist += y.base * fatigue * (1 + Math.sin(r.t * 2.2) * 0.028) * dt;
+  for (const rv of r.rivals) {
+    const ru = clamp(rv.dist / r.len, 0, 1);
+    const rf = 1 - (1 - clamp(rv.stam / 100, 0, 1)) * 0.34 * ru;
+    rv.dist += rv.base * rf * (1 + Math.sin(r.t * 1.75 + rv.phase) * 0.05) * dt;
+  }
+  r.placeT -= dt;
+  if (r.placeT <= 0) {
+    r.placeT = 6.5;
+    const plc = raceStandings().findIndex((e) => e.you) + 1;
+    r.msg = `${tourOrdinal(plc)} place · ${Math.round(clamp(y.dist / r.len, 0, 1) * 100)}% of the lap`;
+    r.msgT = 2.2;
+  }
+  r.msgT = Math.max(0, r.msgT - dt);
+  let lead = y.dist;
+  for (const rv of r.rivals) if (rv.dist > lead) lead = rv.dist;
+  if (lead >= r.len || r.t > 45) finishRace();
+}
 function y0Stam(r) { return (r && r.you && typeof r.you.stamina === 'number') ? r.you.stamina : 100; }
 function finishRace() {
   const r = race;
@@ -9878,6 +10342,7 @@ function finishRace() {
   r.over = true;
   raceEl.classList.remove('racing');
   const place = raceStandings().findIndex((e) => e.you) + 1;
+  if (r.mode === 'tournament') { finishTournament(r, place); return; }
   const c = r.c;
   const table = { 1: { rings: 120, drive: 1, xp: 40, pts: 26 }, 2: { rings: 80, drive: 0, xp: 26, pts: 18 }, 3: { rings: 50, drive: 0, xp: 16, pts: 10 } };
   const rw = table[place] || table[3];
@@ -9908,6 +10373,55 @@ function finishRace() {
     rw.drive ? `<span class="rw">${ICON.drive}+1</span>` : '',
     `<span class="rw">${ICON.star}+${rw.xp} XP</span>`,
     `<span class="rw">${ICON[c.stat]}+${rw.pts} ${c.name}</span>`,
+  ].join('');
+  $('raceEnd').classList.add('show');
+}
+
+function finishTournament(r, place) {
+  const t = TOUR_TIERS[r.tier] || TOUR_TIERS.beginner;
+  const win = place === 1;
+  const rings = win ? t.rings : place === 2 ? Math.round(t.rings * 0.45) : place === 3 ? Math.round(t.rings * 0.25) : Math.round(t.rings * 0.08);
+  const xp = win ? t.xp : Math.round(t.xp * (place === 2 ? 0.6 : 0.35));
+  const pts = win ? t.pts : Math.round(t.pts * (place === 2 ? 0.55 : 0.3));
+  const shards = t.shards ? (win ? t.shards : place === 2 ? 1 : 0) : 0;
+  addRings(rings);
+  if (!save.trophies) save.trophies = {};
+  if (win) {
+    save.emblems = (save.emblems || 0) + t.emblems;
+    save.trophies[t.key] = (save.trophies[t.key] || 0) + 1;
+  }
+  if (shards) save.eggShards = (save.eggShards || 0) + shards;
+  addStat(r.chao, 'run', pts);
+  r.chao.data.happy = clamp(r.chao.data.happy + (win ? 16 : 8), 0, 100);
+  r.chao.happyT = 2.6; happyHop(r.chao, true);
+  popHearts(r.chao.root.position.x, r.chao.root.position.y + 5, r.chao.root.position.z, win ? 6 : 3);
+  gainXP(xp); questEvent('race'); bump('pillRings');
+  if ((save.emblems || 0) >= 3 && !save.sonicUnlocked) {
+    save.sonicUnlocked = true;
+    toast('Sonic Chao unlocked in the Shop!');
+  }
+  updateHUD(); persist();
+  sfx(win ? 'finish' : 'quest');
+  $('raceTapHint').style.display = 'none';
+  $('raceEndTitle').textContent = win ? `${t.name} won!` : `${tourOrdinal(place)} place`;
+  const reWho = $('raceEndWho');
+  if (reWho) reWho.textContent = userName() + ' · ' + r.chao.name + ' · ' + tourOrdinal(place) + ' of ' + t.field;
+  const order = raceStandings();
+  const heights = { 1: 62, 2: 44, 3: 30 };
+  const art = (o) => chaoPortrait({ color: o.color }) || '';
+  $('racePodium').innerHTML = [2, 1, 3].map((p) => {
+    const e = order[p - 1];
+    if (!e) return '';
+    const img = art(e.o);
+    return `<div class="pstep ${e.you ? 'you' : ''}"><div class="who">${e.o.name}</div>${img ? `<img src="${img}" alt="">` : ''}<div class="bar" style="height:${heights[p]}px">${p}</div></div>`;
+  }).join('');
+  $('raceRewards').innerHTML = [
+    `<span class="rw">${ICON.ring}+${rings}</span>`,
+    win ? `<span class="rw">${EMBLEM_SVG}+${t.emblems} Emblem</span>` : '',
+    win ? `<span class="rw">${ICON.star}${t.name} trophy</span>` : '',
+    shards ? `<span class="rw">${ICON.shard}+${shards} shard</span>` : '',
+    `<span class="rw">${ICON.star}+${xp} XP</span>`,
+    `<span class="rw">${ICON.run}+${pts} Run</span>`,
   ].join('');
   $('raceEnd').classList.add('show');
 }
@@ -9948,8 +10462,8 @@ function updateRace3D(dt, t) {
       if (near !== null) {
         if (!rr.inJump) {
           rr.inJump = true;
-          rr.clean = o === r.you ? (o.boost > 0 || o.jump > 0) : true;
-          if (o === r.you && !rr.clean) {
+          rr.clean = r.mode === 'tournament' ? true : (o === r.you ? (o.boost > 0 || o.jump > 0) : true);
+          if (r.mode !== 'tournament' && o === r.you && !rr.clean) {
             o.dist = Math.max(0, o.dist - 1.6);
             r.msg = 'Clipped the hurdle — tap BOOST!'; r.msgT = 0.9;
             racePuff(rr.ch.root.position.x, rr.ch.root.position.y + 0.35, rr.ch.root.position.z, '#c9a97a');
@@ -9970,8 +10484,7 @@ function updateRace3D(dt, t) {
     if (o === r.you) { _rP.copy(rr.ch.root.position); _rT.copy(tan); }
   };
   place(r.you, raceRacers[0]);
-  place(r.rivals[0], raceRacers[1]);
-  place(r.rivals[1], raceRacers[2]);
+  for (let i = 0; i < r.rivals.length; i++) place(r.rivals[i], raceRacers[i + 1]);
   r.puffT -= dt;
   if (r.puffT <= 0 && !r.over) {
     r.puffT = 0.07;
@@ -10001,16 +10514,33 @@ function updateRace3D(dt, t) {
   raceSky.position.copy(raceCam.position);
   const order = raceStandings();
   const plc = order.findIndex((e) => e.you) + 1;
-  $('racePos').textContent = ['1st', '2nd', '3rd'][plc - 1] + ' place';
+  $('racePos').textContent = tourOrdinal(plc) + ' place';
   $('raceDist').textContent = Math.min(100, Math.round(r.you.dist / r.len * 100)) + '%';
-  $('raceMark').style.left = (r.marker * 100).toFixed(1) + '%';
-  $('raceZone').style.left = ((r.sweet - 0.1) * 100).toFixed(1) + '%';
+  if (r.mode === 'tournament') {
+    const st = $('raceStand');
+    if (st) st.innerHTML = order.map((e, i) => `<div class="st ${e.you ? 'you' : ''}"><b>${i + 1}</b><span>${e.o.name}</span><i>${Math.min(100, Math.round(e.o.dist / r.len * 100))}%</i></div>`).join('');
+  } else {
+    $('raceMark').style.left = (r.marker * 100).toFixed(1) + '%';
+    $('raceZone').style.left = ((r.sweet - 0.1) * 100).toFixed(1) + '%';
+  }
   if (r.msgT > 0) { $('raceMsg').textContent = r.msg; $('raceMsg').classList.add('show'); }
   else $('raceMsg').classList.remove('show');
 }
 $('raceCourses').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-course]');
-  if (b) startRace(b.dataset.course);
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.course) { startRace(b.dataset.course); return; }
+  if (b.dataset.tier) { startTournament(b.dataset.tier); return; }
+  if (b.dataset.mode === 'training') { renderTrainingCourses(); return; }
+  if (b.dataset.mode === 'swap') {
+    const free = chaos.filter((c) => !c.busy);
+    if (free.length > 1) {
+      const i = free.indexOf(racePickChao);
+      racePickChao = free[(i + 1) % free.length];
+      sfx('tap');
+    }
+  }
+  renderRaceMenu();
 });
 $('raceClose').addEventListener('click', closeRace);
 $('racePickClose').addEventListener('click', (e) => { e.stopPropagation(); closeRace(); });
@@ -10533,31 +11063,33 @@ function updateBall(dt, t) {
 /* =====================================================================
    TOWNSHIP LOOP — crops, crafting and orders
    ===================================================================== */
+/* Cozy check-in pacing: the berry is the 35 second loop, the peach is a coffee break and
+   the grain is something you plant and come back to. */
 const CROPS = {
-  berry: { name: 'Garden Berry', dur: 30, lv: 1, yield: 2, cost: 5,  col: '#e0332a', leaf: '#4aa838' },
-  peach: { name: 'Sun Peach',    dur: 60, lv: 1, yield: 2, cost: 12, col: '#ff9a3c', leaf: '#4aa838' },
-  grain: { name: 'Star Grain',   dur: 90, lv: 2, yield: 2, cost: 20, col: '#ffd23a', leaf: '#b9a23a' },
+  berry: { name: 'Garden Berry', dur: 35,  lv: 1, yield: 2, cost: 10, col: '#e0332a', leaf: '#4aa838' },
+  peach: { name: 'Sun Peach',    dur: 120, lv: 1, yield: 2, cost: 30, col: '#ff9a3c', leaf: '#4aa838' },
+  grain: { name: 'Star Grain',   dur: 300, lv: 2, yield: 2, cost: 60, col: '#ffd23a', leaf: '#b9a23a' },
 };
 const RECIPES = {
-  juice: { name: 'Berry Juice', lv: 1, dur: 45, need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
-  swim:  { name: 'Swim Snack',  lv: 2, dur: 60, need: { peach: 1, fish: 1 }, stat: 'swim', pts: 14, mood: 10, blurb: 'Swim XP & mood' },
-  speed: { name: 'Speed Shake', lv: 3, dur: 75, need: { grain: 2, berry: 1 }, stat: 'run', pts: 16, mood: 10, blurb: 'Run XP & mood' },
+  juice: { name: 'Berry Juice', lv: 1, dur: 60,  need: { berry: 2 }, stat: 'stamina', pts: 18, mood: 14, blurb: 'Stamina & mood' },
+  swim:  { name: 'Swim Snack',  lv: 2, dur: 150, need: { peach: 1, fish: 1 }, stat: 'swim', pts: 14, mood: 10, blurb: 'Swim XP & mood' },
+  speed: { name: 'Speed Shake', lv: 3, dur: 240, need: { grain: 2, berry: 1 }, stat: 'run', pts: 16, mood: 10, blurb: 'Run XP & mood' },
 };
 /* ---------- Jam & Candy Hut, Toy Workshop and Chao Gelato Cart ---------- */
 const JAM_RECIPES = {
-  jam:      { name: 'Berry Jam',    lv: 6, dur: 50, need: { berry: 2, apple: 1 }, stat: 'stamina', pts: 26, mood: 16, blurb: 'Stamina + mood' },
-  spread:   { name: 'Peach Spread', lv: 6, dur: 65, need: { peach: 2, grain: 1 }, stat: 'swim',    pts: 30, mood: 18, blurb: 'Swim + mood' },
-  stardrop: { name: 'Star Drops',   lv: 7, dur: 80, need: { grain: 2, berry: 1 }, stat: 'fly',     pts: 34, mood: 20, blurb: 'Fly + mood' },
+  jam:      { name: 'Berry Jam',    lv: 6, dur: 180, need: { berry: 2, apple: 1 }, stat: 'stamina', pts: 26, mood: 16, blurb: 'Stamina + mood' },
+  spread:   { name: 'Peach Spread', lv: 6, dur: 300, need: { peach: 2, grain: 1 }, stat: 'swim',    pts: 30, mood: 18, blurb: 'Swim + mood' },
+  stardrop: { name: 'Star Drops',   lv: 7, dur: 420, need: { grain: 2, berry: 1 }, stat: 'fly',     pts: 34, mood: 20, blurb: 'Fly + mood' },
 };
 const WORKSHOP_RECIPES = {
-  minishoes: { name: 'Mini-Shoes',     lv: 8, dur: 70, need: { grain: 1, apple: 1 }, stat: 'run', pts: 40, mood: 14, stam: 40, blurb: 'Run + stamina' },
-  floatie:   { name: 'Bubble Floatie', lv: 8, dur: 80, need: { fish: 1, berry: 1 },  stat: 'swim', pts: 44, mood: 16, stam: 45, blurb: 'Swim + stamina' },
-  whistle:   { name: 'Hero Whistle',   lv: 9, dur: 95, need: { peach: 1, grain: 1, fish: 1 }, stat: 'power', pts: 50, mood: 22, stam: 55, blurb: 'Power + stamina' },
+  minishoes: { name: 'Mini-Shoes',     lv: 8, dur: 360, need: { grain: 1, apple: 1 }, stat: 'run', pts: 40, mood: 14, stam: 40, blurb: 'Run + stamina' },
+  floatie:   { name: 'Bubble Floatie', lv: 8, dur: 420, need: { fish: 1, berry: 1 },  stat: 'swim', pts: 44, mood: 16, stam: 45, blurb: 'Swim + stamina' },
+  whistle:   { name: 'Hero Whistle',   lv: 9, dur: 480, need: { peach: 1, grain: 1, fish: 1 }, stat: 'power', pts: 50, mood: 22, stam: 55, blurb: 'Power + stamina' },
 };
 const GELATO_RECIPES = {
-  sundae:    { name: 'Berry Sundae', lv: 10, dur: 75,  need: { berry: 1, apple: 1 }, stat: 'stamina', pts: 46, mood: 26, blurb: 'Stamina + mood' },
-  peachpop:  { name: 'Peach Pop',    lv: 10, dur: 85,  need: { peach: 1, grain: 1 },  stat: 'run',     pts: 44, mood: 24, blurb: 'Run + mood' },
-  starfloat: { name: 'Star Float',   lv: 10, dur: 100, need: { grain: 1, fish: 1, berry: 1 }, stat: 'fly', pts: 52, mood: 28, blurb: 'Fly + mood' },
+  sundae:    { name: 'Berry Sundae', lv: 10, dur: 300, need: { berry: 1, apple: 1 }, stat: 'stamina', pts: 46, mood: 26, blurb: 'Stamina + mood' },
+  peachpop:  { name: 'Peach Pop',    lv: 10, dur: 360, need: { peach: 1, grain: 1 },  stat: 'run',     pts: 44, mood: 24, blurb: 'Run + mood' },
+  starfloat: { name: 'Star Float',   lv: 10, dur: 480, need: { grain: 1, fish: 1, berry: 1 }, stat: 'fly', pts: 52, mood: 28, blurb: 'Fly + mood' },
 };
 const CRAFT_SETS = { juice: RECIPES, jam: JAM_RECIPES, workshop: WORKSHOP_RECIPES, gelato: GELATO_RECIPES };
 /* every non-bakery craftable treat lives in save.treats and is indexed here */
@@ -10687,9 +11219,9 @@ Object.assign(PANTRY_ICON, { axe: TOOL_ICONS.axe, shovel: TOOL_ICONS.shovel, bol
 const ORDER_KEYS = ['berry', 'peach', 'grain', 'fish'];
 /* ---------- Chao Bakery: second crafting building ---------- */
 const BAKERY_RECIPES = {
-  pie: { name: 'Berry Pie', lv: 4, need: { berry: 1, apple: 1 }, dur: 40, rings: 120, xp: 26, stat: 'swim', pts: 22, mood: 16, stam: 12, blurb: 'Swim + mood' },
-  muffin: { name: 'Peach Muffin', lv: 5, need: { peach: 1, grain: 1 }, dur: 55, rings: 170, xp: 34, stat: 'run', pts: 26, mood: 18, stam: 34, blurb: 'Run + stamina' },
-  donut: { name: 'Golden Donut', lv: 6, need: { grain: 1, berry: 1, peach: 1 }, dur: 75, rings: 260, xp: 48, stat: 'power', pts: 34, mood: 22, stam: 55, blurb: 'Power + big stamina' },
+  pie: { name: 'Berry Pie', lv: 4, need: { berry: 1, apple: 1 }, dur: 180, rings: 180, xp: 26, stat: 'swim', pts: 22, mood: 16, stam: 12, blurb: 'Swim + mood' },
+  muffin: { name: 'Peach Muffin', lv: 5, need: { peach: 1, grain: 1 }, dur: 300, rings: 260, xp: 34, stat: 'run', pts: 26, mood: 18, stam: 34, blurb: 'Run + stamina' },
+  donut: { name: 'Golden Donut', lv: 6, need: { grain: 1, berry: 1, peach: 1 }, dur: 480, rings: 420, xp: 48, stat: 'power', pts: 34, mood: 22, stam: 55, blurb: 'Power + big stamina' },
 };
 const BAKERY_ART = { pie: () => ICON.pie, muffin: () => ICON.muffin, donut: () => ICON.donut };
 const ITEM_VALUE = { berry: 14, peach: 14, grain: 20, fish: 26, apple: 16, juice: 55, swim: 60, speed: 60, pie: 95, muffin: 120, donut: 170 };
@@ -10719,9 +11251,9 @@ function pantryHTML() {
   return `<div class="bpantry">${items.map(([k, nm, n]) => `<span class="bpill${n ? '' : ' zero'}" data-tip="${k}" role="button" tabindex="0">${PANTRY_ICON[k]}<b>${n}</b></span>`).join('')}</div>`;
 }
 const TIP_INFO = {
-  berry: ['Garden Berry', 'Grow in a Garden Plot · 30s · plants 1 from your pantry, or 5 Rings'],
-  peach: ['Sun Peach', 'Grow in a Garden Plot · 60s · plants 1 from your pantry, or 12 Rings'],
-  grain: ['Star Grain', 'Grow in a Garden Plot · LV 2 · 90s · plants 1 from your pantry, or 20 Rings'],
+  berry: ['Garden Berry', 'Grow in a Garden Plot · 35s · plants 1 from your pantry, or 10 Rings'],
+  peach: ['Sun Peach', 'Grow in a Garden Plot · 2m · plants 1 from your pantry, or 30 Rings'],
+  grain: ['Star Grain', 'Grow in a Garden Plot · LV 2 · 5m · plants 1 from your pantry, or 60 Rings'],
   fish: ['Fish', 'Catch off the wooden dock'],
   treats: ['Treats', 'Berry Juice · Swim Snack · Speed Shake — craft at the Juice Stand'],
   juice: ['Berry Juice', 'Craft at the Juice Stand · 2 Garden Berries'],
@@ -10795,6 +11327,15 @@ function pantryUsed() {
   for (const k of PANTRY_TOOLS) n += pantryCountOf(k);
   return n;
 }
+/* One place that answers "is there room?" - every harvest, apple, collect and mine calls it,
+   so a full barn really blocks new goods instead of quietly overfilling. */
+function pantryRoom() { return Math.max(0, pantryCapacity() - pantryUsed()); }
+function pantryFull(n) {
+  const need = Math.max(1, n || 1);
+  if (pantryUsed() + need <= pantryCapacity()) return false;
+  toast('Pantry Full! Upgrade or use/sell items to make room.');
+  return true;
+}
 function pantryUpCost() { const lv = pantryLevel(); return { axe: lv, shovel: lv, bolt: lv }; }
 function canPantryUp() { const c = pantryUpCost(); return ['axe', 'shovel', 'bolt'].every((k) => (save.tools[k] || 0) >= c[k]); }
 function renderPantry() {
@@ -10827,9 +11368,29 @@ function upgradePantry() {
   save.pantryCapacity = pantryCapacity();
   persist(); updateHUD(); renderPantry();
   toast('Pantry expanded — capacity ' + pantryCapacity());
+  sfx('buy');
+  if ($('pUpScreen').classList.contains('show')) openPantryUp();
 }
-function openPantry() { renderPantry(); hideTip(); $('pantry').classList.add('show'); }
-function closePantry() { $('pantry').classList.remove('show'); hideTip(); }
+/* dedicated two-step upgrade screen: capacity, exact tools, one confirm */
+function openPantryUp() {
+  const lv = pantryLevel(), maxed = lv >= PANTRY_MAX_LV, cost = pantryUpCost();
+  $('pUpCaps').innerHTML = maxed
+    ? '<span class="next"><b>' + pantryCapacity() + '</b> max</span>'
+    : '<span class="now"><b>' + pantryCapacity() + '</b> now</span><span class="arrow">&rarr;</span>'
+      + '<span class="next"><b>' + (PANTRY_BASE + PANTRY_STEP * lv) + '</b> next</span>';
+  $('pUpReq').innerHTML = ['axe', 'shovel', 'bolt'].map((k) => {
+    const need = cost[k], have = save.tools[k] || 0;
+    const nm = k === 'axe' ? 'Axe' : k === 'shovel' ? 'Shovel' : 'Bolt';
+    return '<span class="req' + (have >= need ? '' : ' short') + '">' + TOOL_ICONS[k] + nm + ' ' + have + ' / ' + need + '</span>';
+  }).join('');
+  const go = $('pUpGo');
+  go.disabled = maxed || !canPantryUp();
+  go.textContent = maxed ? 'Fully Upgraded' : 'Confirm Upgrade';
+  $('pUpScreen').classList.add('show');
+}
+function closePantryUp() { const el = $('pUpScreen'); if (el) el.classList.remove('show'); }
+function openPantry() { renderPantry(); hideTip(); closePantryUp(); $('pantry').classList.add('show'); }
+function closePantry() { closePantryUp(); $('pantry').classList.remove('show'); hideTip(); }
 /* the barn belongs beside the meadow hub, just off the path - not out at the far-left edge */
 const PANTRY_HOME = { x: -26, z: 12 };   // a 4x3 block that is fully open, right off the path
 function ensurePantry() {
@@ -10860,7 +11421,9 @@ $('pantry').addEventListener('click', (e) => {
   if (e.target === $('pantry') || e.target.closest('#pClose')) { closePantry(); return; }
   const tab = e.target.closest('[data-ptab]');
   if (tab) { pantryTab = tab.dataset.ptab; hideTip(); renderPantry(); return; }
-  if (e.target.closest('#pUp')) { upgradePantry(); return; }
+  if (e.target.closest('#pUp')) { openPantryUp(); return; }
+  if (e.target.closest('#pUpNo')) { closePantryUp(); return; }
+  if (e.target.closest('#pUpGo')) { if (!canPantryUp() || pantryLevel() >= PANTRY_MAX_LV) { toast('Need more expansion tools'); return; } upgradePantry(); return; }
   const tile = e.target.closest('[data-pitem]');
   if (tile) showTip(tile, tile.dataset.pitem);
 });
@@ -11135,6 +11698,7 @@ function harvestPlot(data) {
   if (!def) { openCropBar(data); return; }
   if (!data.readyAt || data.readyAt > Date.now()) { toast(`${def.name} ready in ${fmtTime(data.readyAt - Date.now())}`); return; }
   const n = def.yield;
+  if (pantryFull(n)) return;                       /* full barn: crop stays ripe on the plot */
   save.pantry[data.crop] = (save.pantry[data.crop] || 0) + n;
   const crop = data.crop;
   data.crop = null; data.readyAt = 0; data.plantAt = 0;
@@ -11365,6 +11929,7 @@ function collectAny(kind, data, id, quiet) {
   if (i < 0) return;
   const slot = q[i];
   if (slot.doneAt > Date.now()) return;
+  if (pantryFull(1)) return;                       /* stays in the tray until there is room */
   q.splice(i, 1);
   const r = recipeSet(kind)[slot.recipe] || { name: 'Treat' };
   save.treats[slot.recipe] = (save.treats[slot.recipe] || 0) + 1;
@@ -11413,6 +11978,7 @@ function collectBake(id, quiet) {
   if (i < 0) return;
   const q = save.bakeryQueue[i];
   if (q.doneAt > Date.now()) return;
+  if (pantryFull(1)) return;
   const r = BAKERY_RECIPES[q.recipe];
   save.bakeryQueue.splice(i, 1);
   save.bakeryStock[q.recipe] = bakeryStockOf(q.recipe) + 1;
@@ -11492,7 +12058,7 @@ function makeOrder() {
   const value = items.reduce((a, it) => a + it.n * (ITEM_VALUE[it.k] || 20), 0);
   return {
     id: 'o' + now.toString(36) + ((Math.random() * 99) | 0), items,
-    rings: Math.round(value * (1.1 + Math.random() * 0.5)), xp: Math.round(value * 0.35),
+    rings: Math.round(value * (1.6 + Math.random() * 0.8)), xp: Math.round(value * 0.5),
     who, note: orderNote(who, Math.random() * 9),
   };
 }
@@ -11771,6 +12337,13 @@ function slotsOf(kind) {
   return Math.max(CF_BASE_BOXES, Math.min(CF_SLOT_MAX, v));
 }
 function craftCap(kind) { return 1 + slotsOf(kind); }
+/* short, readable craft times: 45s · 2m · 6m 30s */
+function fmtDur(sec) {
+  const n = Math.max(1, Math.round(sec || 0));
+  if (n < 60) return n + 's';
+  const m = Math.floor(n / 60), r = n % 60;
+  return r ? m + 'm ' + r + 's' : m + 'm';
+}
 function slotPrice(kind) { return 200 + 150 * (slotsOf(kind) - CF_BASE_BOXES); }
 function craftQueue(kind, data) {
   if (kind === 'bakery') { if (!Array.isArray(save.bakeryQueue)) save.bakeryQueue = []; return save.bakeryQueue; }
@@ -11796,22 +12369,26 @@ function craftStart(kind, key, data) { craftCore(kind, key, data); }
 function cfCheckArt() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.4l4.6 4.6L19.4 7" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
-/* an open cardboard box, used for every empty queue slot */
-function cfBoxArt(ghost) {
-  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (ghost ? '<g opacity="0.62">' : '<g>')
-    + '<ellipse cx="32" cy="58" rx="18" ry="3.6" fill="rgba(80,48,10,0.16)"/>'
-    + '<path d="M14 24 6.5 11.5l15.5 4.4z" fill="#e7bd82" stroke="#a8763a" stroke-width="1.7" stroke-linejoin="round"/>'
-    + '<path d="M50 24 57.5 11.5 42 15.9z" fill="#e7bd82" stroke="#a8763a" stroke-width="1.7" stroke-linejoin="round"/>'
-    + '<path d="M13.5 25.5h37L46 32.5H18z" fill="#8a5a2a"/>'
-    + '<path d="M11 26h42v20.5a5.5 5.5 0 0 1-5.5 5.5h-31A5.5 5.5 0 0 1 11 46.5z" fill="#ddaa6c" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
-    + '<path d="M11 26 4.5 30.5v15L11 51z" fill="#c79051" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
-    + '<path d="M53 26l6.5 4.5v15L53 51z" fill="#c79051" stroke="#a8763a" stroke-width="1.8" stroke-linejoin="round"/>'
-    + '<path d="M11 26h42v6.5H11z" fill="rgba(96,58,16,0.20)"/>'
-    + '<path d="M18.5 32.5h27l-2.5 8.5H21z" fill="#f0cd97" stroke="#a8763a" stroke-width="1.5" stroke-linejoin="round"/>'
-    + '<path d="M32 33v18" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>'
-    + '</g></svg>';
+/* a clean rounded production plate for an empty queue slot (the cardboard box is gone) */
+function cfPlateArt(kind) {
+  const tint = kind === 'bakery' ? '#ffd9a8' : '#cfeaff';
+  const line = kind === 'bakery' ? '#c98a3a' : '#6aa9d8';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect x="6" y="6" width="52" height="52" rx="15" fill="' + tint + '" fill-opacity="0.30" stroke="' + line + '" stroke-opacity="0.55" stroke-width="2.6" stroke-dasharray="7 5"/>'
+    + '<circle cx="32" cy="32" r="9.5" fill="none" stroke="' + line + '" stroke-opacity="0.5" stroke-width="2.6"/>'
+    + '<path d="M32 27v10M27 32h10" stroke="' + line + '" stroke-opacity="0.72" stroke-width="2.8" stroke-linecap="round"/>'
+    + '</svg>';
 }
-function cfDownArt() { return cfBoxArt(false); }
+function cfDownArt(kind) { return cfPlateArt(kind); }
+/* a locked, buyable queue plate with a padlock and its ring price */
+function cfLockArt() {
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect x="6" y="6" width="52" height="52" rx="15" fill="#ffffff" fill-opacity="0.22" stroke="#7fb6dd" stroke-width="2.6" stroke-dasharray="7 5"/>'
+    + '<rect x="23" y="29" width="18" height="15" rx="4" fill="#ffe7a8" stroke="#a8763a" stroke-width="2.2"/>'
+    + '<path d="M27 29v-4.4a5 5 0 0 1 10 0V29" fill="none" stroke="#ffe7a8" stroke-width="2.8" stroke-linecap="round"/>'
+    + '<circle cx="32" cy="36" r="2.2" fill="#a8763a"/>'
+    + '</svg>';
+}
 function pantryPillsHTML() {
   const rows = [
     ['berry', save.pantry.berry || 0], ['peach', save.pantry.peach || 0], ['grain', save.pantry.grain || 0],
@@ -11830,7 +12407,7 @@ function prodList() {
 
 /* ---------- bay + strip rendering ---------- */
 function slotInner(sl, kind, now) {
-  if (!sl) return `<span class="cfDrop">${cfDownArt()}</span>`;
+  if (!sl) return `<span class="cfDrop">${cfDownArt(kind)}</span>`;
   const r = recipeSet(kind)[sl.recipe] || { dur: 1 };
   const left = Math.max(0, sl.doneAt - now);
   const pct = left > 0 ? clamp(100 - (left / ((r.dur || 1) * 1000)) * 100, 0, 100) : 100;
@@ -11856,7 +12433,7 @@ function renderCraft() {
   }
   if (boxes < CF_SLOT_MAX) {
     const price = slotPrice(kind);
-    html += `<button class="cfLock${save.rings < price ? ' poor' : ''}" id="cfLock" aria-label="Buy another queue box"><span class="cfLockBox">${cfBoxArt(true)}</span><span class="cfPlus">+</span><span class="cfCost">${ICON.ring}<b>${price}</b></span></button>`;
+    html += `<button class="cfLock${save.rings < price ? ' poor' : ''}" id="cfLock" aria-label="Buy another production slot"><span class="cfLockBox">${cfLockArt()}</span><span class="cfPlus">+</span><span class="cfCost">${ICON.ring}<b>${price}</b></span></button>`;
   }
   $('cfBay').innerHTML = html;
   const full = q.length >= cap;
@@ -11864,8 +12441,15 @@ function renderCraft() {
     const lv = r.lv || 1;
     const locked = save.lv < lv;
     const short = !locked && !canMake(kind, k);
+    /* every recipe shows what it eats: owned / needed, red when you are short */
+    const ings = Object.entries(r.need || {}).map(([ik, need]) => {
+      const have = stockOf(ik);
+      return `<i class="${have >= need ? '' : 'short'}">${PANTRY_ICON[ik] || ''}${have}/${need}</i>`;
+    }).join('');
     return `<button class="cfRec${locked ? ' locked' : ''}${short ? ' short' : ''}${full ? ' busy' : ''}" data-rec="${k}">`
-      + `<span class="cfArt">${recipeArt(kind, k)}</span><b>${r.name}</b><em>${locked ? 'Locked' : r.dur + 's'}</em>`
+      + `<span class="cfArt">${recipeArt(kind, k)}</span><b>${r.name}</b>`
+      + `<span class="cfIngs">${ings}</span>`
+      + `<em>${locked ? 'LV ' + lv : fmtDur(r.dur)}</em>`
       + (locked ? `<span class="cfLv">LV ${lv}</span>` : '') + '</button>';
   }).join('');
   $('cfPantry').innerHTML = pantryPillsHTML();
@@ -12459,6 +13043,10 @@ $('caveGrid').addEventListener('click', (e) => {
 $('caveDrives').addEventListener('click', (e) => {
   const b = e.target.closest('[data-drive]');
   if (b && !b.disabled) applyCaveDrive(b.dataset.drive);
+});
+$('caveMins').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sell]');
+  if (b && !b.disabled) sellMineral(b.dataset.sell, 1);
 });
 $('caveFuse').addEventListener('click', fuseRareEgg);
 $('planeShut').addEventListener('click', closePlaneUI);
