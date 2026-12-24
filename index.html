@@ -426,13 +426,16 @@
   .mbRot:active { transform: scale(.94); }
   .mbRot.hide { display: none; }
   .mb:active { transform: scale(.93); }
-  #placeCtl { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 7; display: none; gap: 13px; }
+  #placeCtl { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -100%); z-index: 9; display: none; gap: 13px; touch-action: manipulation; }
   #placeCtl.show { display: flex; }
   .pc { width: 54px; height: 54px; flex: none; border: 2.5px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 18px rgba(10, 40, 80, 0.4); }
   .pc svg { width: 27px; height: 27px; }
   .pc.ok { background: linear-gradient(180deg, #6ff09a, #1fa552); }
   .pc.no { background: linear-gradient(180deg, #ff9a9a, #d93b4b); }
   .pc:active { transform: scale(0.92); }
+  /* generous, instant tap targets: 54px circles, no 300ms click delay, no iOS tap flash */
+  #placeCtl .pc { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .mbRot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
   /* ---------- Chao picker sheet ---------- */
   #pick { position: fixed; inset: 0; z-index: 13; display: none; align-items: flex-end; justify-content: center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(8,30,60,.42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
@@ -2286,6 +2289,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CORE SETUP
@@ -3993,16 +3997,15 @@ function sanitizeBuildings() {
       changed = true;
       continue;
     }
-    /* the single flipped boolean became a facing, and the old five-state values are
-       clamped into the three states that share one drawing set (3 = mirrored profile,
-       4 = mirrored three-quarter -> the mirrored profile) */
-    if (typeof b.face !== 'number' || !(b.face >= 0 && b.face < 5)) {
-      b.face = b.flip ? 2 : 0;            // old mirrored saves keep their mirrored look
-      changed = true;
-    } else if (b.face > 2) {
-      b.face = 2;
+    /* pass 19's three billboard facings became real quarter turns: front -> 0,
+       profile-right -> 1, mirrored profile -> 3. Older flip booleans read as 3, and any
+       stray five-state value is clamped into 0-3. */
+    if (typeof b.turns !== 'number' || !(b.turns >= 0 && b.turns < 4)) {
+      const f = typeof b.face === 'number' ? b.face : (b.flip ? 2 : 0);
+      b.turns = f === 1 ? 1 : (f >= 2 ? 3 : 0);
       changed = true;
     }
+    if ('face' in b) { delete b.face; changed = true; }
     if ('flip' in b) { delete b.flip; changed = true; }
     keep.push(b);
   }
@@ -6964,56 +6967,107 @@ const MODEL_SCALE = {
 };
 function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
 
-/* ---------- 2.5D illustrated buildings ----------
-   Three painted angles per building: `front` (straight on), `diag` (three-quarter) and
-   `side` (profile). Every file is cropped tight to its painted bounds, so the texture's
-   own bottom edge IS the building's base and the quad is exactly the art. `h` is shared
-   by all three angles - a building must never change size when it turns - while the
-   width follows each painting's own aspect. */
-const SPRITE_BUILDINGS = {
-  pantry:        { file: 'pantry',       h: 14.25, front: 15.60, side: 17.36 },
-  chaoCottage:   { file: 'chao-house',   h: 11.60, front: 10.40, side: 11.20 },
-  chaoBakery:    { file: 'bakery',       h: 11.34, front: 11.40, side: 11.59 },
-  toyWorkshop:   { file: 'toy-workshop', h: 10.38, front: 11.60, side: 11.59 },
-  jamHut:        { file: 'jam-hut',      h:  8.99, front:  9.60, side:  7.83 },
-  juiceStand:    { file: 'juice-stand',  h:  7.84, front: 10.40, side:  5.82 },
-  gelatoCart:    { file: 'gelato-cart',  h:  9.20, front:  8.00, side:  6.35 },
-  orderBoard:    { file: 'order-board',  h:  4.60, front:  5.47, side:  2.49 },
+/* ---------- 3D building models (.glb) ----------
+   Eight real low-poly models, bundled locally in assets/models/ so the garden still runs
+   with zero network requests. Each file is authored at its final size and then normalised
+   here: one Box3 pass fits the footprint inside its tile rectangle, drops the true bottom
+   edge (min.y) onto the ground and centres it on the tile, so a model can never float or
+   tower over the Chao. The art is original CC0 geometry made for this project with
+   build/make_buildings.mjs - Kenney and Quaternius both gate their downloads behind
+   JavaScript and their kits are texture-atlas painted, so they cannot be re-tinted to the
+   per-building colour briefs (royal-blue pantry, striped juice stand, and so on). */
+const MODEL_FILES = {
+  pantry: 'pantry', chaoCottage: 'chao-house', chaoBakery: 'bakery', toyWorkshop: 'toy-workshop',
+  jamHut: 'jam-hut', juiceStand: 'juice-stand', gelatoCart: 'gelato-cart', orderBoard: 'order-board',
 };
-function isSpriteBuilding(type) { return !!SPRITE_BUILDINGS[type]; }
-function spriteH(type) { return SPRITE_BUILDINGS[type].h; }
-function spriteW(type, art) { return SPRITE_BUILDINGS[type][art] || SPRITE_BUILDINGS[type].front; }
-function spriteUrl(type, art) { return `assets/buildings/${SPRITE_BUILDINGS[type].file}-${art}.png`; }
-/* The facing states, in rotate order, using only art that belongs to the same drawing
-   set: the straight-on elevation and its two mirrored profiles. The old three-quarter
-   paintings are no longer wired up. 0 is the default straight-on elevation. */
-const FACINGS = [
-  { art: 'front', flip: false },   // 0 facing the screen
-  { art: 'side',  flip: false },   // 1 profile, looking right
-  { art: 'side',  flip: true  },   // 2 profile, looking left
-];
-const FACE_LABEL = ['Front', 'Right', 'Left'];
-function faceOf(data) {
-  const n = data && data.face;
-  return (typeof n === 'number' && n >= 0 && n < FACINGS.length) ? (n | 0) : 0;
+/* tallest a model may stand, in world units - the Pantry stays prominent but house-sized
+   next to a 1.2x Chao instead of filling half the screen */
+const MODEL_HEIGHT = {
+  pantry: 10.4, chaoCottage: 9.0, chaoBakery: 8.6, toyWorkshop: 8.2,
+  jamHut: 7.0, juiceStand: 7.4, gelatoCart: 7.2, orderBoard: 6.2,
+};
+function isModelBuilding(type) { return !!MODEL_FILES[type]; }
+function modelUrl(type) { return `assets/models/${MODEL_FILES[type]}.glb`; }
+function modelHeight(type) { return MODEL_HEIGHT[type] || 8; }
+/* 90 degree turns, persisted per building */
+const TURN_LABEL = ['Front', 'Right', 'Back', 'Left'];
+function turnsOf(data) {
+  const n = data && data.turns;
+  return (typeof n === 'number' && n >= 0 && n < 4) ? (n | 0) : 0;
 }
-/* One texture per (building, angle, mirror). Textures are fetched on first use, so a
-   garden that never rotates a building only ever downloads the front paintings. */
-const SPRITE_TEX = new Map();
-function spriteTex(type, art, flip) {
-  const key = type + ':' + art + (flip ? ':m' : '');
-  let t = SPRITE_TEX.get(key);
-  if (t) return t;
-  t = new THREE.TextureLoader().load(spriteUrl(type, art));
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  if (flip) {                          // u -> 1 - u, mirrored on the same upload
-    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-    t.repeat.x = -1; t.offset.x = 1;
+const MODEL_CACHE = new Map();       // type -> prepared group (null once a load failed)
+const MODEL_LOADING = new Set();
+let modelPending = 0;
+const SHADOW_MAPS_ON = !!(renderer && renderer.shadowMap && renderer.shadowMap.enabled);
+const gltfLoader = new GLTFLoader();
+/* one shared pass over a loaded scene: cel-shaded toon materials in the model's own palette
+   (so the buildings read exactly like the rest of the garden), double sided because a
+   hand-authored mesh has no guaranteed winding, and shadows only if the renderer runs
+   shadow maps (it does not - the soft contact pools do the grounding instead) */
+function prepareModel(root, type) {
+  const f = fpOf(type);
+  const box = new THREE.Box3().setFromObject(root);
+  if (box.isEmpty()) return root;
+  const size = box.getSize(new THREE.Vector3());
+  const fit = Math.min(f.w, f.h) * TILE * 0.94;    // square-ish cap: safe at every 90 deg turn
+  const sc = Math.min(fit / Math.max(size.x, size.z, 0.001), modelHeight(type) / Math.max(size.y, 0.001));
+  root.scale.setScalar(sc);
+  root.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(root);
+  root.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const src = o.material;
+    const list = Array.isArray(src) ? src : [src];
+    const out = list.map((m) => {
+      const t = toonMat({ color: (m && m.color) ? m.color.clone() : 0xffffff });
+      t.side = THREE.DoubleSide;
+      return t;
+    });
+    o.material = Array.isArray(src) ? out : out[0];
+    o.castShadow = SHADOW_MAPS_ON;
+    o.receiveShadow = SHADOW_MAPS_ON;
+  });
+  return root;
+}
+/* a view spawned before its .glb arrived gets the model the moment it lands */
+function attachLoadedModel(type) {
+  const proto = MODEL_CACHE.get(type);
+  if (proto) {
+    for (const v of buildingViews.values()) {
+      if (!v.data || v.data.type !== type || !v.holder || v.holder.children.length) continue;
+      const inst = proto.clone(true);
+      inst.traverse((o) => { o.userData.building = v.data; });
+      v.holder.add(inst);
+    }
+    const key = 'build:' + type;
+    if (!THUMBS[key]) {
+      try { THUMBS[key] = shoot(proto.clone(true)); } catch (e) {}
+    }
   }
-  SPRITE_TEX.set(key, t);
-  return t;
 }
+function loadBuildingModel(type) {
+  if (!MODEL_FILES[type] || MODEL_CACHE.has(type) || MODEL_LOADING.has(type)) return;
+  MODEL_LOADING.add(type);
+  modelPending++;
+  gltfLoader.load(modelUrl(type), (gltf) => {
+    modelPending--;
+    let root = gltf.scene;
+    try { root = prepareModel(root, type); }
+    catch (e) { console.warn('Chao Garden: model normalise failed', type, e); }
+    MODEL_CACHE.set(type, root);
+    attachLoadedModel(type);
+  }, undefined, (err) => {
+    modelPending--;
+    MODEL_CACHE.set(type, null);
+    console.warn('Chao Garden: building model missing', type, err);
+  });
+}
+function buildingModelInstance(type) {
+  const g = MODEL_CACHE.get(type);
+  return g ? g.clone(true) : null;
+}
+function preloadBuildingModels() { for (const k of Object.keys(MODEL_FILES)) loadBuildingModel(k); }
 /* One soft feathered ellipse per building, dark olive-charcoal, fading to nothing at the
    rim. It is the only thing on the ground now - no dirt pads, just the shadow. */
 const CONTACT_TEX = (() => {
@@ -7041,13 +7095,12 @@ function spawnBuilding(data) {
   const def = BUILDING_DEFS[data.type];
   if (def.farm && !data.fruitReadyAt) data.fruitReadyAt = Date.now() + (def.gold ? 120000 : 90000);
   const g = new THREE.Group();
-  const sb = SPRITE_BUILDINGS[data.type];
+  const sb = isModelBuilding(data.type);
   let spriteMesh = null;
   if (sb) {
     const f = fpOf(data.type);
-    /* A tight feathered ellipse on the grass, then the billboard standing in its centre.
-       The PNG is cropped to its painted bounds, so the quad's bottom edge is the base -
-       which is why the sprite pivots on that edge and not on its middle. */
+    /* Soft grounding only - no dirt pad. A long cast pool stretched along the sun
+       direction plus a tight dark contact pool under the base pins the model down. */
     const cw = f.w * TILE, cd = f.h * TILE;
     /* long soft cast pool, stretched along the sun direction */
     const cast = new THREE.Mesh(CONTACT_GEO, CAST_MAT);
@@ -7058,32 +7111,22 @@ function spawnBuilding(data) {
     g.add(cast);
     /* tight dark contact pool, a touch wider than the base, so the art is pinned down */
     const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
-    cs.scale.set(cw * 0.56, 1, cd * 0.44);
+    cs.scale.set(cw * 0.62, 1, cd * 0.52);
     cs.position.y = 0.03;
     cs.renderOrder = 2;
     g.add(cs);
-    const face = FACINGS[faceOf(data)];
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: spriteTex(data.type, face.art, face.flip),
-      /* unlit billboard: knock the pure white back to warm daylight so the painting sits in
-         the scene instead of glowing like a sticker */
-      color: 0xf5f2ea,
-      transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
-    }));
-    sp.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
-    /* Bottom-centre pivot. With a centred pivot the quad hangs half its height below
-       y = 0 and the grass swallows the lower storey; anchoring the quad's own bottom
-       edge on the ground puts the painted base exactly on the grass. The anchor point
-       never moves when the facing changes, so all five angles stay planted. */
-    sp.center.set(0.5, 0);
-    sp.position.y = 0.035;
-    sp.renderOrder = 4;                // over the shadow and the highlight ring
-    g.add(sp);
-    spriteMesh = sp;
+    /* holder group: the cloned .glb drops in now, or the moment its async load resolves.
+       The model is already centred on x/z with its true bottom edge at y = 0, so a quarter
+       turn keeps it dead centre of the contact pool. */
+    const holder = new THREE.Group();
+    const inst = buildingModelInstance(data.type);
+    if (inst) holder.add(inst);
+    else loadBuildingModel(data.type);
+    g.add(holder);
+    spriteMesh = holder;
     // invisible box matching the exact footprint: taps, long-press Move and the
-    // green/red pads all resolve against this, so picking behaves identically.
-    // It covers the lower 3/4; the billboard quad above it picks up roof taps.
-    const hh = Math.max(6, spriteH(data.type) * 0.75);
+    // green/red pads all resolve against this, so picking behaves identically
+    const hh = Math.max(6, modelHeight(data.type) * 0.82);
     const hb = new THREE.Mesh(new THREE.BoxGeometry(f.w * TILE, hh, f.h * TILE), PROP_HIT_MAT);
     hb.position.y = hh / 2;
     g.add(hb);
@@ -7109,32 +7152,28 @@ function spawnBuilding(data) {
   }
   if (!sb) { const sh = blobShadow(def.r * (def.plot ? 1.35 : 2.5) * Math.min(1.18, modelScaleOf(data.type))); sh.position.y = 0.05; g.add(sh); }
   g.position.set(data.x, groundY(data.x, data.z), data.z);
-  g.rotation.y = data.rot || 0;
+  g.rotation.y = sb ? turnsOf(data) * Math.PI / 2 : (data.rot || 0);
   g.traverse((o) => { o.userData.building = data; });
   if (!sb) addOutline(g, 0.026);          // sprites get no inverted-hull outline
   buildingGroup.add(g);
-  const view = { group: g, ring, outline, data, sprite: spriteMesh, hlUntil: 0, bounce: 0 };
+  const view = { group: g, ring, outline, data, sprite: spriteMesh, holder: sb ? spriteMesh : null, hlUntil: 0, bounce: 0 };
   buildingViews.set(data.id, view);
   return view;
 }
-/* Point a billboard at one of the five facings. The quad keeps the same height and its
-   base on the ground, so the art stays planted dead centre of its contact shadow while
-   only the painted width changes with the angle. */
-function setBuildingFace(data, n) {
-  if (!data || !isSpriteBuilding(data.type)) return;
-  data.face = ((n | 0) % FACINGS.length + FACINGS.length) % FACINGS.length;
-  delete data.flip;                       // the pass 16 mirror flag is gone
-  const face = FACINGS[data.face];
+/* Quarter turns in crisp 90 degree steps. Every model is normalised to sit centred on its
+   tile with its bottom edge at y = 0, so a turn never needs re-anchoring - it stays planted
+   in the middle of its contact shadow. */
+function setBuildingTurns(data, n) {
+  if (!data || !isModelBuilding(data.type)) return;
+  data.turns = (((n | 0) % 4) + 4) % 4;
+  delete data.face; delete data.flip;     // the pass 16-19 facing flags are retired
   const v = buildingViews.get(data.id);
-  if (v && v.sprite) {
-    v.sprite.material.map = spriteTex(data.type, face.art, face.flip);
-    v.sprite.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
-  }
+  if (v) v.group.rotation.y = data.turns * Math.PI / 2;
   persist();
 }
 function rotateBuilding(data) {
-  if (!data || !isSpriteBuilding(data.type)) return;
-  setBuildingFace(data, faceOf(data) + 1);
+  if (!data || !isModelBuilding(data.type)) return;
+  setBuildingTurns(data, turnsOf(data) + 1);
   const v = buildingViews.get(data.id);
   if (v) v.bounce = performance.now();
   sfx('move');
@@ -7576,15 +7615,15 @@ function refreshActBar(data) {
   const eff = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s`
     : def.plot ? 'Crops & pantry' : def.craft ? craftTitle(craftKindOf(def)) : def.orders ? 'Rings & XP'
     : def.gold ? 'Gold berries' : def.decor ? (def.comfort ? `Comfort +${def.comfort}%` : 'Decoration') : 'Berries';
-  /* illustrated buildings carry their facing as a subtitle right beside the name */
-  $('abEff').textContent = isSpriteBuilding(data.type) ? `${FACE_LABEL[faceOf(data)]} · ${eff}` : eff;
+  /* model buildings carry their quarter turn as a subtitle right beside the name */
+  $('abEff').textContent = isModelBuilding(data.type) ? `${TURN_LABEL[turnsOf(data)]} · ${eff}` : eff;
   $('abActLabel').textContent = actPrimaryLabel(data);
   $('abDel').classList.toggle('hide', !def.decor);
-  /* illustrated buildings cycle their five facings on the same button */
-  const rb = $('abRot'), spriteMode = isSpriteBuilding(data.type);
+  /* model buildings turn in quarter steps on the same button */
+  const rb = $('abRot'), modelMode = isModelBuilding(data.type);
   if (rb) {
     const rl = $('abRotLabel');
-    if (rl) rl.textContent = spriteMode ? 'Rotate' : 'Turn';
+    if (rl) rl.textContent = modelMode ? 'Rotate' : 'Turn';
   }
 }
 function actPrimary(data) {
@@ -7667,7 +7706,7 @@ $('actBar').addEventListener('click', (e) => {
   if (k === 'move') { startMove(actBuilding); return; }
   if (k === 'del') { askRemoveDecor(actBuilding); return; }
   if (k === 'rot') {
-    if (isSpriteBuilding(actBuilding.type)) { rotateBuilding(actBuilding); return; }
+    if (isModelBuilding(actBuilding.type)) { rotateBuilding(actBuilding); return; }
     // true 3D props and decorations still turn on the spot
     const v = buildingViews.get(actBuilding.id);
     actBuilding.rot = (actBuilding.rot || 0) + Math.PI / 4;
@@ -7930,15 +7969,15 @@ function startMove(data, opts) {
   $('placeCtl').classList.add('show');
   $('mbName').textContent = BUILDING_DEFS[data.type].name;
   const rb = $('mbRot');
-  if (rb) rb.classList.toggle('hide', !isSpriteBuilding(data.type));
+  if (rb) rb.classList.toggle('hide', !isModelBuilding(data.type));
   const hint = $('mbHint');
   if (hint) hint.textContent = moveMode.fresh
     ? 'New buy — drag it onto a green pad · Cancel refunds the rings'
     : 'Drag the object or its pad · pinch to zoom';
   updatePlaceCtl();
 }
-$('mbRot').addEventListener('click', () => {
-  if (!moveMode || !isSpriteBuilding(moveMode.data.type)) return;
+bindTap($('mbRot'), () => {
+  if (!moveMode || !isModelBuilding(moveMode.data.type)) return;
   rotateBuilding(moveMode.data);
 });
 function grabOffset(sx, sy) {
@@ -8018,8 +8057,25 @@ $('ppDo').addEventListener('click', () => {
   if (performance.now() - propShownAt < 260) return;   // the tap that opened the card
   clearProp(propPick);
 });
-$('pcOk').addEventListener('click', () => endMove(true));
-$('pcNo').addEventListener('click', () => endMove(false));
+/* iOS double-tap: the placement buttons commit on pointerdown and swallow the trailing
+   click, so the very first tap lands. Previously the first tap of a slow double tap fell
+   through to the canvas and the second one hit the button, which read as "needs two taps". */
+function bindTap(el, fn) {
+  if (!el) return;
+  let last = 0;
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const now = performance.now();
+    if (now - last < 340) return;         // debounce: pointerdown + click, or a double tap
+    last = now;
+    fn();
+  }, { passive: false });
+  el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+  el.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
+}
+bindTap($('pcOk'), () => endMove(true));
+bindTap($('pcNo'), () => endMove(false));
 
 /* ---------- clearing natural props ---------- */
 let propPick = null, propPillTimer = 0, propPillGoal = null, propShownAt = 0, lastTapPt = null;
@@ -8643,7 +8699,7 @@ function actBtn(id, bg, glyph, title, sub, cost, lockLv, disabled, thumb, own) {
   const maxed = !!own && own.full;
   const badge = lockLv ? `<span class="lvbadge">LV ${lockLv}</span>` : '';
   const lead = thumb && THUMBS[thumb]
-    ? `<img class="thumb" src="${THUMBS[thumb]}" alt="">`
+    ? `<img class="thumb" src="${THUMBS[thumb] || BLANK_THUMB}" alt="">`
     : glyph && glyph.slice(0, 4) === '<svg'
       ? `<span class="art">${glyph}</span>`
       : `<span class="ic" style="background:${bg}">${glyph}</span>`;
@@ -12068,8 +12124,10 @@ setInterval(() => { if (craftCtx) tickCraft(); }, 500);
    REAL 3D THUMBNAILS — one offscreen render per egg & building
    ===================================================================== */
 const THUMBS = {};
-/* the eight illustrated buildings use their own crisp PNG as the shop card art */
-for (const k of Object.keys(SPRITE_BUILDINGS)) THUMBS['build:' + k] = spriteUrl(k, 'front');
+/* 1x1 transparent pixel: a card drawn before its model has landed shows clean empty art
+   instead of a broken-image glyph */
+const BLANK_THUMB = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+/* the eight .glb buildings are photographed offscreen as soon as each model arrives */
 const THUMB_KEY = {
   'Starter Egg': 'egg:sky', 'Yellow & Pink Eggs': 'egg:yellow', 'Mint Egg': 'egg:mint',
   'Lavender Egg': 'egg:lavender', 'Two-Tone Rare Egg': 'egg:twoTone',
@@ -12129,7 +12187,7 @@ function buildThumbs() {
   thumbsBuilt = true;
   try {
     for (const type of Object.keys(BUILDING_DEFS)) {
-      if (type === 'raceCave' || SPRITE_BUILDINGS[type]) continue;   // illustrated art instead
+      if (type === 'raceCave' || isModelBuilding(type)) continue;   // real .glb art instead
       try { THUMBS['build:' + type] = shoot(makeBuildingModel(type)); } catch (e) {}
     }
     for (const type of Object.keys(EGG_DEFS)) {
@@ -12144,6 +12202,8 @@ function buildThumbs() {
     console.warn('Chao Garden: 3D thumbnails unavailable', e);
   }
 }
+/* start fetching the eight models immediately so the meadow never pops in late */
+preloadBuildingModels();
 
 let shopArtBuilt = false;
 function buildShopArt() {
