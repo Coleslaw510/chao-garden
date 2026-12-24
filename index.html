@@ -2045,8 +2045,6 @@
   <button class="cBtn" id="setTop" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4a7a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 
-<button id="questBtn">Quests <span class="cnt" id="questCount" style="display:none">0</span></button>
-<div id="questPanel"></div>
 <div id="badges"></div>
 <div id="popBack"></div>
 <div id="pop"></div>
@@ -6244,71 +6242,13 @@ function addStat(ch, k, pts) {
   if (ch === selected) renderBubble();
 }
 
-/* ---------- Quests ---------- */
-function questEvent(ev, n = 1) {
-  const q = save.quests;
-  let changed = false;
-  for (const id of q.active) {
-    const def = QUEST_POOL.find((d) => d.id === id);
-    if (!def || def.ev !== ev) continue;
-    const cur = q.prog[id] || 0;
-    if (cur >= def.target) continue;
-    q.prog[id] = Math.min(def.target, cur + n); changed = true;
-  }
-  if (changed) { persist(); renderQuestPanel(); updateQuestBadge(); }
-}
-function updateQuestBadge() {
-  const q = save.quests;
-  const ready = q.active.filter((id) => {
-    const def = QUEST_POOL.find((d) => d.id === id);
-    return def && (q.prog[id] || 0) >= def.target;
-  }).length;
-  const el = $('questCount');
-  el.textContent = ready;
-  el.style.display = ready > 0 ? 'flex' : 'none';
-}
-const MILESTONES = [
-  { lv: 2, label: 'Stadium & Cottage #1' },
-  { lv: 3, label: "Tails' Tornado Plane" },
-  { lv: 4, label: 'Chao Bakery' },
-  { lv: 5, label: 'Crystal Cave & Cottage #2' },
-  { lv: 8, label: 'Champion Cup & Cottage #3' },
-];
-function renderQuestPanel() {
-  const q = save.quests;
-  const next = MILESTONES.find((m) => save.lv < m.lv) || null;
-  const ms = `<div class="msHead">${next ? `Next unlock · LV ${next.lv} ${next.label}` : 'Every milestone unlocked — Champion of the garden'}</div>
-    <div class="msList">${MILESTONES.map((m) => `<div class="msRow ${save.lv >= m.lv ? 'on' : ''}"><b>LV ${m.lv}</b><span>${m.label}</span><em>${save.lv >= m.lv ? 'Done' : `${Math.max(0, m.lv - save.lv)} to go`}</em></div>`).join('')}</div>`;
-  $('questPanel').innerHTML = `<div class="qWho">${userName()}'s Garden</div>` + ms + q.active.map((id) => {
-    const def = QUEST_POOL.find((d) => d.id === id);
-    if (!def) return '';
-    const cur = Math.min(q.prog[id] || 0, def.target), done = cur >= def.target;
-    return `<div class="quest"><div class="qtx">${def.text}
-      <div class="qbar"><i style="width:${cur / def.target * 100}%"></i></div></div>
-      <button class="claim ${done ? '' : 'off'}" data-claim="${id}" ${done ? '' : 'disabled'}>${done ? 'Claim' : `${cur}/${def.target}`}</button></div>`;
-  }).join('') + `<div class="qhint">Rewards: rings + XP. New goals appear as you finish these.</div>`;
-  updateQuestBadge();
-}
-function claimQuest(id) {
-  const def = QUEST_POOL.find((d) => d.id === id); if (!def) return;
-  const q = save.quests;
-  if ((q.prog[id] || 0) < def.target) return;
-  addRings(def.rings);
-  q.claimed.push(id);
-  const next = QUEST_POOL.find((d) => !q.active.includes(d.id) && !q.claimed.includes(d.id));
-  q.active = q.active.map((a) => (a === id ? (next ? next.id : null) : a)).filter(Boolean);
-  if (next) q.prog[next.id] = 0;
-  delete q.prog[id];
-  bump('pillRings'); gainXP(def.xp); persist();
-  renderQuestPanel(); if (drawer.classList.contains('open')) renderTab();
-  sfx('quest');
-  toast(`Quest complete! +${def.rings} rings`);
-}
-$('questBtn').addEventListener('click', () => { $('questPanel').classList.toggle('open'); renderQuestPanel(); });
-$('questPanel').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-claim]');
-  if (b && !b.disabled) claimQuest(b.dataset.claim);
-});
+/* ---------- Quests (parked) ----------
+   The quest board is switched off for now: the HUD pill, the panel and the reward loop are gone.
+   Every questEvent() call left in the game is a cheap no-op, so nothing else has to know. To bring
+   quests back, restore the two elements and the functions below. */
+function questEvent() {}
+function updateQuestBadge() {}
+function renderQuestPanel() {}
 
 /* =====================================================================
    FLOATING HTML BADGES (projected from 3D positions)
@@ -7378,6 +7318,7 @@ function attachLoadedModel(type) {
       const inst = proto.clone(true);
       inst.traverse((o) => { o.userData.building = v.data; });
       v.holder.add(inst);
+      placeRoofProp(v);
     }
     const key = 'build:' + type;
     if (!THUMBS[key]) {
@@ -7511,6 +7452,73 @@ function placeSign(view) {
   const off = f.h * TILE * 0.5 + 0.55;
   sp.position.set(-Math.sin(yaw) * off, Math.min(modelHeight(data.type) * 0.62, 7.2), Math.cos(yaw) * off);
 }
+/* ---------- rooftop props ----------
+   One oversized, instantly readable prop on the ridge of every illustrated building: a pie on the
+   bakery, a cone on the gelato cart, a jar on the jam hut, blocks on the toy workshop, a cup on the
+   juice stand, a smoking chimney on the cottage and a weather vane on the barn. The silhouette then
+   says what the building does before the sign even resolves. */
+const ROOF_PROP = { pantry: 1, juiceStand: 1, chaoCottage: 1, chaoBakery: 1, jamHut: 1, toyWorkshop: 1, gelatoCart: 1 };
+function roofProp(type) {
+  const g = new THREE.Group();
+  const put = (m, x, y, z) => { m.position.set(x || 0, y || 0, z || 0); g.add(m); return m; };
+  const cyl = (rt, rb, h, seg, col) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1), lam(col));
+  const box = (w, h, d, col) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(col));
+  const ball = (r, col, seg) => new THREE.Mesh(new THREE.SphereGeometry(r, seg || 14, Math.max(8, (seg || 14) - 2)), lam(col));
+  const cone = (r, h, col, seg) => new THREE.Mesh(new THREE.ConeGeometry(r, h, seg || 16), lam(col));
+  if (type === 'chaoBakery') {
+    put(cyl(1.46, 1.6, 0.34, 20, '#b4763c'), 0, 0.17);
+    put(cyl(1.3, 1.4, 0.46, 20, '#e6b05a'), 0, 0.54);
+    put(cyl(1.34, 1.28, 0.14, 20, '#ffdc9a'), 0, 0.83);
+    put(ball(0.19, '#c8283a', 8), 0.46, 0.92, 0.16);
+    put(ball(0.19, '#c8283a', 8), -0.3, 0.92, -0.34);
+    put(ball(0.19, '#c8283a', 8), 0.06, 0.92, 0.5);
+  } else if (type === 'gelatoCart') {
+    put(cone(0.72, 1.5, '#d9a25a'), 0, 0.75);
+    put(ball(0.72, '#ff9ac0', 16), 0, 1.68);
+    put(ball(0.6, '#8fe6c0', 16), 0.06, 2.3);
+    put(ball(0.22, '#d0303a', 10), 0.12, 2.78);
+  } else if (type === 'jamHut') {
+    put(cyl(0.86, 0.9, 1.3, 16, '#c22a4a'), 0, 0.65);
+    put(cyl(0.92, 0.92, 0.16, 16, '#ffd86b'), 0, 1.36);
+    put(cyl(0.87, 0.87, 0.42, 16, '#fff3d6'), 0, 0.7);
+  } else if (type === 'toyWorkshop') {
+    put(box(1.15, 0.7, 1.15, '#4f86d8'), 0, 0.35);
+    put(box(0.9, 0.62, 0.9, '#e8544a'), 0.08, 1.0);
+    put(ball(0.34, '#ffd23a', 12), -0.1, 1.5);
+  } else if (type === 'juiceStand') {
+    put(cyl(0.9, 0.72, 1.25, 16, '#ffb347'), 0, 0.62);
+    put(cyl(0.95, 0.95, 0.16, 16, '#fff3c4'), 0, 1.3);
+    put(cyl(0.09, 0.09, 1.15, 8, '#3fa9ff'), 0.3, 1.8);
+    put(ball(0.26, '#ff8a3c', 12), -0.34, 1.42);
+  } else if (type === 'chaoCottage') {
+    put(box(0.62, 1.15, 0.62, '#c9744f'), 0, 0.57);
+    put(cyl(0.42, 0.42, 0.14, 12, '#8a5a30'), 0, 1.2);
+    put(ball(0.42, '#ffffff', 12), 0, 1.62);
+    put(ball(0.3, '#ffffff', 10), 0.18, 2.16);
+  } else if (type === 'pantry') {
+    put(cyl(0.1, 0.1, 2.0, 8, '#f0d68a'), 0, 1.0);
+    put(box(1.15, 0.14, 0.14, '#f0d68a'), 0.28, 1.95);
+    const head = put(cone(0.28, 0.52, '#f0d68a', 4), 0.92, 1.95);
+    head.rotation.z = -Math.PI / 2;
+    put(ball(0.16, '#ffd86b', 10), 0, 2.12);
+  } else return null;
+  return g;
+}
+/* sit the prop on the real top of the loaded model, so it can never hover over the roof */
+function placeRoofProp(view) {
+  const p = view && view.roofProp;
+  if (!p) return;
+  let top = modelHeight(view.data.type) - 0.6;
+  if (view.holder && view.holder.children.length) {
+    try {
+      const bb = new THREE.Box3().setFromObject(view.holder);
+      if (isFinite(bb.max.y) && bb.max.y > 1) top = bb.max.y - 0.5;
+    } catch (e) {}
+  }
+  /* the bbox is world space, the prop sits inside the building group (which is lifted to the
+     highest footprint corner), so subtract that offset to keep the value local */
+  p.position.y = top - (view.group ? view.group.position.y : 0);
+}
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
@@ -7519,6 +7527,7 @@ function spawnBuilding(data) {
   const sb = isModelBuilding(data.type);
   let spriteMesh = null;
   let signSprite = null;
+  let roofPropView = null;
   if (sb) {
     const f = fpOf(data.type);
     /* Soft grounding only - no dirt pad. A long cast pool stretched along the sun
@@ -7563,6 +7572,10 @@ function spawnBuilding(data) {
       signSprite = makeSignSprite(data.type);
       g.add(signSprite);
     }
+    if (ROOF_PROP[data.type]) {
+      const rp = roofProp(data.type);
+      if (rp) { roofPropView = rp; g.add(rp); }
+    }
     // invisible box matching the exact footprint: taps, long-press Move and the
     // green/red pads all resolve against this, so picking behaves identically
     const hh = Math.max(6, modelHeight(data.type) * 0.82);
@@ -7596,9 +7609,9 @@ function spawnBuilding(data) {
   if (!sb) addOutline(g, 0.026);          // sprites get no inverted-hull outline
   buildingGroup.add(g);
   const view = { group: g, ring, outline, data, sprite: spriteMesh, holder: sb ? spriteMesh : null, hlUntil: 0, bounce: 0,
-    sign: signSprite };
+    sign: signSprite, roofProp: roofPropView };
   buildingViews.set(data.id, view);
-  if (sb) placeSign(view);
+  if (sb) { placeSign(view); placeRoofProp(view); }
   return view;
 }
 /* Quarter turns in crisp 90 degree steps. Every model is normalised to sit centred on its
@@ -9881,16 +9894,20 @@ function syncAllBadges() {
       syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 4.6, d.z).clone(), () => harvestPatch(d), ICON.berry(!!def.gold));
     }
     const dKind = craftKindOfType(d.type);
-    if (dKind && dKind !== 'bakery' && (d.craft || []).some((c) => c.doneAt <= now)) {
+    const firstReady = (d.craft || []).find((c) => c.doneAt <= now);
+    if (dKind && dKind !== 'bakery' && firstReady) {
       const key = 'craft:' + d.id;
       active.add(key);
-      const readyArt = craftArtAny((d.craft && d.craft[0] && d.craft[0].recipe) || 'juice') || ICON.juice;
+      /* the badge carries the treat that is actually waiting, never a generic building icon */
+      const readyArt = craftArtAny(firstReady.recipe) || ICON.juice;
       syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.2, d.z).clone(), () => collectReadyCrafts(d), readyArt);
     }
-    if (d.type === 'chaoBakery' && save.bakeryQueue.some((q) => q.doneAt <= now)) {
+    const firstBake = save.bakeryQueue.find((q) => q.doneAt <= now);
+    if (d.type === 'chaoBakery' && firstBake) {
       const key = 'bake:' + d.id;
       active.add(key);
-      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.8, d.z).clone(), () => collectReadyBakes(), ICON.bakery);
+      const bakeArt = (BAKERY_ART[firstBake.recipe] && BAKERY_ART[firstBake.recipe]()) || ICON.pie;
+      syncBadge(key, '', 'ready', () => _world.set(d.x, groundY(d.x, d.z) + 5.8, d.z).clone(), () => collectReadyBakes(), bakeArt);
     }
     if (d.type === 'orderBoard') {
       ensureOrders();
@@ -12015,19 +12032,20 @@ function craftCore(kind, key, data) {
   persist(); updateHUD();
 }
 function collectAny(kind, data, id, quiet) {
-  if (kind === 'bakery') { collectBake(id, quiet); return; }
+  if (kind === 'bakery') { return collectBake(id, quiet); }
   const q = craftQueue(kind, data);
   const i = q.findIndex((x) => x.id === id);
-  if (i < 0) return;
+  if (i < 0) return false;
   const slot = q[i];
-  if (slot.doneAt > Date.now()) return;
-  if (pantryFull(1)) return;                       /* stays in the tray until there is room */
+  if (slot.doneAt > Date.now()) return false;
+  if (pantryFull(1)) return false;                 /* stays in the tray until there is room */
   q.splice(i, 1);
   const r = recipeSet(kind)[slot.recipe] || { name: 'Treat' };
   save.treats[slot.recipe] = (save.treats[slot.recipe] || 0) + 1;
   gainXP(r.xp || 10);
   if (!quiet) toast(`+1 ${r.name}`);
   persist();
+  return true;
 }
 function startCraft(data, key) { craftCore('juice', key, data); }
 function collectCraft(data, id, quiet) { collectAny('juice', data, id, quiet); }
@@ -12067,16 +12085,17 @@ function bakeStart(key) {
 }
 function collectBake(id, quiet) {
   const i = save.bakeryQueue.findIndex((q) => q.id === id);
-  if (i < 0) return;
+  if (i < 0) return false;
   const q = save.bakeryQueue[i];
-  if (q.doneAt > Date.now()) return;
-  if (pantryFull(1)) return;
+  if (q.doneAt > Date.now()) return false;
+  if (pantryFull(1)) return false;
   const r = BAKERY_RECIPES[q.recipe];
   save.bakeryQueue.splice(i, 1);
   save.bakeryStock[q.recipe] = bakeryStockOf(q.recipe) + 1;
   addRings(r.rings); gainXP(r.xp);
   persist(); updateHUD();
   if (!quiet) toast(`+1 ${r.name} · +${r.rings} rings · +${r.xp} XP`);
+  return true;
 }
 function feedBake(chId, key) {
   const ch = chaos.find((c) => c.id === chId);
@@ -12718,10 +12737,11 @@ function collectReadyCrafts(data) {
   const list = craftQueue(kind, data).filter((x) => x.doneAt <= Date.now());
   if (!list.length) { openCraftPanel(kind, data); return; }
   let n = 0;
-  for (const sl of list) { collectAny(kind, data, sl.id, true); n++; }
-  popSparkles(data.x, groundY(data.x, data.z) + 4.2, data.z, 10, '#ffe9a8');
+  for (const sl of list) if (collectAny(kind, data, sl.id, true)) n++;
   updateHUD();
   persist();
+  if (!n) { toast('Pantry Full! Upgrade or use/sell items to make room.'); return; }
+  popSparkles(data.x, groundY(data.x, data.z) + 4.2, data.z, 10, '#ffe9a8');
   toast(n === 1 ? 'Treat collected to the pantry' : `${n} treats collected to the pantry`);
 }
 function collectReadyBakes() {
@@ -12729,10 +12749,11 @@ function collectReadyBakes() {
   const b = save.buildings.find((x) => x && x.type === 'chaoBakery');
   if (!list.length) { if (b) openCraftPanel('bakery', b); return; }
   let n = 0;
-  for (const q of list) { collectBake(q.id, true); n++; }
-  if (b) popSparkles(b.x, groundY(b.x, b.z) + 4.6, b.z, 10, '#ffe9a8');
+  for (const q of list) if (collectBake(q.id, true)) n++;
   updateHUD();
   persist();
+  if (!n) { toast('Pantry Full! Upgrade or use/sell items to make room.'); return; }
+  if (b) popSparkles(b.x, groundY(b.x, b.z) + 4.6, b.z, 10, '#ffe9a8');
   toast(n === 1 ? 'Bake collected to the pantry' : `${n} bakes collected to the pantry`);
 }
 
