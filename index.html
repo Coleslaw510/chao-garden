@@ -7009,7 +7009,9 @@ function prepareModel(root, type) {
   const box = new THREE.Box3().setFromObject(root);
   if (box.isEmpty()) return root;
   const size = box.getSize(new THREE.Vector3());
-  const fit = Math.min(f.w, f.h) * TILE * 0.94;    // square-ish cap: safe at every 90 deg turn
+  /* geometric-mean cap: a 4x3 barn may use its long side, a 2x1 board still stays inside
+     its tiles, and a quarter turn only ever overhangs by the eaves */
+  const fit = Math.sqrt(f.w * f.h) * TILE * 0.9;
   const sc = Math.min(fit / Math.max(size.x, size.z, 0.001), modelHeight(type) / Math.max(size.y, 0.001));
   root.scale.setScalar(sc);
   root.updateMatrixWorld(true);
@@ -7017,10 +7019,16 @@ function prepareModel(root, type) {
   root.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
   root.traverse((o) => {
     if (!o.isMesh) return;
+    const geo = o.geometry;
+    /* the kit-derived models ship baked vertex colours and no normals: every face is flat,
+       so the toon material derives its normal per fragment from the derivatives */
+    const vcol = !!(geo && geo.getAttribute('color'));
+    const flat = !(geo && geo.getAttribute('normal'));
+    if (flat && geo && geo.computeVertexNormals) geo.computeVertexNormals();
     const src = o.material;
     const list = Array.isArray(src) ? src : [src];
     const out = list.map((m) => {
-      const t = toonMat({ color: (m && m.color) ? m.color.clone() : 0xffffff });
+      const t = toonMat({ color: (m && m.color) ? m.color.clone() : 0xffffff, vertexColors: vcol, flatShading: flat });
       t.side = THREE.DoubleSide;
       return t;
     });
