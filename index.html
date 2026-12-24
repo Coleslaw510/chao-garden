@@ -206,10 +206,14 @@
   /* ---------- Floating world badges ---------- */
   #badges { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
   .badge { position: absolute; transform: translate(-50%,-100%); pointer-events: auto; cursor: pointer; border: 1.5px solid #fff; border-radius: 14px; padding: 4px 10px; font-family: inherit; font-weight: 800; font-size: 12px; letter-spacing: .2px; color: #1f3350; background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(232,244,255,.9)); box-shadow: 0 3px 10px rgba(20,60,110,.3); white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .badge.timer { background: rgba(24,44,70,.74); color: #fff; border-color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+  .badge.timer { background: rgba(24,44,70,.74); color: #fff; border-color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; font-size: 11px; padding: 3px 8px; gap: 4px; border-radius: 11px; }
+  .badge.timer svg { width: 14px; height: 14px; }
   .badge.ready { background: linear-gradient(180deg,#ffe98a,#ffbf18); color: #5a3a00; box-shadow: 0 3px 10px rgba(20,60,110,.3), inset 0 1px 0 #fff8d8; }
   .badge.claim { background: linear-gradient(180deg,#9bf0a6,#2fc05e); color: #0a3a17; box-shadow: 0 3px 10px rgba(20,60,110,.3), inset 0 1px 0 #d8ffe2; }
   .badge.ready:active, .badge.claim:active { transform: translate(-50%,-100%) scale(.94); }
+  /* a ground-level toy keeps its pill underneath, on the grass, instead of over the model */
+  .badge.below { transform: translate(-50%, 8px); }
+  .badge.below:active { transform: translate(-50%, 8px) scale(.94); }
 
   /* ---------- Quests ---------- */
   #questBtn { position: fixed; top: calc(10px + var(--st)); right: calc(14px + var(--sr)); z-index: 5; height: 40px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 7px; font-family: inherit; font-weight: 800; font-size: 15px; color: #1f2a3c; cursor: pointer; background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(232,242,252,.55)); border: 1.5px solid var(--glass-border); box-shadow: 0 3px 10px rgba(30,70,120,.22), inset 0 1px 0 rgba(255,255,255,.9); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); }
@@ -7941,7 +7945,7 @@ function stopTaskFx(ch) {
       p.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
     }
   }
-  if (ch.pivot && ch.fxPivotS != null) { ch.pivot.position.y = ch.fxPivotY; ch.pivot.scale.y = ch.fxPivotS; }
+  if (ch.pivot && ch.fxPivotS != null) { ch.pivot.position.y = ch.fxPivotY; ch.pivot.scale.set(1, ch.fxPivotS, 1); }
   ch.fxProps = null; ch.fx = null;
 }
 function startTaskFx(ch, data) {
@@ -7981,7 +7985,7 @@ function startTaskFx(ch, data) {
   ch.fxProps = props;
   ch.fxPivotY = ch.pivot ? ch.pivot.position.y : 0;
   ch.fxPivotS = ch.pivot ? ch.pivot.scale.y : 1;
-  ch.fxT = 0; ch.fxPhase = Math.random() * 6.28;
+  ch.fxT = 0; ch.fxAge = 0; ch.fxPhase = Math.random() * 6.28;
   ch.fx = { type: data.type, id: data.id };
 }
 function taskAnim(ch, t, dt) {
@@ -7990,6 +7994,7 @@ function taskAnim(ch, t, dt) {
   const bx = data.x, bz = data.z, ph = ch.fxPhase, type = ch.fx.type;
   let tx = bx + 3, tz = bz + 1.4, hover = 0;
   const p = ch.root.position;
+  ch.fxAge = (ch.fxAge || 0) + dt;
   if (type === 'dock') {
     const ddx = DOCK_END.x - p.x, ddz = DOCK_END.z - p.z, dd = Math.hypot(ddx, ddz);
     if (dd > 0.45) {
@@ -8018,16 +8023,39 @@ function taskAnim(ch, t, dt) {
     if (Math.random() < dt * 1.4) popSparkles(p.x, p.y + 3.4, p.z, 2, ['#ffd166', '#ff8ab0', '#8fe0ff'][(Math.random() * 3) | 0]);
     if (ch.fxProps) { const c = ch.fxProps[0]; c.position.y = 0.5 + Math.abs(Math.sin(t * 3.2)) * 1.1; c.rotation.y += dt * 2; }
   } else if (type === 'hammock') {
-    tx = bx + 3.2; tz = bz + 1.6; ch.state = 'sit';
-    if (Math.random() < dt * 1.1) popBubbles(p.x + 0.7, p.y + 5.4, p.z, 1);
+    /* curl up in the sagging net instead of napping on the grass beside it */
+    tx = bx; tz = bz; hover = 0.78; ch.state = 'sit';
+    if (Math.random() < dt * 1.1) popBubbles(p.x + 0.7, p.y + 4.6, p.z, 1);
     ch.data.happy = clamp(ch.data.happy + dt * 2.2, 0, 100);
   } else if (type === 'swimFloat') {
-    tx = bx + 3.8; tz = bz + 1.1;
+    /* bob inside the float's hole instead of treading water next to it */
+    tx = bx; tz = bz; hover = 0.18;
     if (Math.random() < dt * 2.6) popSparkles(p.x, p.y + 1.6, p.z, 2, '#bfeaff');
+  } else if (type === 'gardenSwing') {
+    /* sit down on the rose-pink seat (its top face is y 1.31) */
+    tx = bx; tz = bz; hover = 1.33; ch.state = 'sit';
+    if (Math.random() < dt * 1.2) popSparkles(p.x, p.y + hover + 2.2, p.z, 1, '#ffd6e8');
   } else if (type === 'flyHoop') {
-    tx = bx + 2.6; tz = bz; hover = 2.6 + Math.sin(t * 2.2 + ph) * 1.4;
+    /* fly through the golden ring instead of beside it: the hoop hangs at y 5.6 and faces the way
+       the toy is turned, so the flight line is that axis and the body rides at the ring's centre */
+    const hrot = data.rot || 0, hax = Math.sin(hrot), haz = Math.cos(hrot);
+    const sw = Math.sin(t * 0.95 + ph);
+    tx = bx + hax * sw * 4.6; tz = bz + haz * sw * 4.6;
+    hover = (3.9 + Math.sin(t * 2.2 + ph) * 0.25) * clamp((ch.fxAge || 0) / 1.1, 0, 1);
     ch.hopT = 0.3; ch.hopH = 0.7; ch.hopDur = 1;
-    if (Math.random() < dt * 1.5) popSparkles(p.x, p.y + hover + 3, p.z, 2, '#ffe9a8');
+    if (Math.random() < dt * 1.5) popSparkles(p.x, p.y + hover + 2.4, p.z, 2, '#ffe9a8');
+  } else if (type === 'trampoline') {
+    /* stand dead centre on the blue mat (it sits at y 1.42) and bounce on it, squashing on
+       landing and stretching at the top so the jump reads */
+    tx = bx; tz = bz;
+    const near = 1 - clamp(Math.hypot(p.x - bx, p.z - bz) / 2.6, 0, 1);
+    const bounce = Math.abs(Math.sin(t * 2.6 + ph));
+    hover = (1.5 + bounce * 2.7) * near;
+    if (ch.pivot && near > 0.4) {
+      ch.pivot.scale.y = (ch.fxPivotS || 1) * (1 - (1 - bounce) * 0.14);
+      ch.pivot.scale.x = ch.pivot.scale.z = 1 + (1 - bounce) * 0.07;
+    }
+    if (near > 0.5 && Math.random() < dt * 3) popSparkles(p.x, p.y + hover + 1.4, p.z, 1, '#bfeaff');
   } else if (type === 'runHurdle') {
     const a = Math.sin(t * 1.35 + ph);
     tx = bx + a * 5.4; tz = bz + 1.5;
@@ -9949,9 +9977,13 @@ function syncAllBadges() {
       const key = 'task:' + d.id;
       active.add(key);
       const left = d.task.endAt - now;
-      const top = d.id === 'cave' ? 12 : 5.6;
-      if (left <= 0) syncBadge(key, '', 'claim', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
-      else syncBadge(key, fmtTime(left), 'timer', () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
+      /* the cave sits up on the hill, so its pill can float above it. A toy stands on the grass,
+         so its pill hangs just under the base instead of covering the model. */
+      const high = d.id === 'cave';
+      const top = high ? 12 : 0.2;
+      const below = high ? '' : ' below';
+      if (left <= 0) syncBadge(key, '', 'claim' + below, () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => claimTask(d), d.type === 'raceCave' ? ICON.flag : ICON.trophy);
+      else syncBadge(key, fmtTime(left), 'timer' + below, () => _world.set(d.x, groundY(d.x, d.z) + top, d.z).clone(), () => toast(`${def.task.label}: ${fmtTime(left)} left`), ICON.clock);
     }
   }
   pruneBadges(active);
