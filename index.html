@@ -7429,6 +7429,88 @@ const SHADOW_DIR = new THREE.Vector3(-sun.position.x, 0, -sun.position.z).normal
 const SHADOW_ANGLE = Math.atan2(-SHADOW_DIR.z, SHADOW_DIR.x);   // local +x -> SHADOW_DIR
 const CAST_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, opacity: 0.20,
   depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+/* ---------- shop signs ----------
+   The eight illustrated buildings share one low-poly kit, so at phone zoom the bakery and the
+   juice stand read almost the same. Every one of them now hangs a wooden plaque carrying the
+   icon the UI already uses for it, tinted with that building's own accent colour, and always
+   parked on the camera side of the model so the sign never hides behind the roof. */
+const SIGN_ART = {
+  pantry: () => ICON.barn,
+  juiceStand: () => ICON.juice,
+  chaoCottage: () => ICON.cottage,
+  chaoBakery: () => ICON.pie,
+  jamHut: () => JAR_ART('#c22a4a', '#ff8fa8'),
+  toyWorkshop: () => ICON.toybox,
+  gelatoCart: () => SUNDAE_ART(),
+  orderBoard: () => ICON.board,
+};
+const SIGN_LABEL = {
+  pantry: 'PANTRY', juiceStand: 'JUICE', chaoCottage: 'HOUSE', chaoBakery: 'BAKERY',
+  jamHut: 'JAM', toyWorkshop: 'TOYS', gelatoCart: 'GELATO', orderBoard: 'ORDERS',
+};
+const SIGN_TEX = new Map();
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+function signTexture(type) {
+  const cached = SIGN_TEX.get(type);
+  if (cached) return cached;
+  const def = BUILDING_DEFS[type] || {};
+  const accent = def.color || '#4aa8f0';
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 240;
+  const c = cv.getContext('2d');
+  const wood = c.createLinearGradient(0, 0, 0, 240);
+  wood.addColorStop(0, '#ab7233'); wood.addColorStop(0.5, '#8a5522'); wood.addColorStop(1, '#6a3f18');
+  roundRectPath(c, 8, 8, 240, 224, 30); c.fillStyle = wood; c.fill();
+  c.lineWidth = 7; c.strokeStyle = '#f6e6c6'; roundRectPath(c, 8, 8, 240, 224, 30); c.stroke();
+  c.lineWidth = 3; c.strokeStyle = 'rgba(60,32,10,.5)'; roundRectPath(c, 22, 22, 212, 196, 22); c.stroke();
+  roundRectPath(c, 26, 26, 204, 116, 20); c.fillStyle = '#fff8e8'; c.fill();
+  roundRectPath(c, 26, 148, 204, 62, 16); c.fillStyle = accent; c.fill();
+  c.globalAlpha = 0.42; roundRectPath(c, 26, 148, 204, 16, 8); c.fillStyle = '#ffffff'; c.fill(); c.globalAlpha = 1;
+  /* the name band is what actually separates a bakery from a juice stand at phone zoom */
+  c.font = '800 34px "Trebuchet MS", "Avenir Next", system-ui, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 5; c.strokeStyle = 'rgba(24,12,0,.42)';
+  const label = SIGN_LABEL[type] || (def.name || '').toUpperCase();
+  c.strokeText(label, 128, 181, 188);
+  c.fillStyle = '#ffffff';
+  c.fillText(label, 128, 181, 188);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  SIGN_TEX.set(type, tex);
+  let svg = '';
+  try { svg = (SIGN_ART[type] || (() => ''))() || ''; } catch (e) { svg = ''; }
+  if (svg) {
+    const img = new Image();
+    img.onload = () => { try { c.drawImage(img, 68, 28, 120, 112); tex.needsUpdate = true; } catch (e) {} };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg', '<svg width="120" height="120"'));
+  }
+  return tex;
+}
+function makeSignSprite(type) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTexture(type), transparent: true, depthWrite: false }));
+  sp.scale.set(3.3, 3.09, 1);
+  sp.renderOrder = 6;
+  sp.userData.sign = true;
+  return sp;
+}
+/* the camera is pinned looking down -z, so +z is the side the player always sees */
+function placeSign(view) {
+  const sp = view && view.sign;
+  if (!sp) return;
+  const data = view.data, f = fpOf(data.type);
+  const yaw = (data.turns || 0) * Math.PI / 2;
+  const off = f.h * TILE * 0.5 + 0.55;
+  sp.position.set(-Math.sin(yaw) * off, Math.min(modelHeight(data.type) * 0.62, 7.2), Math.cos(yaw) * off);
+}
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
@@ -7436,6 +7518,7 @@ function spawnBuilding(data) {
   const g = new THREE.Group();
   const sb = isModelBuilding(data.type);
   let spriteMesh = null;
+  let signSprite = null;
   if (sb) {
     const f = fpOf(data.type);
     /* Soft grounding only - no dirt pad. A long cast pool stretched along the sun
@@ -7474,6 +7557,12 @@ function spawnBuilding(data) {
     else loadBuildingModel(data.type);
     g.add(holder);
     spriteMesh = holder;
+    /* hanging shop sign so the bakery never reads as the juice stand. The order board is
+       already a big readable board, so it keeps its face clear. */
+    if (data.type !== 'orderBoard') {
+      signSprite = makeSignSprite(data.type);
+      g.add(signSprite);
+    }
     // invisible box matching the exact footprint: taps, long-press Move and the
     // green/red pads all resolve against this, so picking behaves identically
     const hh = Math.max(6, modelHeight(data.type) * 0.82);
@@ -7506,8 +7595,10 @@ function spawnBuilding(data) {
   g.traverse((o) => { o.userData.building = data; });
   if (!sb) addOutline(g, 0.026);          // sprites get no inverted-hull outline
   buildingGroup.add(g);
-  const view = { group: g, ring, outline, data, sprite: spriteMesh, holder: sb ? spriteMesh : null, hlUntil: 0, bounce: 0 };
+  const view = { group: g, ring, outline, data, sprite: spriteMesh, holder: sb ? spriteMesh : null, hlUntil: 0, bounce: 0,
+    sign: signSprite };
   buildingViews.set(data.id, view);
+  if (sb) placeSign(view);
   return view;
 }
 /* Quarter turns in crisp 90 degree steps. Every model is normalised to sit centred on its
@@ -7518,7 +7609,7 @@ function setBuildingTurns(data, n) {
   data.turns = (((n | 0) % 4) + 4) % 4;
   delete data.face; delete data.flip;     // the pass 16-19 facing flags are retired
   const v = buildingViews.get(data.id);
-  if (v) v.group.rotation.y = data.turns * Math.PI / 2;
+  if (v) { v.group.rotation.y = data.turns * Math.PI / 2; placeSign(v); }
   persist();
 }
 function rotateBuilding(data) {
@@ -11104,7 +11195,8 @@ function craftArtAny(k) {
     const set = CRAFT_ART[kind];
     if (set && set[k]) return set[k]();
   }
-  return TREAT_ICON[k] ? TREAT_ICON[k]() : (PANTRY_ICON.treats || '');
+  const f = TREAT_ICON[k];
+  return typeof f === 'function' ? f() : (f || PANTRY_ICON.treats || '');
 }
 /* ---------- treat art for the three new crafters ---------- */
 function JAR_ART(body, light) {
@@ -12356,8 +12448,10 @@ function recipeArt(kind, k) {
   if (kind === 'bakery') { const f = BAKERY_ART[k]; return f ? f() : ''; }
   const set = CRAFT_ART[kind];
   if (set && set[k]) return set[k]();
+  /* TREAT_ICON entries are ready-made SVG strings, CRAFT_ART entries are factories */
   const f = TREAT_ICON[k];
-  return f ? f() : '';
+  if (typeof f === 'function') return f();
+  return f || PANTRY_ICON.treats || '';
 }
 function canMake(kind, k) {
   const r = recipeSet(kind)[k];
@@ -12449,7 +12543,7 @@ function renderCraft() {
     return `<button class="cfRec${locked ? ' locked' : ''}${short ? ' short' : ''}${full ? ' busy' : ''}" data-rec="${k}">`
       + `<span class="cfArt">${recipeArt(kind, k)}</span><b>${r.name}</b>`
       + `<span class="cfIngs">${ings}</span>`
-      + `<em>${locked ? 'LV ' + lv : fmtDur(r.dur)}</em>`
+      + `<em>${locked ? 'Locked' : fmtDur(r.dur)}</em>`
       + (locked ? `<span class="cfLv">LV ${lv}</span>` : '') + '</button>';
   }).join('');
   $('cfPantry').innerHTML = pantryPillsHTML();
