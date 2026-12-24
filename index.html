@@ -7052,8 +7052,8 @@ function spawnBuilding(data) {
     /* long soft cast pool, stretched along the sun direction */
     const cast = new THREE.Mesh(CONTACT_GEO, CAST_MAT);
     cast.rotation.y = SHADOW_ANGLE;
-    cast.scale.set(Math.max(cw, cd) * 0.62, 1, Math.min(cw, cd) * 0.36);
-    cast.position.set(SHADOW_DIR.x * cw * 0.15, 0.022, SHADOW_DIR.z * cd * 0.15);
+    cast.scale.set(Math.max(cw, cd) * 0.74, 1, Math.min(cw, cd) * 0.40);
+    cast.position.set(SHADOW_DIR.x * cw * 0.24, 0.022, SHADOW_DIR.z * cd * 0.24);
     cast.renderOrder = 1;
     g.add(cast);
     /* tight dark contact pool, a touch wider than the base, so the art is pinned down */
