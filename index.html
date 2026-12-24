@@ -6980,11 +6980,12 @@ const MODEL_FILES = {
   pantry: 'pantry', chaoCottage: 'chao-house', chaoBakery: 'bakery', toyWorkshop: 'toy-workshop',
   jamHut: 'jam-hut', juiceStand: 'juice-stand', gelatoCart: 'gelato-cart', orderBoard: 'order-board',
 };
-/* tallest a model may stand, in world units - the Pantry stays prominent but house-sized
-   next to a 1.2x Chao instead of filling half the screen */
+/* tallest a model may stand, in world units. Tuned so each building keeps the presence the
+   old billboard art had: the Pantry reads as a real barn beside the Chao, the kiosks stay
+   chest-to-eaves height, and nothing fills half the screen. */
 const MODEL_HEIGHT = {
-  pantry: 10.4, chaoCottage: 9.0, chaoBakery: 8.6, toyWorkshop: 8.2,
-  jamHut: 7.0, juiceStand: 7.4, gelatoCart: 7.2, orderBoard: 6.2,
+  pantry: 13.2, chaoCottage: 11.6, chaoBakery: 11.3, toyWorkshop: 10.4,
+  jamHut: 8.8, juiceStand: 7.9, gelatoCart: 8.6, orderBoard: 5.0,
 };
 function isModelBuilding(type) { return !!MODEL_FILES[type]; }
 function modelUrl(type) { return `assets/models/${MODEL_FILES[type]}.glb`; }
@@ -7009,9 +7010,10 @@ function prepareModel(root, type) {
   const box = new THREE.Box3().setFromObject(root);
   if (box.isEmpty()) return root;
   const size = box.getSize(new THREE.Vector3());
-  /* geometric-mean cap: a 4x3 barn may use its long side, a 2x1 board still stays inside
-     its tiles, and a quarter turn only ever overhangs by the eaves */
-  const fit = Math.sqrt(f.w * f.h) * TILE * 0.9;
+  /* geometric-mean cap, then a 1.35 scale so the buildings keep the size the old billboard
+     art had next to the Chao - a 4x3 barn reads as a barn, the 2x2 kiosks as kiosks. The
+     height caps below keep every one of them from towering over the meadow. */
+  const fit = Math.sqrt(f.w * f.h) * TILE * 1.35;
   const sc = Math.min(fit / Math.max(size.x, size.z, 0.001), modelHeight(type) / Math.max(size.y, 0.001));
   root.scale.setScalar(sc);
   root.updateMatrixWorld(true);
@@ -7113,13 +7115,13 @@ function spawnBuilding(data) {
     /* long soft cast pool, stretched along the sun direction */
     const cast = new THREE.Mesh(CONTACT_GEO, CAST_MAT);
     cast.rotation.y = SHADOW_ANGLE;
-    cast.scale.set(Math.max(cw, cd) * 0.74, 1, Math.min(cw, cd) * 0.40);
+    cast.scale.set(Math.max(cw, cd) * 0.86, 1, Math.min(cw, cd) * 0.50);
     cast.position.set(SHADOW_DIR.x * cw * 0.24, 0.022, SHADOW_DIR.z * cd * 0.24);
     cast.renderOrder = 1;
     g.add(cast);
     /* tight dark contact pool, a touch wider than the base, so the art is pinned down */
     const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
-    cs.scale.set(cw * 0.62, 1, cd * 0.52);
+    cs.scale.set(cw * 0.76, 1, cd * 0.64);
     cs.position.y = 0.03;
     cs.renderOrder = 2;
     g.add(cs);
@@ -7127,6 +7129,17 @@ function spawnBuilding(data) {
        The model is already centred on x/z with its true bottom edge at y = 0, so a quarter
        turn keeps it dead centre of the contact pool. */
     const holder = new THREE.Group();
+    /* The terrain undulates, so a barn wide enough to span four tiles would have a corner
+       sill swallowed by the grass if it sat at the anchor's height alone. Sample the four
+       footprint corners and lift the model to the highest of them (capped, so a cliff edge
+       can never leave it hovering); the shadow pools stay flat on the ground. */
+    const hw = f.w * TILE * 0.5, hd = f.h * TILE * 0.5;
+    const gy0 = groundY(data.x, data.z);
+    const gyMax = Math.max(
+      gy0,
+      groundY(data.x - hw, data.z - hd), groundY(data.x + hw, data.z - hd),
+      groundY(data.x - hw, data.z + hd), groundY(data.x + hw, data.z + hd));
+    holder.position.y = 0.07 + Math.min(0.9, Math.max(0, gyMax - gy0));
     const inst = buildingModelInstance(data.type);
     if (inst) holder.add(inst);
     else loadBuildingModel(data.type);
