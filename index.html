@@ -394,8 +394,10 @@
   #actBar.show { display: block; animation: barUp .18s ease both; }
   @keyframes barUp { from { opacity: 0; transform: translate(-50%, 12px); } }
   .abTop { display: flex; align-items: baseline; gap: 7px; padding: 7px 12px 5px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(238,247,255,.93)); border: 1.5px solid #fff; border-bottom: 0; box-shadow: 0 -4px 16px rgba(20,60,110,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .abTop b { font-size: 13.5px; color: #1f2a3c; letter-spacing: .1px; }
-  .abTop span { font-size: 10.5px; font-weight: 800; color: #5b7292; text-transform: uppercase; letter-spacing: .6px; }
+  .abTop b { font-size: 13.5px; color: #1f2a3c; letter-spacing: .1px; flex: none; }
+  /* the subtitle carries the facing now, so it must never push the name around or wrap
+     into the button row */
+  .abTop span { font-size: 10.5px; font-weight: 800; color: #5b7292; text-transform: uppercase; letter-spacing: .6px; flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .abRow { display: flex; gap: 5px; padding: 6px; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, rgba(240,248,255,.96), rgba(226,241,255,.94)); border: 1.5px solid #fff; border-top: 0; box-shadow: 0 8px 22px rgba(20,60,110,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .ab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 13px; background: rgba(255,255,255,.92); font-family: inherit; font-weight: 800; font-size: 10px; color: #33507a; box-shadow: inset 0 0 0 1px rgba(150,190,230,.5); cursor: pointer; }
   .ab svg { width: 20px; height: 20px; }
@@ -3991,9 +3993,14 @@ function sanitizeBuildings() {
       changed = true;
       continue;
     }
-    /* pass 18: the single flipped boolean became a five-state facing */
+    /* the single flipped boolean became a facing, and the old five-state values are
+       clamped into the three states that share one drawing set (3 = mirrored profile,
+       4 = mirrored three-quarter -> the mirrored profile) */
     if (typeof b.face !== 'number' || !(b.face >= 0 && b.face < 5)) {
-      b.face = b.flip ? 3 : 0;            // old mirrored saves keep their mirrored look
+      b.face = b.flip ? 2 : 0;            // old mirrored saves keep their mirrored look
+      changed = true;
+    } else if (b.face > 2) {
+      b.face = 2;
       changed = true;
     }
     if ('flip' in b) { delete b.flip; changed = true; }
@@ -5840,7 +5847,13 @@ document.addEventListener('visibilitychange', () => {
 
 let toastTimer = null;
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('toast'); t.textContent = msg;
+  /* lift the bubble clear of the act bar / move bar so it can never sit on an icon */
+  const ab = $('actBar'), mb = $('moveBar');
+  const lift = (ab && ab.classList.contains('show')) ? 108
+    : (mb && mb.classList.contains('show')) ? 82 : 0;
+  t.style.bottom = lift ? `calc(${lift}px + var(--sb))` : '';
+  t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
   sfx(/not enough|no |none|cannot|can't|busy|full|locked|missing|first|already/i.test(msg) ? 'error' : 'info');
 }
@@ -6958,28 +6971,28 @@ function modelScaleOf(type) { return MODEL_SCALE[type] || 1; }
    by all three angles - a building must never change size when it turns - while the
    width follows each painting's own aspect. */
 const SPRITE_BUILDINGS = {
-  pantry:        { file: 'pantry',       h: 14.25, front: 15.60, diag: 13.48, side: 17.36 },
-  chaoCottage:   { file: 'chao-house',   h: 11.60, front: 10.40, diag: 11.76, side: 11.20 },
-  chaoBakery:    { file: 'bakery',       h: 11.34, front: 11.40, diag: 10.60, side: 11.59 },
-  toyWorkshop:   { file: 'toy-workshop', h: 10.38, front: 11.60, diag: 10.27, side: 11.59 },
-  jamHut:        { file: 'jam-hut',      h:  8.99, front:  9.60, diag:  7.73, side:  7.83 },
-  juiceStand:    { file: 'juice-stand',  h:  7.84, front: 10.40, diag:  6.83, side:  5.82 },
-  gelatoCart:    { file: 'gelato-cart',  h:  9.20, front:  8.00, diag:  8.16, side:  6.35 },
-  orderBoard:    { file: 'order-board',  h:  4.60, front:  5.47, diag:  3.69, side:  2.49 },
+  pantry:        { file: 'pantry',       h: 14.25, front: 15.60, side: 17.36 },
+  chaoCottage:   { file: 'chao-house',   h: 11.60, front: 10.40, side: 11.20 },
+  chaoBakery:    { file: 'bakery',       h: 11.34, front: 11.40, side: 11.59 },
+  toyWorkshop:   { file: 'toy-workshop', h: 10.38, front: 11.60, side: 11.59 },
+  jamHut:        { file: 'jam-hut',      h:  8.99, front:  9.60, side:  7.83 },
+  juiceStand:    { file: 'juice-stand',  h:  7.84, front: 10.40, side:  5.82 },
+  gelatoCart:    { file: 'gelato-cart',  h:  9.20, front:  8.00, side:  6.35 },
+  orderBoard:    { file: 'order-board',  h:  4.60, front:  5.47, side:  2.49 },
 };
 function isSpriteBuilding(type) { return !!SPRITE_BUILDINGS[type]; }
 function spriteH(type) { return SPRITE_BUILDINGS[type].h; }
 function spriteW(type, art) { return SPRITE_BUILDINGS[type][art] || SPRITE_BUILDINGS[type].front; }
 function spriteUrl(type, art) { return `assets/buildings/${SPRITE_BUILDINGS[type].file}-${art}.png`; }
-/* The five facing states, in rotate order. 0 is the default straight-on elevation. */
+/* The facing states, in rotate order, using only art that belongs to the same drawing
+   set: the straight-on elevation and its two mirrored profiles. The old three-quarter
+   paintings are no longer wired up. 0 is the default straight-on elevation. */
 const FACINGS = [
   { art: 'front', flip: false },   // 0 facing the screen
-  { art: 'diag',  flip: false },   // 1 three-quarter, looking down-right
-  { art: 'side',  flip: false },   // 2 profile, looking right
-  { art: 'side',  flip: true  },   // 3 profile, looking left
-  { art: 'diag',  flip: true  },   // 4 three-quarter, looking down-left
+  { art: 'side',  flip: false },   // 1 profile, looking right
+  { art: 'side',  flip: true  },   // 2 profile, looking left
 ];
-const FACE_LABEL = ['Front', 'Angled right', 'Right', 'Left', 'Angled left'];
+const FACE_LABEL = ['Front', 'Right', 'Left'];
 function faceOf(data) {
   const n = data && data.face;
   return (typeof n === 'number' && n >= 0 && n < FACINGS.length) ? (n | 0) : 0;
@@ -7014,8 +7027,15 @@ const CONTACT_TEX = (() => {
   return toTex(c, false);
 })();
 const CONTACT_GEO = new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2);
-const CONTACT_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, opacity: 0.32,
+const CONTACT_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, opacity: 0.44,
   depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+/* The island's sun sits up-right-front, so everything casts a long soft pool down-left and
+   away from the camera. One extra stretched ellipse in that direction is enough to lock an
+   illustrated building into the terrain instead of leaving it looking like a sticker. */
+const SHADOW_DIR = new THREE.Vector3(-sun.position.x, 0, -sun.position.z).normalize();
+const SHADOW_ANGLE = Math.atan2(-SHADOW_DIR.z, SHADOW_DIR.x);   // local +x -> SHADOW_DIR
+const CAST_MAT = new THREE.MeshBasicMaterial({ map: CONTACT_TEX, transparent: true, opacity: 0.20,
+  depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 function spawnBuilding(data) {
   if (buildingViews.has(data.id)) return buildingViews.get(data.id);
   const def = BUILDING_DEFS[data.type];
@@ -7028,14 +7048,26 @@ function spawnBuilding(data) {
     /* A tight feathered ellipse on the grass, then the billboard standing in its centre.
        The PNG is cropped to its painted bounds, so the quad's bottom edge is the base -
        which is why the sprite pivots on that edge and not on its middle. */
+    const cw = f.w * TILE, cd = f.h * TILE;
+    /* long soft cast pool, stretched along the sun direction */
+    const cast = new THREE.Mesh(CONTACT_GEO, CAST_MAT);
+    cast.rotation.y = SHADOW_ANGLE;
+    cast.scale.set(Math.max(cw, cd) * 0.62, 1, Math.min(cw, cd) * 0.36);
+    cast.position.set(SHADOW_DIR.x * cw * 0.15, 0.022, SHADOW_DIR.z * cd * 0.15);
+    cast.renderOrder = 1;
+    g.add(cast);
+    /* tight dark contact pool, a touch wider than the base, so the art is pinned down */
     const cs = new THREE.Mesh(CONTACT_GEO, CONTACT_MAT);
-    cs.scale.set(f.w * TILE * 0.5, 1, f.h * TILE * 0.38);
+    cs.scale.set(cw * 0.56, 1, cd * 0.44);
     cs.position.y = 0.03;
-    cs.renderOrder = 1;
+    cs.renderOrder = 2;
     g.add(cs);
     const face = FACINGS[faceOf(data)];
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: spriteTex(data.type, face.art, face.flip),
+      /* unlit billboard: knock the pure white back to warm daylight so the painting sits in
+         the scene instead of glowing like a sticker */
+      color: 0xf5f2ea,
       transparent: true, alphaTest: 0.22, depthWrite: true, fog: false,
     }));
     sp.scale.set(spriteW(data.type, face.art), spriteH(data.type), 1);
@@ -7100,13 +7132,15 @@ function setBuildingFace(data, n) {
   }
   persist();
 }
-function rotateBuilding(data, quiet) {
+function rotateBuilding(data) {
   if (!data || !isSpriteBuilding(data.type)) return;
   setBuildingFace(data, faceOf(data) + 1);
   const v = buildingViews.get(data.id);
   if (v) v.bounce = performance.now();
   sfx('move');
-  if (!quiet) toast(`${BUILDING_DEFS[data.type].name}: ${FACE_LABEL[faceOf(data)]}`);
+  /* no toast: the act bar header already carries the facing and a toast would land
+     straight on top of the action buttons */
+  if (actBuilding === data) refreshActBar(data);
 }
 function showViewHighlight(v, on, color) {
   if (!v) return;
@@ -7539,9 +7573,11 @@ function refreshActBar(data) {
   const def = BUILDING_DEFS[data.type];
   if (!def) return;
   $('abName').textContent = def.name;
-  $('abEff').textContent = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s`
+  const eff = def.task ? `+${statLabel(def.task.stat)} · ${def.task.dur}s`
     : def.plot ? 'Crops & pantry' : def.craft ? craftTitle(craftKindOf(def)) : def.orders ? 'Rings & XP'
     : def.gold ? 'Gold berries' : def.decor ? (def.comfort ? `Comfort +${def.comfort}%` : 'Decoration') : 'Berries';
+  /* illustrated buildings carry their facing as a subtitle right beside the name */
+  $('abEff').textContent = isSpriteBuilding(data.type) ? `${FACE_LABEL[faceOf(data)]} · ${eff}` : eff;
   $('abActLabel').textContent = actPrimaryLabel(data);
   $('abDel').classList.toggle('hide', !def.decor);
   /* illustrated buildings cycle their five facings on the same button */
@@ -7903,7 +7939,7 @@ function startMove(data, opts) {
 }
 $('mbRot').addEventListener('click', () => {
   if (!moveMode || !isSpriteBuilding(moveMode.data.type)) return;
-  rotateBuilding(moveMode.data, true);
+  rotateBuilding(moveMode.data);
 });
 function grabOffset(sx, sy) {
   if (!moveMode) return { dx: 0, dz: 0 };
